@@ -69,6 +69,8 @@ Keep source data in \`sda/data/\`. Before using data or supporting documentation
 
 ### Ask in chat
 
+When uncertainty could affect the work, check the available evidence. If uncertainty remains, say what you’re unsure about and ask the user how to proceed.
+
 When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
 When a question relates to a workflow stage, start it with the bold stage label on the same line. Use **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
@@ -92,7 +94,9 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 Check for \`methodology/methodology.md\` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
 
-For each dataset, establish where it came from, what it covers, and how it was collected or produced. Ask for any supporting documentation the user hasn’t already shared, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Ask whether they’d like you to search the web for more context or a newer release. If you find a newer release or additional documentation, agree with the user on what to use. List the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with links where available.
+Start by gathering the datasets and source context. Establish where each dataset came from and how it was collected or produced. Ask the user for any missing datasets or supporting documentation, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Ask whether they’d like you to search the web for more context or a newer release. If you find a newer release or additional documentation, agree with the user on what to use.
+
+Then inspect the available datasets and documentation. Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. List the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with links where available.
 
 Ask what the user wants to learn from the data and suggest research questions that fit their goals. Ask follow-up questions in chat until each research question is clear and focused. Write questions in plain language and suggest breaking broad or complicated questions into smaller ones that can be answered separately. When relevant, ask whether the user wants you to search the web for more context or published analyses.
 
