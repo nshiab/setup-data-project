@@ -11,12 +11,12 @@ journalist and senior data producer for [CBC News](https://www.cbc.ca/news).
 > [Code Like a Journalist](https://www.code-like-a-journalist.com/), a free and
 > open-source data analysis and data visualization course in TypeScript.
 
-## Install the skill for all projects
+## Use the skill
 
 This repository includes the `setup-data-project` skill, which lets your coding
 agent set up TypeScript data projects for you using this library.
 
-Paste this into your coding agent to install the skill globally.
+Paste this into your agent's chat to install the skill globally.
 
 ```text
 Install the setup-data-project skill globally from this GitHub folder.
@@ -30,10 +30,20 @@ If you prefer to install the skill from the terminal, run this with Node.js
 npx skills add nshiab/setup-data-project --skill setup-data-project --global
 ```
 
-Once the skill is installed, open the folder you want to work in and invoke
-`setup-data-project`. To start an analysis in the same message, attach your
-data files and add a request like “Help me analyze this data” or “Summarize
-sales by month.”
+After installation, open the folder you want to work in. If the skill doesn't
+appear, relaunch your coding agent. Select `setup-data-project` from your agent's
+skill menu or use its chat syntax.
+
+Attach a data file to your chat message or paste the dataset URL into the
+message, then send a request like this.
+
+```text
+/setup-data-project Help me analyze this data.
+```
+
+Your agent will guide you through a question-driven data analysis workflow.
+To learn more, read the
+[Code Like a Journalist lesson on using AI agents](https://www.code-like-a-journalist.com/en/simple-data-analysis/working-with-ai-agents).
 
 ## Set up a project from the terminal
 
