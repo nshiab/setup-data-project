@@ -196,18 +196,20 @@ Suggest this top-to-bottom layout to the user, adapting it to the project. Treat
 
 1. **Page header:** Author, data sources, last updated, and AI models used.
 2. **Summary of findings:** Main takeaways from multiple research questions.
-3. **Data preparation:** Shared preparation steps.
-4. **Research questions:** Answers, supporting evidence, and methodology.
+3. **Data preparation:** Shared preparation steps in a collapsed panel.
+4. **Research questions:** Answers and charts, followed by individually collapsible data tables and methodology.
 5. **Footer:** Project credits.
 
 ##### Layout details
 
 Use \`methodology/methodology.md\` as the source for content in the website sections.
 
+Give each data table its own collapsible panel. Use a descriptive table title as the panel label, keep each panel collapsed by default, and let readers open and close the panels independently.
+
 1. **Page header:** Ask the user which name to show under **Author** and which contact details, if any, to include. At the top of each page, show the chosen details, the data sources used on that page with links where available, the **Last updated** timestamp, and the **AI models used** list. Refresh the timestamp when the page’s content or data changes.
 2. **Summary of findings:** If the site covers more than one research question, briefly summarize its featured findings.
-3. **Data preparation:** Briefly describe the shared preparation steps before the first question.
-4. **Research questions:** For an investigation, default to one section per featured question. Use the numbered question as the heading, followed by a short answer and supporting evidence. Add charts, tables, or controls when they help readers understand or explore the findings. End with a **Methodology** panel that expands to show the question’s method, limitations, and any question-specific cleaning. Keep it collapsed by default.
+3. **Data preparation:** Briefly describe the shared preparation steps in a **Data preparation** panel before the first question. Keep it collapsed by default.
+4. **Research questions:** For an investigation, default to one section per featured question. Use the numbered question as the heading, followed by a short answer and supporting evidence. Show charts and controls directly in the section when they help readers understand or explore the findings. Place any supporting data tables after the findings and charts. End with a **Methodology** panel that expands to show the question’s method, limitations, and any question-specific cleaning. Keep it collapsed by default.
 5. **Footer:** On each page, write “Project set up with the [setup-data-project skill](https://github.com/nshiab/setup-data-project).” If the analysis used \`@nshiab/simple-data-analysis\`, add “Data processed and analyzed with the [simple-data-analysis TypeScript library](https://github.com/nshiab/simple-data-analysis).”
 
 Write concise, accurate copy in plain language for a general audience, including chart labels and captions. Explain unfamiliar terms. Keep the website simple and include only the components needed to fulfill the user’s request.
