@@ -57,6 +57,8 @@ For a new investigation, follow the three stages in the order shown in the outli
 
 Keep changes focused on the user's request. Suggest the next step in the workflow when it would help the user move forward.
 
+Keep chat replies and progress updates concise and easy to scan. Use short, direct sentences and paragraphs. Prefer short bullets for distinct points and compact tables for comparisons.
+
 Read README.md for project guidance and package.json for the installed libraries and scripts. Before making changes or running project commands, run \`${run} sda:status\` and follow its instructions. Update README.md only when the user explicitly asks or when adding the methodology link described below.
 
 Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
