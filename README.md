@@ -97,16 +97,17 @@ Without library flags, the interactive setup asks whether to keep each selected
 installed library's existing version or update it to latest.
 
 The project includes `sda/main.ts`, helpers, test, data and output folders,
-`.env`, `.gitignore`, and managed sections in README.md and AGENTS.md.
+`.env`, `.gitignore`, and managed guidance in `README.md`, `AGENTS.md`, and `agent-guides/`.
 Existing source files, environment values, scripts, tooling configuration,
 and unmanaged documentation are preserved.
-Remove the generated section or its markers from README.md or AGENTS.md to stop updates to that file.
+Remove a generated section or its markers to stop updates to that file.
 
-The generated `AGENTS.md` explains how an AI agent works with you. The agent asks
-questions and offers choices in chat, handles straightforward file processing
-directly, and records research methods and findings in `methodology/methodology.md`
-when you’re investigating a question. For websites, the agent shares a live
-preview early so you can follow along.
+The generated `AGENTS.md` gives the AI agent general rules and links to guides it
+reads as it works through Methodology, Data processing, and Presentation. The
+agent asks questions and offers choices in chat, handles straightforward file
+processing directly, and records research methods and findings in
+`methodology/methodology.md` when you’re investigating a question. For websites,
+the agent shares a live preview early so you can follow along.
 
 Generated projects run TypeScript directly with Node or Bun. Oxfmt and Oxlint
 provide formatting, linting, and TypeScript checking through oxlint-tsgolint.

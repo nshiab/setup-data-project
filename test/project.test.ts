@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vite-plus/test";
 import { log } from "@clack/prompts";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { ProjectManifest } from "../src/helpers/projectManifest.ts";
@@ -129,6 +129,47 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
   },
 );
 
+test.each(["node", "bun"] as const)(
+  "new %s projects get a short AGENTS.md with linked stage guides",
+  (runtime) => {
+    ensureAgents({}, runtime);
+
+    const run = runtime === "bun" ? "bun run" : "npm run";
+    const instructions = readFileSync("AGENTS.md", "utf8");
+    expect(Buffer.byteLength(instructions)).toBeLessThan(20_000);
+    expect(instructions).toContain(`${run} sda:status`);
+    expect(instructions).toContain("[Methodology](agent-guides/methodology.md)");
+    expect(instructions).toContain("[Data processing](agent-guides/data-processing.md)");
+    expect(instructions).toContain("[Presentation](agent-guides/presentation.md)");
+    expect(instructions).not.toContain(`${run} sda:test`);
+
+    const methodology = readFileSync("agent-guides/methodology.md", "utf8");
+    const processing = readFileSync("agent-guides/data-processing.md", "utf8");
+    const presentation = readFileSync("agent-guides/presentation.md", "utf8");
+    const website = readFileSync("agent-guides/website.md", "utf8");
+    expect(methodology).toContain("[Data processing guide](data-processing.md)");
+    expect(processing).toContain("[Presentation guide](presentation.md)");
+    expect(processing).toContain(`${run} sda:test`);
+    expect(presentation).toContain("[Website guide](website.md)");
+    expect(presentation).not.toContain("MapLibre");
+    expect(website).toContain(`${run} sda:preview`);
+    expect(website).toContain("[Presentation checks](presentation.md#verification)");
+  },
+);
+
+test("setup restores a missing guide when AGENTS.md is already up to date", () => {
+  ensureAgents({}, "node");
+  unlinkSync("agent-guides/methodology.md");
+  ensureAgents({}, "node");
+  expect(existsSync("agent-guides/methodology.md")).toBe(true);
+});
+
+test("setup leaves guides alone when AGENTS.md is unmanaged", () => {
+  writeFileSync("AGENTS.md", "Custom agent instructions");
+  ensureAgents({}, "node");
+  expect(existsSync("agent-guides")).toBe(false);
+});
+
 test("reruns preserve source, .env and unmanaged documentation while updating managed commands", () => {
   createFolderStructure(["@nshiab/simple-data-analysis-core"]);
   expect(readFileSync("sda/main.ts", "utf8")).toContain("await sdb.close()");
@@ -143,11 +184,15 @@ test("reruns preserve source, .env and unmanaged documentation while updating ma
   ensureAgents({}, "node", ["@nshiab/simple-data-analysis-core"]);
   const readme = readFileSync("README.md", "utf8");
   const agents = readFileSync("AGENTS.md", "utf8");
+  const processingPath = "agent-guides/data-processing.md";
+  const methodologyPath = "agent-guides/methodology.md";
   expect(readme).toContain("check formatting, lint, and TypeScript types");
   expect(readme).toContain("TypeScript types under sda/, then run its tests");
   expect(readme).not.toContain("npm run test");
   writeFileSync("README.md", `Custom intro\n${readme}\nCustom footer`);
   writeFileSync("AGENTS.md", `Custom policy\n${agents}`);
+  writeFileSync(processingPath, `Custom analysis policy\n${readFileSync(processingPath, "utf8")}`);
+  writeFileSync(methodologyPath, "Entirely custom methodology guide");
   ensureReadme("bun", ["@nshiab/simple-data-analysis-core"]);
   ensureAgents({}, "bun", ["@nshiab/simple-data-analysis-core", "@observablehq/plot"]);
   expect(readFileSync("README.md", "utf8")).toContain("Custom footer");
@@ -155,8 +200,12 @@ test("reruns preserve source, .env and unmanaged documentation while updating ma
   expect(readFileSync("README.md", "utf8")).toContain("bun run sda:test:watch");
   expect(readFileSync("README.md", "utf8")).not.toContain("npm run sda:docs");
   expect(readFileSync("AGENTS.md", "utf8")).toContain("Custom policy");
-  expect(readFileSync("AGENTS.md", "utf8")).toContain("Prefer the runtime's built-in test runner.");
-  expect(readFileSync("AGENTS.md", "utf8")).not.toContain("vite-plus/test");
+  const processing = readFileSync(processingPath, "utf8");
+  expect(processing).toContain("Custom analysis policy");
+  expect(processing).toContain("bun run sda:test");
+  expect(processing).toContain("Prefer the runtime's built-in test runner.");
+  expect(processing).not.toContain("vite-plus/test");
+  expect(readFileSync(methodologyPath, "utf8")).toBe("Entirely custom methodology guide");
   expect(readFileSync("AGENTS.md", "utf8")).toContain("docs/simple-data-analysis-core/llms.txt");
   expect(readFileSync("AGENTS.md", "utf8")).toContain("docs/observable-plot/llms.txt");
   expect(readFileSync(".gitignore", "utf8")).toContain("docs/");
@@ -187,7 +236,7 @@ for (const file of ["README.md", "AGENTS.md"]) {
       const updated = readFileSync(file, "utf8");
       expect(updated).toMatch(/^Custom intro\n/);
       expect(updated).toMatch(/\nCustom footer\n$/);
-      expect(updated).toContain("bun run sda:test");
+      expect(updated).toContain("bun run sda:status");
       expect(updated).toContain("Safe to remove if you don't want this generated section.");
       expect(updated).not.toContain("Old content");
       expect(updated).not.toContain("Custom end explanation.");

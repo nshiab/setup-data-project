@@ -5,6 +5,7 @@ interface ManagedSectionOptions {
   name: string;
   content: string;
   createContent: (section: string) => string;
+  prepare?: () => void;
 }
 
 export function ensureManagedSection(
@@ -19,6 +20,7 @@ export function ensureManagedSection(
       : `${startMarker}\n\n${trimmedContent}\n\n${endMarker}`;
 
   if (!existsSync(options.path)) {
+    options.prepare?.();
     writeFileSync(options.path, ensureFinalNewline(options.createContent(section)));
     return "created";
   }
@@ -35,6 +37,7 @@ export function ensureManagedSection(
     return "missing-markers";
   }
 
+  options.prepare?.();
   const nextContent =
     currentContent.slice(0, start.index) +
     section +
