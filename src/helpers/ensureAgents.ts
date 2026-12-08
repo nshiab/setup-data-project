@@ -19,7 +19,7 @@ export function ensureAgents(
   ].find((pkg) => installedPackages.includes(pkg));
   const hasPlot = installedPackages.includes("@observablehq/plot");
   const analysisGuidance = analysisPackage
-    ? `Prioritize the classes and methods in \`${analysisPackage}\`. Reserve custom queries for gaps in those methods. Explain the gap to the user and offer to open a GitHub issue in the library's repository. Use the table’s \`cache()\` method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
+    ? `Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s \`cache()\` method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
 
 A \`cache()\` hit reuses the earlier result without rereading the source file or fetching the URL again. When the user asks for fresh data or supplies updated files, run \`${run} sda:clean\` before rerunning the analysis.
 
@@ -37,6 +37,18 @@ When using Plot or D3, copy the required browser bundles into the site folder. U
       pkg.value === "@observablehq/plot" ? "observable-plot" : pkg.value.slice("@nshiab/".length);
     return `- \`${pkg.value}\` — \`docs/${name}/llms.txt\``;
   });
+  const analysisReference = analysisPackage
+    ? `**Simple Data Analysis tips**
+
+Look up methods by what they do. For example, \`await table.getRowCount()\` returns the number of rows. Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`docs/${analysisPackage.slice("@nshiab/".length)}/docs/classes/\`.
+
+- **Preview rows in the terminal.** By default, \`await table.log()\` shows the first 10 rows. Pass a number to show fewer or more, as in \`await table.log(3)\`.
+- **Retrieve rows in JavaScript.** Set a limit for small reads, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
+- **Run a chain.** Transformation methods such as \`filter()\` queue work synchronously. Await an asynchronous method such as \`log()\` at the end to run the queued work. For example, \`await table.filter(condition).log(3)\` filters the table and displays up to three of the remaining rows.
+- **Use custom SQL as a last resort.** When you need SQL to return rows, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.
+
+`
+    : "";
   ensureManagedSection({
     path: "AGENTS.md",
     name: "agents",
@@ -63,7 +75,7 @@ Read README.md for project guidance and package.json for the installed libraries
 
 Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
 
-${links.length ? `Local library documentation:\n\n${links.join("\n")}\n\n` : ""}When a methodology document exists, keep an “AI models used” list near the top. Use the stage names “Methodology”, “Data processing”, and “Presentation”, and add a category for other work when needed. Consolidate any existing “Data analysis” entries under “Data processing”. Add your model name under each category you contributed to and list each model once per category. If one model did all the work, show its name and categories on one line.
+${links.length ? `Local library documentation:\n\n${links.join("\n")}\n\n` : ""}${analysisReference}When a methodology document exists, keep an “AI models used” list near the top. Use the stage names “Methodology”, “Data processing”, and “Presentation”, and add a category for other work when needed. Consolidate any existing “Data analysis” entries under “Data processing”. Add your model name under each category you contributed to and list each model once per category. If one model did all the work, show its name and categories on one line.
 
 Assume the user may review any code, Markdown, or output you produce. Keep code easy to read and maintain. Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request, recording each original and its translation side by side in a glossary.
 

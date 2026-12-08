@@ -106,6 +106,29 @@ test("documentation versions come from installed packages, not requested ranges 
     }),
   ).toEqual({ "@nshiab/journalism-format": "1.1.14" });
 });
+
+test.each(["simple-data-analysis", "simple-data-analysis-core"])(
+  "generated agent instructions show %s examples with the local library docs",
+  (library) => {
+    ensureAgents({}, "node", [`@nshiab/${library}`]);
+
+    const instructions = readFileSync("AGENTS.md", "utf8");
+    const localDocs = instructions.slice(
+      instructions.indexOf(`\`docs/${library}/llms.txt\``),
+      instructions.indexOf("### Ask in chat"),
+    );
+    expect(localDocs).toContain("**Simple Data Analysis tips**");
+    expect(localDocs).toContain(`\`docs/${library}/docs/classes/\``);
+    expect(localDocs).toContain("`SimpleDB/` or `SimpleTable/`");
+    expect(localDocs).toContain("`await table.getRowCount()`");
+    expect(localDocs).toContain("`await table.log()` shows the first 10 rows");
+    expect(localDocs).toContain("`await table.log(3)`");
+    expect(localDocs).toContain("`await table.getData({ limit: 3 })`");
+    expect(localDocs).toContain("`await sdb.customQuery(sql, { returnData: true })`");
+    expect(localDocs).toContain("`await table.filter(condition).log(3)`");
+  },
+);
+
 test("reruns preserve source, .env and unmanaged documentation while updating managed commands", () => {
   createFolderStructure(["@nshiab/simple-data-analysis-core"]);
   expect(readFileSync("sda/main.ts", "utf8")).toContain("await sdb.close()");
