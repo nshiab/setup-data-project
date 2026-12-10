@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { AGENT_GUIDE_DIRECTORY, ensureAgentGuides } from "./ensureAgentGuides.ts";
 import type { PackageDocs } from "./fetchPackageDocs.ts";
+import { ensureInvestigativeGuide, INVESTIGATIVE_GUIDE_PATH } from "./ensureInvestigativeGuide.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import type { Runtime } from "./getRuntime.ts";
@@ -9,7 +10,7 @@ export function ensureAgents(
   docsMapping: Record<string, PackageDocs>,
   runtime: Runtime,
   installedPackages: string[] = Object.keys(docsMapping),
-  { directory = "." }: { directory?: string; investigative?: boolean } = {},
+  { directory = ".", investigative = false }: { directory?: string; investigative?: boolean } = {},
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const analysisPackage = [
@@ -17,6 +18,46 @@ export function ensureAgents(
     "@nshiab/simple-data-analysis-core",
   ].find((pkg) => installedPackages.includes(pkg));
   const hasPlot = installedPackages.includes("@observablehq/plot");
+  const prepareGuides = () => ensureAgentGuides(runtime, analysisPackage, hasPlot, directory);
+  if (investigative) {
+    prepareGuides();
+    ensureInvestigativeGuide(directory);
+  }
+
+  ensureManagedSection({
+    path: join(directory, "AGENTS.md"),
+    name: "agents",
+    prepare: investigative ? undefined : prepareGuides,
+    createContent: (section) => `# Project instructions\n\n${section}`,
+    content: investigative
+      ? investigativeInstructions(run)
+      : standardInstructions(run, installedPackages, analysisPackage),
+  });
+}
+
+function investigativeInstructions(run: string) {
+  return `## General rules
+
+Read README.md and package.json for project instructions and installed libraries. Before making changes or running project commands, run \`${run} sda:status\` and follow its instructions. Consult the installed libraries' documentation before writing code and prefer their existing methods. Ask before adding a dependency.
+
+Keep replies brief and ask the reporter in chat when a decision or unresolved uncertainty affects the work. Preserve the original wording of quotes and labels. In the methodology, record which AI models contributed to each stage.
+
+Use the existing Git repository for local checkpoints. Summarize meaningful milestones and commit the related changes after the reporter accepts them. Preserve unrelated staged changes.
+
+## Workflow
+
+Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for originals shared in chat or dropped into \`originals/\`, evidence search and citations, or corrections and source replacement. Apply its intake workflow before using new originals in the analysis.
+
+- [Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md) for planning questions and methods.
+- [Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md) for tabular analysis and reproducible calculations.
+- [Presentation](${AGENT_GUIDE_DIRECTORY}/presentation.md) for verified outputs.`;
+}
+
+function standardInstructions(
+  run: string,
+  installedPackages: string[],
+  analysisPackage: string | undefined,
+) {
   const links = getInstalledPackageConfigs(installedPackages).map((pkg) => {
     const name =
       pkg.value === "@observablehq/plot" ? "observable-plot" : pkg.value.slice("@nshiab/".length);
@@ -35,12 +76,7 @@ Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} r
 
 `
     : "";
-  ensureManagedSection({
-    path: join(directory, "AGENTS.md"),
-    name: "agents",
-    prepare: () => ensureAgentGuides(runtime, analysisPackage, hasPlot, directory),
-    createContent: (section) => `# Project instructions\n\n${section}`,
-    content: `## General rules
+  return `## General rules
 
 Keep chat replies and progress updates concise and easy to scan. Use short, direct sentences and paragraphs. Prefer short bullets for distinct points and compact tables for comparisons.
 
@@ -83,6 +119,5 @@ When starting a new investigation, acknowledge the user’s goal and briefly out
 2. [Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md). Prepare data, run the analysis, and verify the findings.
 3. [Presentation](${AGENT_GUIDE_DIRECTORY}/presentation.md). Agree on the output format, build it, and verify it against the findings.
 
-For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`,
-  });
+For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`;
 }

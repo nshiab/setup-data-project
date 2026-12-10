@@ -176,6 +176,8 @@ test.each(["node", "bun"] as const)(
     expect(instructions).toContain("[Methodology](agent-guides/methodology.md)");
     expect(instructions).toContain("[Data processing](agent-guides/data-processing.md)");
     expect(instructions).toContain("[Presentation](agent-guides/presentation.md)");
+    expect(instructions).not.toContain("agent-guides/investigative.md");
+    expect(existsSync("agent-guides/investigative.md")).toBe(false);
     expect(instructions).not.toContain(`${run} sda:test`);
 
     const methodology = readFileSync("agent-guides/methodology.md", "utf8");
