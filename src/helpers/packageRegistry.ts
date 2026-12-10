@@ -5,9 +5,11 @@ export interface PackageConfig {
   hint?: string;
 }
 
+export const FULL_SDA = "@nshiab/simple-data-analysis";
+
 export const SUPPORTED_PACKAGES: PackageConfig[] = [
   {
-    value: "@nshiab/simple-data-analysis",
+    value: FULL_SDA,
     label: "simple-data-analysis",
     type: "sda",
     hint: "All the core functionality, plus methods for dataviz, AI, Google sheets, etc.",

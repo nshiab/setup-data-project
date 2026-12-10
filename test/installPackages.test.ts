@@ -2,7 +2,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { installPackages } from "../src/helpers/installPackages.ts";
 import { getRuntime } from "../src/helpers/getRuntime.ts";
-import { ensureTooling } from "../src/helpers/ensureTooling.ts";
+import { installTooling } from "../src/helpers/installTooling.ts";
 import { ProjectManifest } from "../src/helpers/projectManifest.ts";
 import metadata from "../package.json" with { type: "json" };
 import { temporaryProject } from "./helpers/utils.ts";
@@ -22,7 +22,7 @@ test("package manager failures reject with an actionable command", async () => {
 test.skipIf(process.platform === "win32")(
   "npm and Bun receive their own development dependency flags",
   async () => {
-    for (const runtime of ["node", "bun"]) {
+    for (const runtime of ["node", "bun"] as const) {
       const bun = runtime === "bun";
       const command = bun ? "bun" : "npm";
       vi.mocked(getRuntime).mockReturnValue(bun ? "bun" : "node");
@@ -39,7 +39,7 @@ test.skipIf(process.platform === "win32")(
           bun ? ["add", "--dev", "oxfmt@latest"] : ["install", "--save-dev", "oxfmt@latest"],
         );
         writeFileSync("package.json", '{"private":true}');
-        await ensureTooling(ProjectManifest.open());
+        await installTooling(ProjectManifest.open(), runtime);
         const tooling: unknown = JSON.parse(readFileSync("arguments.json", "utf8"));
         expect(tooling).toEqual([
           bun ? "add" : "install",

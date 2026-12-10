@@ -1,27 +1,14 @@
 import { existsSync, writeFileSync } from "node:fs";
-import { ProjectManifest } from "./projectManifest.ts";
-import { getRuntime } from "./getRuntime.ts";
-import { installPackages } from "./installPackages.ts";
-import metadata from "../../package.json" with { type: "json" };
-const tools = ["oxfmt", "oxlint", "oxlint-tsgolint", "@types/node"];
-export async function ensureTooling(manifest: ProjectManifest): Promise<void> {
-  const runtime = getRuntime();
-  const runtimeTools = runtime === "bun" ? [...tools, "@types/bun"] : tools;
-  const installed = manifest.getInstalledPackages();
-  await installPackages(
-    [
-      ...runtimeTools.filter((pkg) => !installed.includes(pkg)).map((pkg) => `${pkg}@latest`),
-      ...(installed.includes(metadata.name) ? [] : [`${metadata.name}@${metadata.version}`]),
-    ],
-    { development: true },
-  );
+import { join } from "node:path";
+import type { Runtime } from "./getRuntime.ts";
+export function ensureTooling(runtime: Runtime, directory = "."): void {
   if (
     ![".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts", "oxlint.config.mts"].some((file) =>
-      existsSync(file),
+      existsSync(join(directory, file)),
     )
   ) {
     writeFileSync(
-      ".oxlintrc.json",
+      join(directory, ".oxlintrc.json"),
       `{
   "options": { "typeAware": true, "typeCheck": true }
 }
@@ -30,19 +17,20 @@ export async function ensureTooling(manifest: ProjectManifest): Promise<void> {
   }
   if (
     [".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts", "oxfmt.config.mts"].every(
-      (file) => !existsSync(file),
+      (file) => !existsSync(join(directory, file)),
     )
   )
     writeFileSync(
-      ".oxfmtrc.json",
+      join(directory, ".oxfmtrc.json"),
       `{
   "ignorePatterns": ["docs/**", "sda/data/**", "sda/output/**"]
 }
 `,
     );
-  if (!existsSync("tsconfig.json"))
+  const tsconfig = join(directory, "tsconfig.json");
+  if (!existsSync(tsconfig))
     writeFileSync(
-      "tsconfig.json",
+      tsconfig,
       `{
   "compilerOptions": {
     "target": "ES2023",

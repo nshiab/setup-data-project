@@ -1,19 +1,25 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { isObject } from "./jsonObject.ts";
 export class ProjectManifest {
   #config: Record<string, unknown>;
-  private constructor(config: Record<string, unknown>) {
+  readonly #path: string;
+  private constructor(path: string, config: Record<string, unknown>) {
+    this.#path = path;
     this.#config = config;
   }
-  static open(): ProjectManifest {
-    if (!existsSync("package.json"))
-      return new ProjectManifest({ name: "data-project", private: true, type: "module" });
-    const config: unknown = JSON.parse(readFileSync("package.json", "utf8"));
+  static open(directory = "."): ProjectManifest {
+    return ProjectManifest.read(join(directory, "package.json"));
+  }
+  private static read(path: string): ProjectManifest {
+    if (!existsSync(path))
+      return new ProjectManifest(path, { name: "data-project", private: true, type: "module" });
+    const config: unknown = JSON.parse(readFileSync(path, "utf8"));
     if (!isObject(config)) throw new Error("package.json must contain a JSON object.");
-    return new ProjectManifest(config);
+    return new ProjectManifest(path, config);
   }
   reload(): void {
-    this.#config = ProjectManifest.open().#config;
+    this.#config = ProjectManifest.read(this.#path).#config;
   }
   getInstalledPackages(): string[] {
     return Object.keys(this.getInstalledPackageSpecifiers());
@@ -35,9 +41,15 @@ export class ProjectManifest {
         'Setup requires an ESM project. Set "type": "module" in package.json, or use --docs to refresh documentation only.',
       );
     }
-    if (this.#config.type === undefined) this.#config.type = "module";
     const existing = this.#config.scripts;
+    if (
+      this.#config.type !== undefined &&
+      isObject(existing) &&
+      Object.keys(tasks).every((task) => Object.hasOwn(existing, task))
+    )
+      return;
+    if (this.#config.type === undefined) this.#config.type = "module";
     this.#config.scripts = { ...tasks, ...(isObject(existing) ? existing : {}) };
-    writeFileSync("package.json", JSON.stringify(this.#config, null, 2) + "\n");
+    writeFileSync(this.#path, JSON.stringify(this.#config, null, 2) + "\n");
   }
 }

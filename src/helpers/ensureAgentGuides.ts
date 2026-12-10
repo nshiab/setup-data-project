@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import type { Runtime } from "./getRuntime.ts";
 import { sdaDocumentation } from "./sdaDocumentation.ts";
@@ -9,6 +10,7 @@ export function ensureAgentGuides(
   runtime: Runtime,
   analysisPackage: string | undefined,
   hasPlot: boolean,
+  directory = ".",
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const setup = `${runtime === "bun" ? "bunx --bun" : "npx"} @nshiab/setup-data-project`;
@@ -201,7 +203,8 @@ Use the browser preview to check the finished website and its interactions. Leav
 
 Before handing off the website, run the [Presentation checks](presentation.md#verification), which cover analysis code in \`sda/\`. When adding automated web tests at the user's request or to cover complex behavior, create \`src/test/\` and add a matching \`package.json\` script such as \`sda:dash:test\` that runs only the web tests using the project's test runner.`;
 
-  mkdirSync(AGENT_GUIDE_DIRECTORY, { recursive: true });
+  const guideDirectory = join(directory, AGENT_GUIDE_DIRECTORY);
+  mkdirSync(guideDirectory, { recursive: true });
   for (const { name, title, content } of [
     { name: "methodology", title: "Methodology", content: methodology },
     { name: "data-processing", title: "Data processing", content: dataProcessing },
@@ -209,7 +212,7 @@ Before handing off the website, run the [Presentation checks](presentation.md#ve
     { name: "website", title: "Website", content: website },
   ]) {
     ensureManagedSection({
-      path: `${AGENT_GUIDE_DIRECTORY}/${name}.md`,
+      path: join(guideDirectory, `${name}.md`),
       name: `guide-${name}`,
       content,
       createContent: (section) => `# ${title}\n\n${section}`,

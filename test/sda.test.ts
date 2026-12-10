@@ -20,9 +20,7 @@ import {
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { getProjectTasks } from "../src/helpers/getProjectTasks.ts";
-import * as runtimeHelpers from "../src/helpers/getRuntime.ts";
-import { ensureTooling } from "../src/helpers/ensureTooling.ts";
-import { ensureGitignore } from "../src/helpers/ensureGitignore.ts";
+import { scaffoldProject } from "../src/scaffoldProject.ts";
 import { createFolderStructure } from "../src/helpers/createFolderStructure.ts";
 import { ProjectManifest } from "../src/helpers/projectManifest.ts";
 import { tmpdir } from "node:os";
@@ -99,13 +97,29 @@ test("the published package provides executable watcher and preview commands", (
       encoding: "utf8",
       shell: windows,
     }),
-  ).toContain("--docs");
+  ).toContain("--investigative");
   if (hasBun)
     expect(
       execFileSync("bunx", ["--bun", "--no-install", metadata.name, "--help"], {
         encoding: "utf8",
       }),
     ).toContain("--docs");
+});
+
+test("the published package exports the offline scaffold generator", () => {
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "--eval",
+      `import { scaffoldProject } from "${metadata.name}";
+      scaffoldProject(process.argv[1], { investigative: true });`,
+      process.cwd(),
+    ],
+    { cwd: dirname(installedModules), stdio: "pipe" },
+  );
+  expect(existsSync("node_modules")).toBe(false);
+  expect(readFileSync("sources/README.md", "utf8")).toContain("# Source index");
 });
 
 for (const runtime of ["node", "bun"] as const) {
@@ -505,10 +519,7 @@ for (const runtime of ["node", "bun"] as const) {
         }),
       ).toContain("No library documentation to download.");
       expect(readFileSync("package.json", "utf8")).toBe(manifestBeforeDocs);
-      vi.spyOn(runtimeHelpers, "getRuntime").mockReturnValue(runtime);
-      await ensureTooling(ProjectManifest.open());
-      createFolderStructure([]);
-      ensureGitignore();
+      scaffoldProject(".", { runtime });
       writeFileSync(".env", "SDA_TOOL_TEST=loaded\n");
       mkdirSync("docs");
       const ignored = ["docs/example.json", "sda/data/input.json", "sda/output/result.json"];
@@ -625,7 +636,7 @@ for (const runtime of ["node", "bun"] as const) {
       // Reusing a lint-only configuration must not disable the scripts' compiler checks.
       const existingConfig = '{ "rules": { "no-debugger": "error" } }\n';
       writeFileSync(".oxlintrc.json", existingConfig);
-      await ensureTooling(ProjectManifest.open());
+      scaffoldProject(".", { runtime });
       expect(readFileSync(".oxlintrc.json", "utf8")).toBe(existingConfig);
       writeFileSync("sda/main.ts", fixed + '\nexport const invalid: number = "wrong";\n');
       for (const script of ["sda:test", "sda:fix"]) {

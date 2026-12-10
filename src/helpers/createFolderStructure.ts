@@ -1,8 +1,8 @@
 import { existsSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export function createFolderStructure(selectedPackages: string[]) {
-  const sdaFolder = "sda";
+export function createFolderStructure(selectedPackages: string[], directory = ".") {
+  const sdaFolder = join(directory, "sda");
   const folders = ["data", "helpers", "output", "test"];
 
   if (!existsSync(sdaFolder)) {

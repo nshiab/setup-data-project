@@ -1,10 +1,14 @@
 import { lstatSync, readFileSync, writeFileSync } from "node:fs";
-import { GITIGNORE_ENTRIES } from "./gitignoreEntries.ts";
+import { join } from "node:path";
+import { GITIGNORE_ENTRIES, INVESTIGATIVE_GITIGNORE_ENTRIES } from "./gitignoreEntries.ts";
 
 export const GITIGNORE_SENTINEL = "# Added by setup-data-project. Do not remove this line.";
 
-export function ensureGitignore() {
-  const path = ".gitignore";
+export function ensureGitignore(directory = ".", investigative = false) {
+  const path = join(directory, ".gitignore");
+  const requiredEntries = investigative
+    ? [...GITIGNORE_ENTRIES, ...INVESTIGATIVE_GITIGNORE_ENTRIES]
+    : GITIGNORE_ENTRIES;
   const stats = lstatSync(path, { throwIfNoEntry: false });
 
   if (stats?.isSymbolicLink()) {
@@ -16,7 +20,7 @@ export function ensureGitignore() {
 
   if (hasSentinel) {
     const entries = new Set(content.split("\n").map((line) => line.trim()));
-    const missing = GITIGNORE_ENTRIES.filter((entry) => !entries.has(entry));
+    const missing = requiredEntries.filter((entry) => !entries.has(entry));
     if (missing.length)
       writeFileSync(
         path,
@@ -26,6 +30,6 @@ export function ensureGitignore() {
   }
 
   const separator = content === "" ? "" : content.endsWith("\n") ? "\n" : "\n\n";
-  const block = `${GITIGNORE_SENTINEL}\n${GITIGNORE_ENTRIES.join("\n")}\n`;
+  const block = `${GITIGNORE_SENTINEL}\n${requiredEntries.join("\n")}\n`;
   writeFileSync(path, content + separator + block);
 }

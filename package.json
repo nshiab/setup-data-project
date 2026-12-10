@@ -15,6 +15,12 @@
     "LICENSE"
   ],
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/scaffoldProject.d.mts",
+      "import": "./dist/scaffoldProject.mjs"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },

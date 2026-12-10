@@ -14,5 +14,9 @@ export default defineConfig({
   },
   fmt: { ignorePatterns: ["docs-cache/**", "research/**", "dist/**"] },
   test: { pool: "forks", fileParallelism: false },
-  pack: { entry: ["src/main.ts", "src/sda.ts", "src/preview.ts"], sourcemap: true },
+  pack: {
+    entry: ["src/main.ts", "src/sda.ts", "src/preview.ts", "src/scaffoldProject.ts"],
+    dts: { generator: "oxc", sourcemap: true },
+    sourcemap: true,
+  },
 });

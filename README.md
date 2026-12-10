@@ -96,6 +96,38 @@ npx @nshiab/setup-data-project@latest --sda
 Without library flags, the interactive setup asks whether to keep each selected
 installed library's existing version or update it to latest.
 
+### Start an investigation
+
+Run this command in the project folder.
+
+```sh
+npx @nshiab/setup-data-project --investigative
+```
+
+This selects full Simple Data Analysis without prompts and initializes a local
+Git repository if the folder has no Git metadata. Keep original evidence in
+`originals/` and record it in `sources/README.md`. Git ignores `originals/`,
+the persistent evidence store `evidence.duckdb` and its WAL file, and the usual
+caches and `.env`. Source notes, methodology, and analysis code can go in Git.
+Rerunning `--investigative` keeps your original evidence, source index, and
+existing SDA dependency. Pass `--sda` too when you want to update SDA.
+
+Applications can supply their own project dependencies and generate the same
+scaffold without prompts, installs, or downloads.
+
+```ts
+import { scaffoldProject } from "@nshiab/setup-data-project";
+
+scaffoldProject("/path/to/investigation", { investigative: true, runtime: "node" });
+```
+
+The generator uses the supplied destination without changing the process's
+working directory. Git must be available to initialize a new investigation.
+For a runnable project, supply the project libraries and tooling before running
+its generated commands.
+
+## Work in a generated project
+
 The project includes `sda/main.ts`, helpers, test, data and output folders,
 `.env`, `.gitignore`, and managed guidance in `README.md`, `AGENTS.md`, and `agent-guides/`.
 Existing source files, environment values, scripts, tooling configuration,
