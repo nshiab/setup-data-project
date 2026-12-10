@@ -13,6 +13,7 @@ import { syncPackageDocs } from "./helpers/syncPackageDocs.ts";
 import { getInstalledPackageVersions } from "./helpers/getInstalledPackageVersions.ts";
 import { CLI_HELP, parseArguments } from "./helpers/parseArguments.ts";
 import { installTooling } from "./helpers/installTooling.ts";
+import { EVIDENCE_INTAKE_GUIDE_PATH } from "./helpers/ensureInvestigativeGuide.ts";
 import { scaffoldProject } from "./scaffoldProject.ts";
 
 async function main() {
@@ -136,7 +137,11 @@ async function main() {
     sConfig.stop("Project configuration failed.");
     throw error;
   }
-  sConfig.stop("Project files and configuration ready.");
+  sConfig.stop(
+    cliOptions.investigative
+      ? `Project files are ready. Read ${EVIDENCE_INTAKE_GUIDE_PATH} for source intake and review.`
+      : "Project files and configuration ready.",
+  );
 
   outro(
     process.exitCode

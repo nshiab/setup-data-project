@@ -11,8 +11,8 @@ test("generated guidance matches the Markdown examples in the repo", async () =>
   const fixtures = "fixtures/generated-guidance";
   mkdirSync("sda");
   mkdirSync("investigative");
-  ensureAgents({}, "node", libraries, { directory: "sda" });
-  ensureAgents({}, "node", libraries, { directory: "investigative", investigative: true });
+  ensureAgents("node", libraries, { directory: "sda" });
+  ensureAgents("node", libraries, { directory: "investigative", investigative: true });
 
   const read = (mode: string, path: string) => readFileSync(join(mode, path), "utf8");
   await expect(read("sda", "AGENTS.md")).toMatchFileSnapshot(`${fixtures}/AGENTS.sda.md`);

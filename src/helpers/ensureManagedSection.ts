@@ -26,22 +26,12 @@ export function ensureManagedSection(
   }
 
   const currentContent = readFileSync(options.path, "utf-8");
-  const start = new RegExp(
-    `<!-- setup-data-project:${options.name}:start(?: / [^\\r\\n]*?)? -->`,
-  ).exec(currentContent);
-  const end = new RegExp(`<!-- setup-data-project:${options.name}:end(?: / [^\\r\\n]*?)? -->`).exec(
-    currentContent,
-  );
-
-  if (!start || !end || end.index < start.index + start[0].length) {
-    return "missing-markers";
-  }
+  const range = findManagedSection(currentContent, options.name);
+  if (!range) return "missing-markers";
 
   options.prepare?.();
   const nextContent =
-    currentContent.slice(0, start.index) +
-    section +
-    currentContent.slice(end.index + end[0].length);
+    currentContent.slice(0, range.start) + section + currentContent.slice(range.end);
 
   if (nextContent === currentContent) {
     return "unchanged";
@@ -49,6 +39,30 @@ export function ensureManagedSection(
 
   writeFileSync(options.path, ensureFinalNewline(nextContent));
   return "updated";
+}
+
+export function readManagedSection(path: string, name: string): string | undefined {
+  if (!existsSync(path)) return;
+  const content = readFileSync(path, "utf8");
+  const range = findManagedSection(content, name);
+  return range && content.slice(range.contentStart, range.contentEnd);
+}
+
+function findManagedSection(currentContent: string, name: string) {
+  const start = new RegExp(`<!-- setup-data-project:${name}:start(?: / [^\\r\\n]*?)? -->`).exec(
+    currentContent,
+  );
+  const end = new RegExp(`<!-- setup-data-project:${name}:end(?: / [^\\r\\n]*?)? -->`).exec(
+    currentContent,
+  );
+
+  if (!start || !end || end.index < start.index + start[0].length) return;
+  return {
+    start: start.index,
+    end: end.index + end[0].length,
+    contentStart: start.index + start[0].length,
+    contentEnd: end.index,
+  };
 }
 
 function ensureFinalNewline(content: string): string {

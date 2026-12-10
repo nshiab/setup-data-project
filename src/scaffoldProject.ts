@@ -1,10 +1,14 @@
-import { execFileSync } from "node:child_process";
-import { lstatSync, mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { lstatSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createFolderStructure } from "./helpers/createFolderStructure.ts";
 import { ensureAgents } from "./helpers/ensureAgents.ts";
 import { ensureEnvFile } from "./helpers/ensureEnvFile.ts";
 import { ensureGitignore } from "./helpers/ensureGitignore.ts";
+import {
+  EVIDENCE_INTAKE_GUIDE_PATH,
+  hasInvestigativeGuidance,
+} from "./helpers/ensureInvestigativeGuide.ts";
 import { ensureReadme } from "./helpers/ensureReadme.ts";
 import { ensureTooling } from "./helpers/ensureTooling.ts";
 import { ensureVscode } from "./helpers/ensureVscode.ts";
@@ -21,9 +25,13 @@ export interface ScaffoldOptions {
 /** Generate project files on disk using dependencies provided by the caller. */
 export function scaffoldProject(
   destination: string,
-  { investigative = false, runtime = getRuntime() }: ScaffoldOptions = {},
+  { investigative: requestedInvestigation = false, runtime = getRuntime() }: ScaffoldOptions = {},
 ): void {
   const directory = resolve(destination);
+  const investigative = requestedInvestigation || hasInvestigativeGuidance(directory);
+  const existingProject =
+    investigative &&
+    (statSync(join(directory, "sda"), { throwIfNoEntry: false })?.isDirectory() ?? false);
   mkdirSync(directory, { recursive: true });
   const manifest = ProjectManifest.open(directory);
   manifest.updateTasks(getProjectTasks(runtime));
@@ -37,7 +45,7 @@ export function scaffoldProject(
   ensureEnvFile(directory);
   ensureVscode(directory);
   ensureReadme(runtime, libraries, directory);
-  ensureAgents({}, runtime, libraries, { directory, investigative });
+  ensureAgents(runtime, libraries, { directory, investigative });
 
   if (investigative) {
     mkdirSync(join(directory, "originals"), { recursive: true });
@@ -47,14 +55,19 @@ export function scaffoldProject(
     if (lstatSync(index, { throwIfNoEntry: false }) === undefined)
       writeFileSync(
         index,
-        "# Source index\n\nRecord each source ID, its original in `originals/`, its source notes, and its review status here.\n",
+        `# Source index
+
+Record each source ID, its original in \`originals/\`, its source notes, and its review status here.
+
+See the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}) to register and review new sources.
+`,
         { flag: "wx" },
       );
-    initializeGit(directory);
+    initializeGit(directory, existingProject);
   }
 }
 
-function initializeGit(directory: string) {
+function initializeGit(directory: string, existingProject: boolean) {
   if (lstatSync(join(directory, ".git"), { throwIfNoEntry: false }) !== undefined) return;
 
   const localVariables = new Set(
@@ -65,5 +78,14 @@ function initializeGit(directory: string) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !localVariables.has(name.toUpperCase())),
   );
+  if (existingProject) {
+    const enclosingRepository = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], {
+      cwd: directory,
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    if (enclosingRepository.status === 0 && enclosingRepository.stdout.trim() === "true") return;
+  }
   execFileSync("git", ["init", "--quiet"], { cwd: directory, env, stdio: "pipe" });
 }

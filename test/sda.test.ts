@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { extract } from "tar";
 import metadata from "../package.json" with { type: "json" };
+import { setupCliFixture } from "./helpers/setupCliFixture.ts";
 import { temporaryProject } from "./helpers/utils.ts";
 
 temporaryProject();
@@ -84,6 +85,169 @@ beforeAll(async () => {
 afterAll(() => {
   if (fixture) rmSync(fixture, { recursive: true, force: true });
 });
+
+async function startSdaProjectForUpgrade() {
+  const setup = await setupCliFixture(join(dirname(runner), "main.mjs"));
+  const project = join(process.cwd(), "project");
+  mkdirSync(project);
+  setup(project, "--sda");
+  process.chdir(project);
+
+  // The installer fixture supplies package metadata. Use the packaged binaries
+  // and real Node types for analysis runs.
+  for (const name of [".bin", "@types/node"]) {
+    const target = join("node_modules", name);
+    rmSync(target, { recursive: true, force: true });
+    symlinkSync(join(installedModules, name), target, windows ? "junction" : "dir");
+  }
+
+  return () => setup(project, "--investigative");
+}
+
+const investigativeGuide = "agent-guides/investigative.md";
+const evidenceIntakeGuide = "agent-guides/evidence-intake.md";
+
+test("the packaged CLI starts a fresh investigation", async () => {
+  const setup = await setupCliFixture(join(dirname(runner), "main.mjs"));
+  mkdirSync("investigation");
+  const project = join(process.cwd(), "investigation");
+  expect(setup(project, "--investigative")).toContain("You are all set");
+
+  expect(existsSync(join(project, ".git", "HEAD"))).toBe(true);
+  expect(existsSync(join(project, "sources/README.md"))).toBe(true);
+  expect(readFileSync(join(project, "AGENTS.md"), "utf8")).toContain(`](${investigativeGuide})`);
+});
+
+test("an SDA project upgrades in place and keeps its work on an investigative rerun", async () => {
+  const upgrade = await startSdaProjectForUpgrade();
+
+  const customRules = "## Reporter instructions\n\nRecord permit totals by district.\n\n";
+  const closingNotes = "\n## Contact\n\nUse the newsroom's existing contact list.\n";
+  writeFileSync("AGENTS.md", customRules + readFileSync("AGENTS.md", "utf8") + closingNotes);
+  const ignore = readFileSync(".gitignore", "utf8") + "\nlocal-notes/\n";
+  writeFileSync(".gitignore", ignore);
+  writeFileSync(
+    ".vscode/settings.json",
+    '{\n  // Reporter editor preferences\n  "editor.wordWrap": "off",\n}\n',
+  );
+  writeFileSync(".env", "SDA_UPGRADE_TEST_DISTRICT=Central\n");
+  writeFileSync("sda/data/fees.csv", "fee\n21\n33\n");
+  writeFileSync(
+    "sda/main.ts",
+    `import { readFileSync, writeFileSync } from "node:fs";
+
+const rows = readFileSync("sda/data/fees.csv", "utf8").trim().split("\\n").slice(1);
+const total = rows.reduce((sum, fee) => sum + Number(fee), 0);
+writeFileSync("sda/output/total.txt", \`\${process.env.SDA_UPGRADE_TEST_DISTRICT}: \${total}\\n\`);
+`,
+  );
+  const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
+    scripts: Record<string, string>;
+  };
+  manifest.scripts["newsroom:check"] = 'node -e "console.log(42)"';
+  writeFileSync("package.json", JSON.stringify(manifest, null, 4) + "\n");
+
+  const runAnalysis = () =>
+    execFileSync(npm, ["run", "sda"], {
+      env: standaloneEnv,
+      encoding: "utf8",
+      shell: windows,
+      timeout: 15000,
+    });
+  runAnalysis();
+  expect(readFileSync("sda/output/total.txt", "utf8")).toBe("Central: 54\n");
+  writeFileSync("sda/output/total.txt", "Central: 54\nReviewed by reporter\n");
+
+  const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+  git("init", "--quiet");
+  git("config", "--local", "setup-data-project.reporter", "Local history");
+  git("add", "--", "AGENTS.md", ".gitignore", "package.json", "sda/main.ts");
+  git(
+    "-c",
+    "user.name=Reporter",
+    "-c",
+    "user.email=reporter@example.test",
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "--no-verify",
+    "-m",
+    "Record district fees before the investigation",
+  );
+  const originalHead = git("rev-parse", "HEAD");
+  const existingWork = Object.fromEntries(
+    [
+      "sda/main.ts",
+      "sda/data/fees.csv",
+      "sda/output/total.txt",
+      ".env",
+      ".vscode/settings.json",
+      "tsconfig.json",
+      ".oxlintrc.json",
+      ".oxfmtrc.json",
+      "package.json",
+    ].map((path) => [path, readFileSync(path, "utf8")]),
+  );
+
+  upgrade();
+  expect(git("rev-parse", "HEAD")).toBe(originalHead);
+  expect(git("config", "setup-data-project.reporter")).toBe("Local history");
+  expect(readFileSync(".gitignore", "utf8")).toContain(ignore);
+  expect(statSync("originals").isDirectory()).toBe(true);
+  expect(existsSync("sources/README.md")).toBe(true);
+  expect(existsSync(investigativeGuide)).toBe(true);
+  const agents = readFileSync("AGENTS.md", "utf8");
+  expect(agents).toContain(`](${investigativeGuide})`);
+  expect(agents.startsWith(customRules)).toBe(true);
+  expect(agents.endsWith(closingNotes)).toBe(true);
+  expect(
+    git("check-ignore", "originals/permit.pdf", "evidence.duckdb", "evidence.duckdb.wal"),
+  ).toBe("originals/permit.pdf\nevidence.duckdb\nevidence.duckdb.wal");
+  for (const [path, content] of Object.entries(existingWork))
+    expect(readFileSync(path, "utf8"), path).toBe(content);
+
+  const investigationWork = {
+    "sources/README.md": "# Source index\n\n[Permit](permit/summary.md)\n",
+    "sources/permit/summary.md": "# District permit\n\nFees were reviewed.\n",
+    "originals/permit.pdf": "%PDF-1.7\nReporter-supplied original\n",
+    "evidence.duckdb": "Persistent evidence fixture\n",
+  };
+  mkdirSync("sources/permit");
+  for (const [path, content] of Object.entries(investigationWork)) writeFileSync(path, content);
+  git("add", "--", "sources/README.md", "sources/permit/summary.md");
+  const stagedSources = git("diff", "--cached", "--name-only");
+  expect(stagedSources).toBe("sources/README.md\nsources/permit/summary.md");
+
+  upgrade();
+  expect(git("rev-parse", "HEAD")).toBe(originalHead);
+  expect(git("diff", "--cached", "--name-only")).toBe(stagedSources);
+  for (const [path, content] of Object.entries({ ...existingWork, ...investigationWork }))
+    expect(readFileSync(path, "utf8"), path).toBe(content);
+
+  runAnalysis();
+  expect(readFileSync("sda/output/total.txt", "utf8")).toBe("Central: 54\n");
+  expect(readFileSync("sda/main.ts", "utf8")).toBe(existingWork["sda/main.ts"]);
+}, 20000);
+
+test("an investigative upgrade makes its guide discoverable with custom project instructions", async () => {
+  const upgrade = await startSdaProjectForUpgrade();
+  const customFiles = {
+    "AGENTS.md": "# Newsroom instructions\n\nFollow local reporting practice.",
+    "README.md": "# Permits\n\nA newsroom project.",
+  };
+  for (const [path, content] of Object.entries(customFiles)) writeFileSync(path, content);
+
+  upgrade();
+  for (const [path, content] of Object.entries(customFiles))
+    expect(readFileSync(path, "utf8")).toBe(content);
+  expect(existsSync(investigativeGuide)).toBe(true);
+  expect(readFileSync("sources/README.md", "utf8")).toContain(`](../${evidenceIntakeGuide})`);
+
+  const customIndex = "# Reporter source index\n";
+  writeFileSync("sources/README.md", customIndex);
+  expect(upgrade()).toContain(evidenceIntakeGuide);
+  expect(readFileSync("sources/README.md", "utf8")).toBe(customIndex);
+}, 15000);
 
 test("the published package provides executable watcher and preview commands", () => {
   expect(readFileSync(runner, "utf8")).toMatch(/^#!\/usr\/bin\/env node/);

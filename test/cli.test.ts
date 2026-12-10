@@ -95,6 +95,8 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(intake).toContain("`evidence.duckdb`");
   expect(guide).toContain("](evidence-intake.md)");
   expect(guide).toContain("## Source replacement");
+  expect(intake).toContain("git check-ignore -- <path>");
+  expect(guide).toContain("contains(lower(text), 'city council')");
   for (const path of ["methodology.md", "data-processing.md", "presentation.md"]) {
     expect(guide).toContain(`](${path})`);
     expect(existsSync(join(directory, "agent-guides", path)), path).toBe(true);
@@ -111,6 +113,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     "originals/memo.pdf",
     "evidence.duckdb",
     "evidence.duckdb.wal",
+    "evidence.duckdb.tmp/spill.tmp",
     ".sda-cache/result",
     ".journalism-cache/result",
     ".tmp/scratch",
@@ -132,6 +135,31 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     encoding: "utf8",
   });
   expect(ignoredByGit.trim().split(/\r?\n/)).toEqual(ignored);
+});
+test("ordinary SDA maintenance keeps investigative guidance after an upgrade", async () => {
+  const setup = await setupCliFixture();
+  mkdirSync("investigation");
+  const directory = join(process.cwd(), "investigation");
+  setup(directory, "--sda");
+  const guide = "agent-guides/investigative.md";
+  expect(existsSync(join(directory, guide))).toBe(false);
+  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).not.toContain(`](${guide})`);
+
+  setup(directory, "--investigative");
+  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${guide})`);
+
+  const packagePath = join(directory, "package.json");
+  const packageJson = readFileSync(packagePath, "utf8");
+  writeFileSync(
+    packagePath,
+    packageJson.replace(
+      '"@nshiab/simple-data-analysis": "6.0.0"',
+      '"@nshiab/simple-data-analysis": "5.0.0"',
+    ),
+  );
+  expect(setup(directory, "--sda")).toContain("You are all set");
+  expect(readFileSync(packagePath, "utf8")).toContain('"@nshiab/simple-data-analysis": "6.0.0"');
+  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${guide})`);
 });
 test("rerunning investigative setup preserves the reporter's files and configuration", async () => {
   const setup = await setupCliFixture();

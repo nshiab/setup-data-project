@@ -37,6 +37,8 @@ Use `source_id`, `evidence_id`, and `mention_id` as the keys for their respectiv
 
 Write `sources/<source-id>/summary.md` with the source description, context, summary, cited evidence, and review limits. Add `transcript.md` and `timeline.md` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
 
+Before staging evidence-related changes, verify each private path with `git check-ignore -- <path>`, including database spill files under `evidence.duckdb.tmp/`. Stage the intended files by name and flag any private path that Git does not report as ignored.
+
 ## Configure embeddings
 
 If no embedding model is configured at first intake, ask the reporter whether they want semantic search and record their choice in `methodology/methodology.md`. Continue with the other search methods while setup is pending. When enabled and configured, use `aiEmbeddings()` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.
