@@ -113,7 +113,7 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
     ensureAgents({}, "node", [`@nshiab/${library}`]);
 
     const instructions = readFileSync("AGENTS.md", "utf8");
-    expect(instructions).toContain("[SDA tips](agent-guides/sda-tips.md)");
+    expect(instructions).not.toContain("agent-guides/sda-tips.md");
     expect(instructions).toContain(`\`docs/${library}/llms.txt\``);
     expect(instructions).not.toContain("`await table.getRowCount()`");
     const localDocs = readFileSync("agent-guides/sda-tips.md", "utf8");
@@ -133,6 +133,8 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
     const methodology = readFileSync("agent-guides/methodology.md", "utf8");
     const processing = readFileSync("agent-guides/data-processing.md", "utf8");
     const presentation = readFileSync("agent-guides/presentation.md", "utf8");
+    expect(methodology).toContain("[SDA tips](sda-tips.md)");
+    expect(processing).toContain("[SDA tips](sda-tips.md)");
     expect(methodology).toContain(`[loadData()](../${classes}/SimpleTable/loadData.md)`);
     expect(methodology).toContain(`[loadGeoData()](../${classes}/SimpleTable/loadGeoData.md)`);
     expect(methodology).toContain(
@@ -213,9 +215,11 @@ test.each(["node", "bun"] as const)(
     const website = readFileSync("agent-guides/website.md", "utf8");
     expect(methodology).toContain("## Data checks");
     expect(methodology).toContain("[Data processing guide](data-processing.md)");
+    expect(methodology).not.toContain("sda-tips.md");
     expect(methodology).not.toContain("loadGeoData()");
     expect(methodology).not.toContain("`await table.logDescription()`");
     expect(processing).toContain("[Presentation guide](presentation.md)");
+    expect(processing).not.toContain("sda-tips.md");
     expect(processing).not.toContain("writeGeoData()");
     expect(processing).toContain(`${run} sda:test`);
     expect(presentation).toContain("[Website guide](website.md)");

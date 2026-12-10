@@ -82,7 +82,6 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   for (const path of [
     "agent-guides/investigative.md",
     "agent-guides/evidence-intake.md",
-    "agent-guides/sda-tips.md",
     "agent-guides/methodology.md",
     "agent-guides/data-processing.md",
     "agent-guides/presentation.md",
@@ -90,6 +89,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     expect(instructions).toContain(`](${path})`);
     expect(existsSync(join(directory, path)), path).toBe(true);
   }
+  expect(existsSync(join(directory, "agent-guides/sda-tips.md"))).toBe(true);
   const guide = readFileSync(join(directory, "agent-guides/investigative.md"), "utf8");
   const intake = readFileSync(join(directory, "agent-guides/evidence-intake.md"), "utf8");
   expect(intake).toContain("`evidence.duckdb`");

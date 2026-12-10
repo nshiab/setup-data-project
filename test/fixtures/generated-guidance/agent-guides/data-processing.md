@@ -4,7 +4,7 @@
 
 **Goal:** Prepare the data, run the analysis, and verify the results with the user.
 
-Prioritize the classes and methods in `@nshiab/simple-data-analysis`. Use the table’s [cache()](../docs/simple-data-analysis/docs/classes/SimpleTable/cache.md) method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as `cache()` inputs.
+Read [SDA tips](sda-tips.md) before preparing or analyzing data. Prioritize the classes and methods in `@nshiab/simple-data-analysis`. Use the table’s [cache()](../docs/simple-data-analysis/docs/classes/SimpleTable/cache.md) method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as `cache()` inputs.
 
 A `cache()` hit reuses the earlier result without rereading the source file or fetching the URL again. When the user asks for fresh data or supplies updated files, run `npm run sda:clean` before rerunning the analysis.
 
