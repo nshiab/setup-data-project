@@ -5,6 +5,7 @@ import { createFolderStructure } from "./helpers/createFolderStructure.ts";
 import { ensureAgents } from "./helpers/ensureAgents.ts";
 import { ensureEnvFile } from "./helpers/ensureEnvFile.ts";
 import { ensureGitignore } from "./helpers/ensureGitignore.ts";
+import { INVESTIGATIVE_GUIDE_PATH } from "./helpers/ensureInvestigativeGuide.ts";
 import { ensureReadme } from "./helpers/ensureReadme.ts";
 import { ensureTooling } from "./helpers/ensureTooling.ts";
 import { ensureVscode } from "./helpers/ensureVscode.ts";
@@ -47,7 +48,12 @@ export function scaffoldProject(
     if (lstatSync(index, { throwIfNoEntry: false }) === undefined)
       writeFileSync(
         index,
-        "# Source index\n\nRecord each source ID, its original in `originals/`, its source notes, and its review status here.\n",
+        `# Source index
+
+Record each source ID, its original in \`originals/\`, its source notes, and its review status here.
+
+See the [investigative guide](../${INVESTIGATIVE_GUIDE_PATH}) for source intake and review.
+`,
         { flag: "wx" },
       );
     initializeGit(directory);
