@@ -105,6 +105,18 @@ async function startSdaProjectForUpgrade() {
 }
 
 const investigativeGuide = "agent-guides/investigative.md";
+const evidenceIntakeGuide = "agent-guides/evidence-intake.md";
+
+test("the packaged CLI starts a fresh investigation", async () => {
+  const setup = await setupCliFixture(join(dirname(runner), "main.mjs"));
+  mkdirSync("investigation");
+  const project = join(process.cwd(), "investigation");
+  expect(setup(project, "--investigative")).toContain("You are all set");
+
+  expect(existsSync(join(project, ".git", "HEAD"))).toBe(true);
+  expect(existsSync(join(project, "sources/README.md"))).toBe(true);
+  expect(readFileSync(join(project, "AGENTS.md"), "utf8")).toContain(`](${investigativeGuide})`);
+});
 
 test("an SDA project upgrades in place and keeps its work on an investigative rerun", async () => {
   const upgrade = await startSdaProjectForUpgrade();
@@ -229,7 +241,7 @@ test("an investigative upgrade makes its guide discoverable with custom project 
   for (const [path, content] of Object.entries(customFiles))
     expect(readFileSync(path, "utf8")).toBe(content);
   expect(existsSync(investigativeGuide)).toBe(true);
-  expect(readFileSync("sources/README.md", "utf8")).toContain(`](../${investigativeGuide})`);
+  expect(readFileSync("sources/README.md", "utf8")).toContain(`](../${evidenceIntakeGuide})`);
 
   const customIndex = "# Reporter source index\n";
   writeFileSync("sources/README.md", customIndex);

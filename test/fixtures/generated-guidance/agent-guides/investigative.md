@@ -9,7 +9,7 @@ Use the [Evidence intake guide](evidence-intake.md) to register and review new o
 Use SDA and work on a scratch copy or write results to a separate table when a method modifies its input. Search active evidence and return passages with their source IDs and original locators.
 
 - **Exact lookup.** Use equality filters (`filter()`) for a known ID or exact field value.
-- **Literal search.** Use `searchText()` for a known word or phrase in the saved text.
+- **Literal search.** Use `searchText()` for a known word or phrase in the saved text. On SDA versions without it, use a literal substring condition with `filter()`, such as `filter("contains(lower(text), 'city council')")`. Lowercase the search term for a case-insensitive match and double any single quotes in the SQL literal.
 - **Fuzzy matching.** Use `fuzzyJoin()` on mentions for spelling variants and candidate identity matches.
 - **Ranked keyword search.** Use `bm25()` with the evidence ID as the unique row key. Refresh the full-text index after changes that affect the indexed text or rows.
 - **Semantic search.** When enabled and configured, use `aiVectorSimilarity()` for passages that use different wording, or `hybridSearch()` to combine vector similarity and BM25. Use the same model for passages and queries.

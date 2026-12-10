@@ -14,6 +14,7 @@ export const INVESTIGATIVE_GITIGNORE_ENTRIES = [
   "/originals/",
   "/evidence.duckdb",
   "/evidence.duckdb.wal",
+  "/evidence.duckdb.tmp/",
   "/.env.*",
   "!/.env.example",
 ];

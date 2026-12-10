@@ -1,6 +1,5 @@
 import { join } from "node:path";
 import { AGENT_GUIDE_DIRECTORY, ensureAgentGuides } from "./ensureAgentGuides.ts";
-import type { PackageDocs } from "./fetchPackageDocs.ts";
 import {
   EVIDENCE_INTAKE_GUIDE_PATH,
   ensureInvestigativeGuides,
@@ -10,9 +9,8 @@ import { ensureManagedSection } from "./ensureManagedSection.ts";
 import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import type { Runtime } from "./getRuntime.ts";
 export function ensureAgents(
-  docsMapping: Record<string, PackageDocs>,
   runtime: Runtime,
-  installedPackages: string[] = Object.keys(docsMapping),
+  installedPackages: string[] = [],
   { directory = ".", investigative = false }: { directory?: string; investigative?: boolean } = {},
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";

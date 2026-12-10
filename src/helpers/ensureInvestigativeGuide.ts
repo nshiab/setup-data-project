@@ -1,16 +1,29 @@
 import { join } from "node:path";
 import { AGENT_GUIDE_DIRECTORY, SDA_TIPS_FILENAME } from "./ensureAgentGuides.ts";
-import { ensureManagedSection } from "./ensureManagedSection.ts";
+import { ensureManagedSection, readManagedSection } from "./ensureManagedSection.ts";
 
 const EVIDENCE_INTAKE_GUIDE_FILENAME = "evidence-intake.md";
 const INVESTIGATIVE_GUIDE_FILENAME = "investigative.md";
 export const EVIDENCE_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${EVIDENCE_INTAKE_GUIDE_FILENAME}`;
 export const INVESTIGATIVE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${INVESTIGATIVE_GUIDE_FILENAME}`;
 
+const INTAKE_SECTION = "guide-evidence-intake";
+const GUIDE_SECTION = "guide-investigative";
+
+export function hasInvestigativeGuidance(directory: string): boolean {
+  if (
+    readManagedSection(join(directory, INVESTIGATIVE_GUIDE_PATH), GUIDE_SECTION) !== undefined ||
+    readManagedSection(join(directory, EVIDENCE_INTAKE_GUIDE_PATH), INTAKE_SECTION) !== undefined
+  )
+    return true;
+  const instructions = readManagedSection(join(directory, "AGENTS.md"), "agents") ?? "";
+  return instructions.includes(`](${INVESTIGATIVE_GUIDE_PATH})`);
+}
+
 export function ensureInvestigativeGuides(directory: string) {
   ensureManagedSection({
     path: join(directory, EVIDENCE_INTAKE_GUIDE_PATH),
-    name: "guide-evidence-intake",
+    name: INTAKE_SECTION,
     content: `Register, review, and save each new original before using it as evidence.
 
 ## Register originals
@@ -46,6 +59,8 @@ Use \`source_id\`, \`evidence_id\`, and \`mention_id\` as the keys for their res
 
 Write \`sources/<source-id>/summary.md\` with the source description, context, summary, cited evidence, and review limits. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
 
+Before staging evidence-related changes, verify each private path with \`git check-ignore -- <path>\`, including database spill files under \`evidence.duckdb.tmp/\`. Stage the intended files by name and flag any private path that Git does not report as ignored.
+
 ## Configure embeddings
 
 If no embedding model is configured at first intake, ask the reporter whether they want semantic search and record their choice in \`methodology/methodology.md\`. Continue with the other search methods while setup is pending. When enabled and configured, use \`aiEmbeddings()\` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.`,
@@ -54,7 +69,7 @@ If no embedding model is configured at first intake, ask the reporter whether th
 
   ensureManagedSection({
     path: join(directory, INVESTIGATIVE_GUIDE_PATH),
-    name: "guide-investigative",
+    name: GUIDE_SECTION,
     content: `Use the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}) to register and review new originals. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it.
 
 ## Search and confirm identities
@@ -62,7 +77,7 @@ If no embedding model is configured at first intake, ask the reporter whether th
 Use SDA and work on a scratch copy or write results to a separate table when a method modifies its input. Search active evidence and return passages with their source IDs and original locators.
 
 - **Exact lookup.** Use equality filters (\`filter()\`) for a known ID or exact field value.
-- **Literal search.** Use \`searchText()\` for a known word or phrase in the saved text.
+- **Literal search.** Use \`searchText()\` for a known word or phrase in the saved text. On SDA versions without it, use a literal substring condition with \`filter()\`, such as \`filter("contains(lower(text), 'city council')")\`. Lowercase the search term for a case-insensitive match and double any single quotes in the SQL literal.
 - **Fuzzy matching.** Use \`fuzzyJoin()\` on mentions for spelling variants and candidate identity matches.
 - **Ranked keyword search.** Use \`bm25()\` with the evidence ID as the unique row key. Refresh the full-text index after changes that affect the indexed text or rows.
 - **Semantic search.** When enabled and configured, use \`aiVectorSimilarity()\` for passages that use different wording, or \`hybridSearch()\` to combine vector similarity and BM25. Use the same model for passages and queries.

@@ -110,7 +110,7 @@ test("documentation versions come from installed packages, not requested ranges 
 test.each(["simple-data-analysis", "simple-data-analysis-core"])(
   "generated SDA tips link to the installed %s documentation",
   (library) => {
-    ensureAgents({}, "node", [`@nshiab/${library}`]);
+    ensureAgents("node", [`@nshiab/${library}`]);
 
     const instructions = readFileSync("AGENTS.md", "utf8");
     expect(instructions).not.toContain("agent-guides/sda-tips.md");
@@ -170,8 +170,8 @@ test("SDA and investigative projects share general rules and route intake throug
   const libraries = ["@nshiab/simple-data-analysis", "@observablehq/plot"];
   mkdirSync("standard");
   mkdirSync("investigation");
-  ensureAgents({}, "node", libraries, { directory: "standard" });
-  ensureAgents({}, "node", libraries, { directory: "investigation", investigative: true });
+  ensureAgents("node", libraries, { directory: "standard" });
+  ensureAgents("node", libraries, { directory: "investigation", investigative: true });
 
   const standard = readFileSync("standard/AGENTS.md", "utf8");
   const investigation = readFileSync("investigation/AGENTS.md", "utf8");
@@ -194,7 +194,7 @@ test("SDA and investigative projects share general rules and route intake throug
 test.each(["node", "bun"] as const)(
   "new %s projects get a short AGENTS.md with linked stage guides",
   (runtime) => {
-    ensureAgents({}, runtime);
+    ensureAgents(runtime);
 
     const run = runtime === "bun" ? "bun run" : "npm run";
     const instructions = readFileSync("AGENTS.md", "utf8");
@@ -231,17 +231,17 @@ test.each(["node", "bun"] as const)(
 
 test("setup restores a missing guide when AGENTS.md is already up to date", () => {
   const libraries = ["@nshiab/simple-data-analysis"];
-  ensureAgents({}, "node", libraries);
+  ensureAgents("node", libraries);
   unlinkSync("agent-guides/methodology.md");
   unlinkSync("agent-guides/sda-tips.md");
-  ensureAgents({}, "node", libraries);
+  ensureAgents("node", libraries);
   expect(existsSync("agent-guides/methodology.md")).toBe(true);
   expect(existsSync("agent-guides/sda-tips.md")).toBe(true);
 });
 
 test("setup leaves guides alone when AGENTS.md is unmanaged", () => {
   writeFileSync("AGENTS.md", "Custom agent instructions");
-  ensureAgents({}, "node");
+  ensureAgents("node");
   expect(existsSync("agent-guides")).toBe(false);
 });
 
@@ -256,7 +256,7 @@ test("reruns preserve source, .env and unmanaged documentation while updating ma
   createFolderStructure([]);
   ensureGitignore();
   ensureReadme("node", ["@nshiab/simple-data-analysis-core"]);
-  ensureAgents({}, "node", ["@nshiab/simple-data-analysis-core"]);
+  ensureAgents("node", ["@nshiab/simple-data-analysis-core"]);
   const readme = readFileSync("README.md", "utf8");
   const agents = readFileSync("AGENTS.md", "utf8");
   const processingPath = "agent-guides/data-processing.md";
@@ -269,7 +269,7 @@ test("reruns preserve source, .env and unmanaged documentation while updating ma
   writeFileSync(processingPath, `Custom analysis policy\n${readFileSync(processingPath, "utf8")}`);
   writeFileSync(methodologyPath, "Entirely custom methodology guide");
   ensureReadme("bun", ["@nshiab/simple-data-analysis-core"]);
-  ensureAgents({}, "bun", ["@nshiab/simple-data-analysis-core", "@observablehq/plot"]);
+  ensureAgents("bun", ["@nshiab/simple-data-analysis-core", "@observablehq/plot"]);
   expect(readFileSync("README.md", "utf8")).toContain("Custom footer");
   expect(readFileSync("README.md", "utf8")).toContain("bun run sda:docs");
   expect(readFileSync("README.md", "utf8")).toContain("bun run sda:test:watch");
@@ -290,7 +290,7 @@ test("reruns preserve source, .env and unmanaged documentation while updating ma
   ensureReadme("node");
   expect(readFileSync("README.md", "utf8")).toBe("Entirely custom README");
   writeFileSync("AGENTS.md", "Entirely custom agent instructions");
-  ensureAgents({}, "node");
+  ensureAgents("node");
   expect(readFileSync("AGENTS.md", "utf8")).toBe("Entirely custom agent instructions");
 });
 
@@ -307,7 +307,7 @@ for (const file of ["README.md", "AGENTS.md"]) {
         `Custom intro\n<!-- setup-data-project:${name}:start${start} -->\nOld content\n<!-- setup-data-project:${name}:end${end} -->\nCustom footer\n`,
       );
       if (file === "README.md") ensureReadme("bun");
-      else ensureAgents({}, "bun");
+      else ensureAgents("bun");
       const updated = readFileSync(file, "utf8");
       expect(updated).toMatch(/^Custom intro\n/);
       expect(updated).toMatch(/\nCustom footer\n$/);
@@ -323,7 +323,7 @@ for (const file of ["README.md", "AGENTS.md"]) {
     (missing) => {
       const name = file === "README.md" ? "libraries" : "agents";
       const generate = (runtime: "node" | "bun") =>
-        file === "README.md" ? ensureReadme(runtime) : ensureAgents({}, runtime);
+        file === "README.md" ? ensureReadme(runtime) : ensureAgents(runtime);
       generate("node");
       const generated = readFileSync(file, "utf8");
       expect(generated).toContain("Safe to remove if you don't want this generated section.");
