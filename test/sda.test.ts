@@ -245,7 +245,7 @@ test("an investigative upgrade makes its guide discoverable with custom project 
 
   const customIndex = "# Reporter source index\n";
   writeFileSync("sources/README.md", customIndex);
-  expect(upgrade()).toContain(investigativeGuide);
+  expect(upgrade()).toContain(evidenceIntakeGuide);
   expect(readFileSync("sources/README.md", "utf8")).toBe(customIndex);
 }, 15000);
 
