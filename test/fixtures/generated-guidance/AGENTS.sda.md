@@ -19,7 +19,7 @@ For any kind of data work, read [SDA tips](agent-guides/sda-tips.md).
 
 When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
 
-Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request, recording each original and its translation side by side in a glossary.
+Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request.
 
 ### Ask in chat
 
