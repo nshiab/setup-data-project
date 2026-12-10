@@ -5,6 +5,8 @@ import type { Runtime } from "./getRuntime.ts";
 import { sdaDocumentation } from "./sdaDocumentation.ts";
 
 export const AGENT_GUIDE_DIRECTORY = "agent-guides";
+const SDA_TIPS_GUIDE = "sda-tips";
+export const SDA_TIPS_FILENAME = `${SDA_TIPS_GUIDE}.md`;
 
 export function ensureAgentGuides(
   runtime: Runtime,
@@ -19,8 +21,16 @@ export function ensureAgentGuides(
       ? "bun info maplibre-gl@latest version"
       : "npm view maplibre-gl@latest version";
   const sdaDocs = analysisPackage && sdaDocumentation(analysisPackage, "../");
+  const sdaTips = sdaDocs
+    ? `Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} returns the number of rows (\`await table.getRowCount()\`). Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`${sdaDocs.directory}\`.
+
+- **Preview rows in the terminal.** ${sdaDocs.method("log")} shows the first 10 rows by default (\`await table.log()\`). Pass a number to show fewer or more, as in \`await table.log(3)\`.
+- **Retrieve rows in JavaScript.** Set a limit for small reads with ${sdaDocs.method("getData")}, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
+- **Run a chain.** Transformation methods such as ${sdaDocs.method("filter")} queue work synchronously. Await an asynchronous method such as \`log()\` at the end to run the queued work. For example, \`await table.filter(condition).log(3)\` filters the table and displays up to three of the remaining rows.
+- **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.`
+    : undefined;
   const analysisGuidance = sdaDocs
-    ? `Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
+    ? `Read [SDA tips](${SDA_TIPS_FILENAME}) before preparing or analyzing data. Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
 
 A \`cache()\` hit reuses the earlier result without rereading the source file or fetching the URL again. When the user asks for fresh data or supplies updated files, run \`${run} sda:clean\` before rerunning the analysis.
 
@@ -69,7 +79,7 @@ Start by gathering the datasets and source context. Introduce the source questio
 
 Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.
 
-Then inspect the available datasets and documentation.${sdaDocs ? ` Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ""} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
+Then inspect the available datasets and documentation.${sdaDocs ? ` Read [SDA tips](${SDA_TIPS_FILENAME}) for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ""} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
 
 ## Data checks
 
@@ -206,6 +216,9 @@ Before handing off the website, run the [Presentation checks](presentation.md#ve
   const guideDirectory = join(directory, AGENT_GUIDE_DIRECTORY);
   mkdirSync(guideDirectory, { recursive: true });
   for (const { name, title, content } of [
+    ...(sdaTips === undefined
+      ? []
+      : [{ name: SDA_TIPS_GUIDE, title: "SDA tips", content: sdaTips }]),
     { name: "methodology", title: "Methodology", content: methodology },
     { name: "data-processing", title: "Data processing", content: dataProcessing },
     { name: "presentation", title: "Presentation", content: presentation },

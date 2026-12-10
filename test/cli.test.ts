@@ -75,6 +75,30 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(readFileSync(join(directory, "sources/README.md"), "utf8")).toContain("# Source index");
   expect(existsSync(join(directory, "originals"))).toBe(true);
   expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);
+  const instructions = readFileSync(join(directory, "AGENTS.md"), "utf8");
+  expect(instructions).toContain("npm run sda:status");
+  expect(instructions).toContain("originals/");
+  expect(instructions).not.toContain("Keep source data in `sda/data/`");
+  for (const path of [
+    "agent-guides/investigative.md",
+    "agent-guides/evidence-intake.md",
+    "agent-guides/methodology.md",
+    "agent-guides/data-processing.md",
+    "agent-guides/presentation.md",
+  ]) {
+    expect(instructions).toContain(`](${path})`);
+    expect(existsSync(join(directory, path)), path).toBe(true);
+  }
+  expect(existsSync(join(directory, "agent-guides/sda-tips.md"))).toBe(true);
+  const guide = readFileSync(join(directory, "agent-guides/investigative.md"), "utf8");
+  const intake = readFileSync(join(directory, "agent-guides/evidence-intake.md"), "utf8");
+  expect(intake).toContain("`evidence.duckdb`");
+  expect(guide).toContain("](evidence-intake.md)");
+  expect(guide).toContain("## Source replacement");
+  for (const path of ["methodology.md", "data-processing.md", "presentation.md"]) {
+    expect(guide).toContain(`](${path})`);
+    expect(existsSync(join(directory, "agent-guides", path)), path).toBe(true);
+  }
   expect(
     realpathSync(
       execFileSync("git", ["rev-parse", "--show-toplevel"], {

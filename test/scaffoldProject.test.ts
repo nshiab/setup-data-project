@@ -61,3 +61,37 @@ test("an investigation created from a Git hook gets its own repository", () => {
   expect(existsSync(join(destination, ".git", "HEAD"))).toBe(true);
   expect(existsSync(hookGitDir)).toBe(false);
 });
+
+test("an investigation with custom instructions still gets its guide", () => {
+  writeFileSync("AGENTS.md", "# Reporter instructions\n\nUse the project glossary.\n");
+
+  scaffoldProject(".", { investigative: true });
+
+  expect(readFileSync("AGENTS.md", "utf8")).toBe(
+    "# Reporter instructions\n\nUse the project glossary.\n",
+  );
+  expect(existsSync("agent-guides/investigative.md")).toBe(true);
+  expect(existsSync("agent-guides/data-processing.md")).toBe(true);
+});
+
+test("rerunning investigative setup refreshes managed guidance and keeps reporter notes", () => {
+  scaffoldProject(".", { investigative: true });
+  for (const path of ["AGENTS.md", "agent-guides/investigative.md"]) {
+    const generated = readFileSync(path, "utf8");
+    const stale = generated.replace(
+      /\n\n(<!-- setup-data-project:[^\n]+:end )/,
+      "\n\nOld rule.\n\n$1",
+    );
+    expect(stale).toContain("Old rule.");
+    writeFileSync(path, `# Reporter policy\n\n${stale}\n## Reporter notes\n`);
+  }
+
+  scaffoldProject(".", { investigative: true });
+
+  for (const path of ["AGENTS.md", "agent-guides/investigative.md"]) {
+    const updated = readFileSync(path, "utf8");
+    expect(updated).not.toContain("Old rule.");
+    expect(updated).toMatch(/^# Reporter policy\n/);
+    expect(updated).toMatch(/\n## Reporter notes\n$/);
+  }
+});
