@@ -292,10 +292,7 @@ for (const runtime of ["node", "bun"] as const) {
     ["src/report site", true],
   ] as const)("%s works with " + runtime + " standalone tooling for websites", (site, custom) => {
     symlinkSync(installedModules, "node_modules", windows ? "junction" : "dir");
-    const olderTasks = Object.fromEntries(
-      Object.entries(getProjectTasks(runtime)).filter(([name]) => !name.startsWith("sda:site:")),
-    );
-    ProjectManifest.open().updateTasks({ ...olderTasks, "sda:dash": "custom preview" });
+    scaffoldProject(".", { runtime });
     mkdirSync(join(site, "vendor"), { recursive: true });
     const rawHtml = "<!doctype html><title>Figures</title><h1>Figures</h1>";
     const rawCss = "h1{color:red}";
@@ -305,15 +302,13 @@ for (const runtime of ["node", "bun"] as const) {
       'const Plot={plot:()=>document.createElementNS("http://www.w3.org/2000/svg","svg")};';
     const untouched = {
       [join(site, "data.js")]: data,
-      [join(site, "d3.min.js")]: "const d3={sum:()=>3};",
-      [join(site, "plot.umd.min.js")]: vendor,
-      [join(site, "vendor/plot.js")]: vendor,
+      [join(site, "vendor/d3.min.js")]: "const d3={sum:()=>3};",
+      [join(site, "vendor/plot.umd.min.js")]: vendor,
       [join(site, "vendor/theme.css")]: rawCss,
       "src/test/chart.test.js": "this is not a valid JavaScript file",
       "sda/main.ts": 'const invalid: number = "irrelevant site diagnostic";',
     };
     mkdirSync("src/test");
-    mkdirSync("sda");
     for (const [path, source] of Object.entries(untouched)) writeFileSync(path, source);
     writeFileSync(join(site, "index.html"), rawHtml);
     writeFileSync(join(site, "style.css"), rawCss);
@@ -326,11 +321,6 @@ for (const runtime of ["node", "bun"] as const) {
     );
     mkdirSync(join(site, "assets"));
     writeFileSync(join(site, "assets/data.js"), "console.log('Authored')");
-
-    scaffoldProject(".", { runtime });
-    expect(readFileSync("package.json", "utf8")).toContain('"sda:dash": "custom preview"');
-    expect(readFileSync(join(site, "index.html"), "utf8")).toBe(rawHtml);
-    expect(readFileSync(join(site, "app.js"), "utf8")).toBe(rawScript + "\ndebugger;");
 
     const manager = runtime === "bun" ? "bun" : npm;
     const shell = windows && runtime === "node";

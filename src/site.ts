@@ -7,7 +7,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { defaultSiteDirectory } from "./helpers/siteDirectory.ts";
 
-const ignoredFiles = ["data.js", "d3.min.js", "plot.umd.min.js"];
+const generatedDataFile = "data.js";
 const ignoredDirectories = ["vendor", "node_modules"];
 
 function main() {
@@ -65,12 +65,12 @@ function main() {
         },
         files: ["site.d.ts"],
         include: [site],
-        exclude: [...ignoredFiles, ...ignoredDirectories].map((file) => `${site}/${file}`),
+        exclude: [generatedDataFile, ...ignoredDirectories].map((file) => `${site}/${file}`),
       }),
     );
 
     const ignorePatterns = [
-      ...ignoredFiles.map((file) => `/${file}`),
+      `/${generatedDataFile}`,
       ...ignoredDirectories.map((name) => `/${name}/**`),
     ];
     const run = (executable: string, args: string[]) => {
