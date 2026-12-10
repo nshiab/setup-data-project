@@ -162,7 +162,11 @@ Use these commands (replace `npm run` with `bun run` for Bun projects):
 - `npm run sda:preview`: serve a static site from `src/site/` and refresh the browser when its files change.
 
 For a web project, put `index.html` and its assets in `src/site/`, run the preview command, and open the local URL it prints. Use `npm run sda:preview -- --dir src/report` (or `bun run sda:preview --dir src/report`) to serve and watch a different directory. You can upload the site directory directly to a static host. Keep any automated web tests in `src/test/`.
-The analysis watcher and preview server come from the installed setup-data-project package.
+Run `npm run sda:site:check` to check formatting, lint, and browser types, or `npm run sda:site:fix` to apply automatic fixes. Both accept the preview’s `--dir` option. Name the analysis-generated data file exactly `data.js` at the site root and put copied libraries in `vendor/`. The site checks skip these assets.
+
+If your project was set up before these commands were available, update its installed `@nshiab/setup-data-project` development dependency and rerun setup with the same flags.
+
+The analysis watcher, preview server, and site commands come from the installed setup-data-project package.
 You can leave `sda:watch` running while you or an agent edits files and runs `sda`, `sda:test`, or `sda:fix` in another terminal. The watcher runs one analysis at a time and replaces its result file in `.sda-cache/lock/` after each completed run. The file is removed when the watcher stops. The `sda:clean` command preserves the active lock and its contents.
 New development tools are installed at their latest versions. Existing development
 tools and libraries not selected for an update keep their declared versions.

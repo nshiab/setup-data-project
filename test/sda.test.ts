@@ -288,6 +288,95 @@ test("the published package exports the offline scaffold generator", () => {
 
 for (const runtime of ["node", "bun"] as const) {
   test.skipIf(runtime === "bun" && !hasBun).each([
+    ["src/site", false],
+    ["src/report site", true],
+  ] as const)("%s works with " + runtime + " standalone tooling for websites", (site, custom) => {
+    symlinkSync(installedModules, "node_modules", windows ? "junction" : "dir");
+    const olderTasks = Object.fromEntries(
+      Object.entries(getProjectTasks(runtime)).filter(([name]) => !name.startsWith("sda:site:")),
+    );
+    ProjectManifest.open().updateTasks({ ...olderTasks, "sda:dash": "custom preview" });
+    mkdirSync(join(site, "vendor"), { recursive: true });
+    const rawHtml = "<!doctype html><title>Figures</title><h1>Figures</h1>";
+    const rawCss = "h1{color:red}";
+    const rawScript = 'document.querySelector("h1").textContent=String(d3.sum(siteData.totals));';
+    const data = "const siteData={totals:[1,2]};siteData.totals.missing();";
+    const vendor =
+      'const Plot={plot:()=>document.createElementNS("http://www.w3.org/2000/svg","svg")};';
+    const untouched = {
+      [join(site, "data.js")]: data,
+      [join(site, "d3.min.js")]: "const d3={sum:()=>3};",
+      [join(site, "plot.umd.min.js")]: vendor,
+      [join(site, "vendor/plot.js")]: vendor,
+      [join(site, "vendor/theme.css")]: rawCss,
+      "src/test/chart.test.js": "this is not a valid JavaScript file",
+      "sda/main.ts": 'const invalid: number = "irrelevant site diagnostic";',
+    };
+    mkdirSync("src/test");
+    mkdirSync("sda");
+    for (const [path, source] of Object.entries(untouched)) writeFileSync(path, source);
+    writeFileSync(join(site, "index.html"), rawHtml);
+    writeFileSync(join(site, "style.css"), rawCss);
+    writeFileSync(join(site, "app.js"), rawScript + "\ndebugger;");
+    writeFileSync(
+      join(site, "site-globals.d.ts"),
+      "declare const siteData: { totals: number[] };\n" +
+        "declare const Plot: { plot(): SVGElement };\n" +
+        "declare const d3: { sum(values: number[]): number };\n",
+    );
+    mkdirSync(join(site, "assets"));
+    writeFileSync(join(site, "assets/data.js"), "console.log('Authored')");
+
+    scaffoldProject(".", { runtime });
+    expect(readFileSync("package.json", "utf8")).toContain('"sda:dash": "custom preview"');
+    expect(readFileSync(join(site, "index.html"), "utf8")).toBe(rawHtml);
+    expect(readFileSync(join(site, "app.js"), "utf8")).toBe(rawScript + "\ndebugger;");
+
+    const manager = runtime === "bun" ? "bun" : npm;
+    const shell = windows && runtime === "node";
+    const args = custom
+      ? [...(runtime === "node" ? ["--"] : []), "--dir", shell ? '"' + site + '"' : site]
+      : [];
+    const run = (action: "check" | "fix") => {
+      const result = spawnSync(manager, ["run", `sda:site:${action}`, ...args], {
+        encoding: "utf8",
+        env: standaloneEnv,
+        shell,
+        timeout: 10000,
+      });
+      expect(result.error).toBeUndefined();
+      return { status: result.status, output: result.stdout + result.stderr };
+    };
+
+    const before = run("check");
+    expect(before.status, before.output).toBe(1);
+    expect(before.output).toContain("Format issues found");
+    expect(before.output).toContain("no-debugger");
+    expect(before.output).toContain("TS2531");
+    expect(readFileSync(join(site, "style.css"), "utf8")).toBe(rawCss);
+
+    const fix = run("fix");
+    expect(fix.status, fix.output).toBe(1);
+    expect(fix.output).toContain("TS2531");
+    expect(readFileSync(join(site, "index.html"), "utf8")).not.toBe(rawHtml);
+    expect(readFileSync(join(site, "style.css"), "utf8")).not.toBe(rawCss);
+    expect(readFileSync(join(site, "assets/data.js"), "utf8")).toBe('console.log("Authored");\n');
+    for (const [path, source] of Object.entries(untouched))
+      expect(readFileSync(path, "utf8")).toBe(source);
+
+    writeFileSync(
+      join(site, "app.js"),
+      'const heading = document.querySelector("h1");\n' +
+        "if (heading) heading.textContent = String(d3.sum(siteData.totals));\n" +
+        "document.body.append(Plot.plot());\n",
+    );
+    const passing = run("check");
+    expect(passing.status, passing.output).toBe(0);
+  });
+}
+
+for (const runtime of ["node", "bun"] as const) {
+  test.skipIf(runtime === "bun" && !hasBun).each([
     ["src/site", []],
     ["src/report site", ["--dir", "src/report site"]],
   ] as const)(

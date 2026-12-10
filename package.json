@@ -7,6 +7,7 @@
   "bin": {
     "sda-preview": "./dist/preview.mjs",
     "sda-run": "./dist/sda.mjs",
+    "sda-site": "./dist/site.mjs",
     "setup-data-project": "./dist/main.mjs"
   },
   "files": [
@@ -36,7 +37,8 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.3.0",
-    "tar": "^7.5.11"
+    "tar": "^7.5.11",
+    "typescript": "7.0.2"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",
