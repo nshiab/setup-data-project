@@ -108,7 +108,7 @@ test("documentation versions come from installed packages, not requested ranges 
 });
 
 test.each(["simple-data-analysis", "simple-data-analysis-core"])(
-  "generated agent instructions show %s examples with the local library docs",
+  "generated instructions show %s examples and guide hints",
   (library) => {
     ensureAgents({}, "node", [`@nshiab/${library}`]);
 
@@ -117,15 +117,50 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
       instructions.indexOf(`\`docs/${library}/llms.txt\``),
       instructions.indexOf("### Ask in chat"),
     );
+    const classes = `docs/${library}/docs/classes`;
     expect(localDocs).toContain("**Simple Data Analysis tips**");
-    expect(localDocs).toContain(`\`docs/${library}/docs/classes/\``);
+    expect(localDocs).toContain(`\`${classes}/\``);
     expect(localDocs).toContain("`SimpleDB/` or `SimpleTable/`");
+    expect(localDocs).toContain(`[getRowCount()](${classes}/SimpleTable/getRowCount.md)`);
+    expect(localDocs).toContain(`[customQuery()](${classes}/SimpleDB/customQuery.md)`);
     expect(localDocs).toContain("`await table.getRowCount()`");
-    expect(localDocs).toContain("`await table.log()` shows the first 10 rows");
+    expect(localDocs).toContain("shows the first 10 rows by default (`await table.log()`)");
     expect(localDocs).toContain("`await table.log(3)`");
     expect(localDocs).toContain("`await table.getData({ limit: 3 })`");
     expect(localDocs).toContain("`await sdb.customQuery(sql, { returnData: true })`");
     expect(localDocs).toContain("`await table.filter(condition).log(3)`");
+
+    const methodology = readFileSync("agent-guides/methodology.md", "utf8");
+    const processing = readFileSync("agent-guides/data-processing.md", "utf8");
+    const presentation = readFileSync("agent-guides/presentation.md", "utf8");
+    expect(methodology).toContain(`[loadData()](../${classes}/SimpleTable/loadData.md)`);
+    expect(methodology).toContain(`[loadGeoData()](../${classes}/SimpleTable/loadGeoData.md)`);
+    expect(methodology).toContain(
+      `[logDescription()](../${classes}/SimpleTable/logDescription.md)`,
+    );
+    expect(methodology).toContain("`await table.logDescription()`");
+    expect(methodology).toContain(`[summarize()](../${classes}/SimpleTable/summarize.md)`);
+    expect(methodology).toContain(
+      '`await table.summarize({ columns: "all", outputTable: true }).log("all")`',
+    );
+    expect(methodology).toContain(
+      `[getColumnCount()](../${classes}/SimpleTable/getColumnCount.md)`,
+    );
+    expect(methodology).toContain('`await table.logUniques("columnA")`');
+    expect(methodology).toContain('`await table.logUniques(["columnA", "columnB"], 10)`');
+    expect(methodology).toContain('`await table.getUniques("columnA")`');
+    expect(methodology).toContain(`[bins()](../${classes}/SimpleTable/bins.md)`);
+    expect(methodology).toContain('`summarize({ by: ["binStart", "binEnd"] })`');
+    expect(methodology).toContain("Start each check with the original input rows.");
+    expect(methodology).toContain("`await table.removeDuplicates().getRowCount()`");
+    expect(methodology).toContain('`filter("count > 1")`');
+    expect(methodology).toContain("**Coverage.**");
+    expect(methodology).toContain("When source documentation is available");
+    expect(processing).not.toContain("removeDuplicates()");
+    expect(processing).toContain("`getRowCount({ conditions })`");
+    expect(processing).toContain(`[close()](../${classes}/SimpleDB/close.md)`);
+    expect(processing).toContain(`[writeGeoData()](../${classes}/SimpleTable/writeGeoData.md)`);
+    expect(presentation).toContain(`[log()](../${classes}/SimpleTable/log.md)`);
   },
 );
 
@@ -147,8 +182,12 @@ test.each(["node", "bun"] as const)(
     const processing = readFileSync("agent-guides/data-processing.md", "utf8");
     const presentation = readFileSync("agent-guides/presentation.md", "utf8");
     const website = readFileSync("agent-guides/website.md", "utf8");
+    expect(methodology).toContain("## Data checks");
     expect(methodology).toContain("[Data processing guide](data-processing.md)");
+    expect(methodology).not.toContain("loadGeoData()");
+    expect(methodology).not.toContain("`await table.logDescription()`");
     expect(processing).toContain("[Presentation guide](presentation.md)");
+    expect(processing).not.toContain("writeGeoData()");
     expect(processing).toContain(`${run} sda:test`);
     expect(presentation).toContain("[Website guide](website.md)");
     expect(presentation).not.toContain("MapLibre");

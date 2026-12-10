@@ -3,6 +3,7 @@ import type { PackageDocs } from "./fetchPackageDocs.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import type { Runtime } from "./getRuntime.ts";
+import { sdaDocumentation } from "./sdaDocumentation.ts";
 export function ensureAgents(
   docsMapping: Record<string, PackageDocs>,
   runtime: Runtime,
@@ -19,15 +20,16 @@ export function ensureAgents(
       pkg.value === "@observablehq/plot" ? "observable-plot" : pkg.value.slice("@nshiab/".length);
     return `- \`${pkg.value}\` — \`docs/${name}/llms.txt\``;
   });
-  const analysisReference = analysisPackage
+  const sdaDocs = analysisPackage && sdaDocumentation(analysisPackage);
+  const analysisReference = sdaDocs
     ? `**Simple Data Analysis tips**
 
-Look up methods by what they do. For example, \`await table.getRowCount()\` returns the number of rows. Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`docs/${analysisPackage.slice("@nshiab/".length)}/docs/classes/\`.
+Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} returns the number of rows (\`await table.getRowCount()\`). Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`${sdaDocs.directory}\`.
 
-- **Preview rows in the terminal.** By default, \`await table.log()\` shows the first 10 rows. Pass a number to show fewer or more, as in \`await table.log(3)\`.
-- **Retrieve rows in JavaScript.** Set a limit for small reads, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
-- **Run a chain.** Transformation methods such as \`filter()\` queue work synchronously. Await an asynchronous method such as \`log()\` at the end to run the queued work. For example, \`await table.filter(condition).log(3)\` filters the table and displays up to three of the remaining rows.
-- **Use custom SQL as a last resort.** When you need SQL to return rows, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.
+- **Preview rows in the terminal.** ${sdaDocs.method("log")} shows the first 10 rows by default (\`await table.log()\`). Pass a number to show fewer or more, as in \`await table.log(3)\`.
+- **Retrieve rows in JavaScript.** Set a limit for small reads with ${sdaDocs.method("getData")}, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
+- **Run a chain.** Transformation methods such as ${sdaDocs.method("filter")} queue work synchronously. Await an asynchronous method such as \`log()\` at the end to run the queued work. For example, \`await table.filter(condition).log(3)\` filters the table and displays up to three of the remaining rows.
+- **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.
 
 `
     : "";

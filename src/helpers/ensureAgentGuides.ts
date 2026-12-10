@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import type { Runtime } from "./getRuntime.ts";
+import { sdaDocumentation } from "./sdaDocumentation.ts";
 
 export const AGENT_GUIDE_DIRECTORY = "agent-guides";
 
@@ -15,12 +16,13 @@ export function ensureAgentGuides(
     runtime === "bun"
       ? "bun info maplibre-gl@latest version"
       : "npm view maplibre-gl@latest version";
-  const analysisGuidance = analysisPackage
-    ? `Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s \`cache()\` method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
+  const sdaDocs = analysisPackage && sdaDocumentation(analysisPackage, "../");
+  const analysisGuidance = sdaDocs
+    ? `Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
 
 A \`cache()\` hit reuses the earlier result without rereading the source file or fetching the URL again. When the user asks for fresh data or supplies updated files, run \`${run} sda:clean\` before rerunning the analysis.
 
-For scripts using the default in-memory \`SimpleDB\`, let unexpected errors stop the run so the script can be rerun. Call \`await sdb.close()\` at the end of the normal execution path. Calling it from \`catch\` or \`finally\` after a failure can remove cached results for steps the script never reached. Add error handling when the code or the user requires it.
+For scripts using the default in-memory \`SimpleDB\`, let unexpected errors stop the run so the script can be rerun. Call ${sdaDocs.method("close", "SimpleDB")} at the end of the normal execution path (\`await sdb.close()\`). Calling it from \`catch\` or \`finally\` after a failure can remove cached results for steps the script never reached. Add error handling when the code or the user requires it.
 
 Use the database’s temporary directory (\`.tmp/\` by default for in-memory databases) only for scratch files. \`SimpleDB.close()\` deletes the entire directory, even with \`pruneCache: false\`.`
     : `If the task needs data processing or transformation, suggest \`${setup} --sda\` to install Simple Data Analysis${hasPlot ? "" : " with Observable Plot"} and download versioned documentation.`;
@@ -29,6 +31,29 @@ Use the database’s temporary directory (\`.tmp/\` by default for in-memory dat
 
 When using Plot or D3, copy the required browser bundles into the site folder. Use \`dist/plot.umd.min.js\` from \`@observablehq/plot\` for Plot and \`dist/d3.min.js\` from \`d3\` for D3. If D3 is nested, look in Plot's \`node_modules/\`. Use relative script URLs and load D3 before Plot when using Plot.`
     : `For charts, use the library the user explicitly requests. Otherwise, suggest \`${setup} --sda\` to install Simple Data Analysis with Observable Plot and download their documentation. Use native browser APIs if the user prefers to keep the current dependencies.`;
+  const rowChecks =
+    "Look for exact duplicate rows and repeated identifiers where you expect one row per entity or event. Start each check with the original input rows.";
+  const valueChecks =
+    "When source documentation is available, verify units, allowed category codes, and codes for missing or suppressed values. If the source specifies a rule relevant to the question, count rows that break it, such as dates outside a documented reporting period";
+  const coverageChecks =
+    "Compare the periods, places, or groups present with those needed to answer the question. Look for gaps such as missing months or regions. When missing data could affect comparisons, check the share of missing values for key fields within each group";
+  const profileChecks = sdaDocs
+    ? `Start with ${sdaDocs.method("logDescription")} for an overview of column types and row, missing-value, and distinct-value counts (\`await table.logDescription()\`).
+
+Follow with ${sdaDocs.method("summarize")} to see the default statistics that apply to each column (\`await table.summarize({ columns: "all", outputTable: true }).log("all")\`). \`outputTable: true\` keeps the input table available for further checks.
+
+- **Table size and types.** Use ${sdaDocs.method("getRowCount")}, ${sdaDocs.method("getColumnCount")}, and ${sdaDocs.method("getTypes")} when you need these values in code.
+- **Rows and keys.** ${rowChecks}
+  - For exact duplicates in a one-off script, compare \`await table.getRowCount()\` with the count after ${sdaDocs.method("removeDuplicates")} (\`await table.removeDuplicates().getRowCount()\`).
+  - For repeated keys, group by the expected key (\`summarize({ by: key })\`) and use ${sdaDocs.method("filter")} to inspect groups with counts above one (\`filter("count > 1")\`).
+- **Column checks.** Review missing-value counts and the available date and numeric ranges in the first-pass results. ${valueChecks} (\`getRowCount({ conditions })\`).
+- **Distributions.** Use ${sdaDocs.method("logUniques")} to print distinct values as a list (\`await table.logUniques("columnA")\`). To show distinct values or combinations as a table, pass one or more column names as an array. You can set a row limit, as in \`await table.logUniques(["columnA", "columnB"], 10)\`. Use ${sdaDocs.method("getUniques")} to retrieve the full list in JavaScript (\`await table.getUniques("columnA")\`). For category counts, use \`summarize({ by: column })\`. For numeric columns, check percentiles (${sdaDocs.method("getQuantile")}) or count rows by interval (${sdaDocs.method("bins")} followed by \`summarize({ by: ["binStart", "binEnd"] })\`).
+- **Coverage.** ${coverageChecks} (\`summarize({ by: group, columns: column, stats: ["count", "countNull"] })\`).`
+    : `- **Table size and types.** Check row and column counts and review column types.
+- **Rows and keys.** ${rowChecks}
+- **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
+- **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
+- **Coverage.** ${coverageChecks}.`;
   const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
 
 Check for \`methodology/methodology.md\` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
@@ -42,7 +67,19 @@ Start by gathering the datasets and source context. Introduce the source questio
 
 Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.
 
-Then inspect the available datasets and documentation. Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
+Then inspect the available datasets and documentation.${sdaDocs ? ` Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ""} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
+
+## Data checks
+
+Review the columns relevant to the questions or indicators you’re considering.
+
+${profileChecks}
+
+Run any other checks needed to determine what the data can support.
+
+If a limitation affects what the data can answer or how to interpret the results, explain it to the user. When additional data or documentation could address the gap, describe what would help and what it would make possible. Ask whether the user has it or would like you to do a focused web search. Start the search only after the user requests or agrees to it. If you suggest a potential source, say what you’ve verified about its reliability, availability, and coverage. If the gap remains, suggest an option the available data can support. Let the user choose how to proceed before finalizing the question or indicator.
+
+## Research questions and indicators
 
 Build on any research questions the user has already shared. If the user hasn’t decided on their research questions, ask what they’d like to investigate and suggest questions the available data can answer. Ask follow-up questions in chat until each research question is clear and focused. Write questions in plain language and suggest breaking broad or complicated questions into smaller ones that can be answered separately. When relevant, ask whether the user wants you to search the web for more context or published analyses.
 
@@ -54,10 +91,6 @@ In \`methodology/methodology.md\`, give each research question its own heading, 
 
 Write \`methodology/methodology.md\` as a standalone report in concise, accurate, plain language. Describe the scope and decisions in impersonal terms, such as “The analysis covers projects completed in 2025.” Keep paragraphs short. Use bullet lists for related points and tables when they make information easier to scan or compare. Explain technical terms that readers need to understand the report.
 
-When defining a research question or indicator, check the available source documentation and the relevant data columns. Review column types and summarize missing-value counts, date and numeric ranges, distinct values, and distributions. Run any other checks needed to determine what the data can support.
-
-If a limitation affects what the data can answer or how to interpret the results, explain it to the user. When additional data or documentation could address the gap, describe what would help and what it would make possible. Ask whether the user has it or would like you to do a focused web search. Start the search only after the user requests or agrees to it. If you suggest a potential source, say what you’ve verified about its reliability, availability, and coverage. If the gap remains, suggest an option the available data can support. Let the user choose how to proceed before finalizing the question or indicator.
-
 When the user asks a question about the methodology, check \`methodology/methodology.md\`, the analysis code, relevant documentation, and any project outputs related to the question. Answer the question directly using what you verified in those sources. If the sources disagree, explain where they differ and what you can confirm. When making an agreed correction, update the affected code, methodology notes, and outputs together. Rerun the analysis if the correction affects the results.
 
 Methodology is complete when the sources and their context are documented, the user has agreed on the research questions and any indicators, and the user knows the planned methods and their limitations. Then open the [Data processing guide](data-processing.md).`;
@@ -65,11 +98,13 @@ Methodology is complete when the sources and their context are documented, the u
 
 ${analysisGuidance}
 
-Use \`sda/main.ts\` for the project’s analysis. Keep one function per helper file in \`sda/helpers/\` and name the file after the function. For each research question, write a helper that returns the table or value used to answer it. Name the function for what it calculates. In \`sda/main.ts\`, put a comment with the question number and full wording directly above the helper call. Default to \`sda/output/\` for analysis exports. Use exploratory charts when they help you check the data, verify a calculation, or explain a finding to the user. Save drafts in \`sda/output/\`.
+Use \`sda/main.ts\` for the project’s analysis. Keep one function per helper file in \`sda/helpers/\` and name the file after the function. For each research question, write a helper that returns the table or value used to answer it. Name the function for what it calculates. In \`sda/main.ts\`, put a comment with the question number and full wording directly above the helper call. Default to \`sda/output/\` for analysis exports.${sdaDocs ? ` Use ${sdaDocs.method("writeData")} for tabular exports and ${sdaDocs.method("writeGeoData")} for tables with geometry.` : ""} Use exploratory charts when they help you check the data, verify a calculation, or explain a finding to the user. Save drafts in \`sda/output/\`.
 
-Before calculating results, read the relevant “Method” and “Limitations” sections in \`methodology/methodology.md\` if they exist for the task. Check whether the current data meets the assumptions of the method you’ll use. Reuse earlier check results if the relevant data and assumptions are unchanged. If the current data differs from what the methodology describes, tell the user what you found and how it affects the analysis. Agree with them on how to resolve the discrepancy before calculating results. Confirm what one row represents and check for missing or invalid values in the fields the analysis relies on.
+Before calculating results, read the relevant “Method” and “Limitations” sections in \`methodology/methodology.md\` if they exist for the task. Check whether the current data meets the assumptions of the method you’ll use. Reuse earlier check results if the relevant data and assumptions are unchanged. If the current data differs from what the methodology describes, tell the user what you found and how it affects the analysis. Agree with them on how to resolve the discrepancy before calculating results.
 
-Look for duplicate rows and repeated identifiers where you expect one record per entity or event. Review distinct values and their counts for fields used to group, join, or filter. When joining tables, check for unmatched records and unexpected increases in row counts. Explain proposed cleaning rules in plain language, including any filters, exclusions, or label standardization. Show examples where helpful and get the user’s agreement before applying the rules. Apply the agreed changes in code and preserve the original data. Compare row counts and relevant totals before and after cleaning, and explain any material differences to the user.
+When joining tables, check for unmatched records and unexpected increases in row counts.${sdaDocs ? ` Compare counts before and after the join (${sdaDocs.method("getRowCount")}). After a left join, count rows with a null in a field that is populated in every row of the right table (\`getRowCount({ conditions })\`).` : ""}
+
+Explain proposed cleaning rules in plain language, including any filters, exclusions, or label standardization. Show examples where helpful and get the user’s agreement before applying the rules. Apply the agreed changes in code and preserve the original data. Compare row counts and relevant totals before and after cleaning, and explain any material differences to the user.
 
 Add focused tests under \`sda/test/\` for helper functions in \`sda/helpers/\`. Cover error-prone transformations, meaningful edge cases, and bug fixes. Call the same helper from the analysis and from its test. Keep assertions in test files. Mirror source paths under \`sda/test/\`. For example, \`sda/helpers/cleanRows.ts\` maps to \`sda/test/helpers/cleanRows.test.ts\`. Prefer the runtime's built-in test runner. When closing a \`SimpleDB\` in a test, always use \`await sdb.close({ pruneCache: false })\`.
 
@@ -109,7 +144,7 @@ Presentation is complete when the agreed output has been built and checked in it
 
 ## Terminal output
 
-Have the analysis script print a block for each question. Start with a heading such as \`******** Question 1 ********\`, then print the full question and a short answer. Print the supporting numbers as a table when available.${analysisPackage ? " Keep the default row limit for `log()` unless the user asks for more rows." : ""} Have the script generate any supporting charts and maps in \`sda/output/\` and print their paths under the relevant answers.
+Have the analysis script print a block for each question. Start with a heading such as \`******** Question 1 ********\`, then print the full question and a short answer. Print the supporting numbers as a table when available.${sdaDocs ? ` Keep the default row limit for ${sdaDocs.method("log")} unless the user asks for more rows.` : ""} Have the script generate any supporting charts and maps in \`sda/output/\` and print their paths under the relevant answers.
 
 ## Markdown document
 
