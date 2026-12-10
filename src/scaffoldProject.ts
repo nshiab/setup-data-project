@@ -31,7 +31,7 @@ export function scaffoldProject(
   const investigative = requestedInvestigation || hasInvestigativeGuidance(directory);
   const existingProject =
     investigative &&
-    (statSync(join(directory, "sda", "main.ts"), { throwIfNoEntry: false })?.isFile() ?? false);
+    (statSync(join(directory, "sda"), { throwIfNoEntry: false })?.isDirectory() ?? false);
   mkdirSync(directory, { recursive: true });
   const manifest = ProjectManifest.open(directory);
   manifest.updateTasks(getProjectTasks(runtime));

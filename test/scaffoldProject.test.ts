@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, vi } from "vite-plus/test";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scaffoldProject } from "../src/scaffoldProject.ts";
 import { temporaryProject } from "./helpers/utils.ts";
@@ -63,7 +63,7 @@ test("an investigation created from a Git hook gets its own repository", () => {
   expect(existsSync(hookGitDir)).toBe(false);
 });
 
-test("a nested SDA project reuses Git history while a fresh investigation gets its own repository", () => {
+test("a nested SDA project with a renamed starter reuses Git while a fresh investigation gets its own repository", () => {
   const parent = process.cwd();
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -84,6 +84,7 @@ test("a nested SDA project reuses Git history while a fresh investigation gets i
 
   const existing = join(parent, "existing");
   scaffoldProject(existing);
+  renameSync(join(existing, "sda/main.ts"), join(existing, "sda/analysis.ts"));
   vi.stubEnv("GIT_DIR", join(parent, "unrelated-hook-repository"));
   try {
     scaffoldProject(existing, { investigative: true });
@@ -96,6 +97,8 @@ test("a nested SDA project reuses Git history while a fresh investigation gets i
   expect(existsSync(join(existing, "sources/README.md"))).toBe(true);
 
   const fresh = join(parent, "fresh");
+  mkdirSync(fresh);
+  writeFileSync(join(fresh, "package.json"), readFileSync(join(existing, "package.json")));
   scaffoldProject(fresh, { investigative: true });
 
   expect(existsSync(join(fresh, ".git", "HEAD"))).toBe(true);
