@@ -40,7 +40,7 @@ Accept a single option letter or an answer in the user's own words. Questionnair
 
 If Git is available, check whether the project is already in a Git repository. Reuse the existing repository if there is one. Otherwise, run `git init` in the project root and tell the user. Say that you’ll save agreed milestones with local commits.
 
-When Git is available and you complete setup, a workflow stage, or another meaningful milestone with changes, summarize what changed. Commit once the user approves the result or moves on without raising concerns. Before committing, review the diff and any already staged changes. Commit only changes for the agreed milestone. Leave unrelated staged changes in place.
+When Git is available and you complete setup, a workflow stage, or another meaningful milestone with changes, summarize what changed. Commit once the user approves the result or moves on without raising concerns. Before committing, check `git status` and review the diff and any already staged changes. Commit only changes for the agreed milestone. Leave unrelated changes in place and tell the user which are staged, unstaged, or untracked.
 
 ## Workflow
 
