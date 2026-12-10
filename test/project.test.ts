@@ -176,7 +176,10 @@ test("SDA and investigative projects share general rules and route intake throug
   expect(standard.split("\n## Workflow\n")[0]).toBe(investigation.split("\n## Workflow\n")[0]);
   expect(standard).toContain("Keep source data in `sda/data/`");
   expect(standard).not.toContain("](agent-guides/investigative.md)");
+  expect(standard).not.toContain("](agent-guides/evidence-intake.md)");
+  expect(existsSync("standard/agent-guides/evidence-intake.md")).toBe(false);
   expect(investigation).toContain("](agent-guides/investigative.md)");
+  expect(investigation).toContain("](agent-guides/evidence-intake.md)");
   expect(investigation).not.toContain("Keep source data in `sda/data/`");
   expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).toBe(
     readFileSync("investigation/agent-guides/sda-tips.md", "utf8"),

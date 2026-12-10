@@ -5,7 +5,11 @@ import {
   SDA_TIPS_FILENAME,
 } from "./ensureAgentGuides.ts";
 import type { PackageDocs } from "./fetchPackageDocs.ts";
-import { ensureInvestigativeGuide, INVESTIGATIVE_GUIDE_PATH } from "./ensureInvestigativeGuide.ts";
+import {
+  EVIDENCE_INTAKE_GUIDE_PATH,
+  ensureInvestigativeGuides,
+  INVESTIGATIVE_GUIDE_PATH,
+} from "./ensureInvestigativeGuide.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import type { Runtime } from "./getRuntime.ts";
@@ -24,7 +28,7 @@ export function ensureAgents(
   const prepareGuides = () => ensureAgentGuides(runtime, analysisPackage, hasPlot, directory);
   if (investigative) {
     prepareGuides();
-    ensureInvestigativeGuide(directory);
+    ensureInvestigativeGuides(directory);
   }
 
   ensureManagedSection({
@@ -56,7 +60,7 @@ function projectInstructions(
     ? `For tabular work, read [SDA tips](${AGENT_GUIDE_DIRECTORY}/${SDA_TIPS_FILENAME}).\n\n`
     : "";
   const intake = investigative
-    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for original files shared in chat or dropped into \`originals/\`, including PDFs, images, recordings, and CSVs. Follow its intake rules before analyzing originals. Use it for evidence search, citations, corrections, and source replacement.`
+    ? `Read the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_PATH}) before using original files shared in chat or dropped into \`originals/\`, including PDFs, images, recordings, and CSVs. Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for evidence search, citations, corrections, and replacement.`
     : `Keep source data in \`sda/data/\`. Before using data or supporting documentation shared in chat, copy attachments into that folder and save pasted content there. For pasted content, choose a format that fits the material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain your choice of format for pasted content.`;
   return `## General rules
 

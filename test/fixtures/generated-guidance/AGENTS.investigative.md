@@ -1,0 +1,57 @@
+# Project instructions
+
+<!-- setup-data-project:agents:start / Safe to remove if you don't want this generated section. -->
+
+## General rules
+
+Keep chat replies and progress updates concise and easy to scan. Use short, direct sentences and paragraphs. Prefer short bullets for distinct points and compact tables for comparisons.
+
+Read README.md for project guidance and package.json for the installed libraries and scripts. Before making changes or running project commands, run `npm run sda:status` and follow its instructions. Update README.md only when the user explicitly asks or when adding the link to the methodology document.
+
+Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
+
+Local library documentation:
+
+- `@nshiab/simple-data-analysis` — `docs/simple-data-analysis/llms.txt`
+- `@observablehq/plot` — `docs/observable-plot/llms.txt`
+
+For tabular work, read [SDA tips](agent-guides/sda-tips.md).
+
+When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
+
+Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request, recording each original and its translation side by side in a glossary.
+
+### Ask in chat
+
+When uncertainty could affect the work, check the available evidence. If uncertainty remains, say what you’re unsure about and ask the user how to proceed.
+
+When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another. During source intake, group the related questions in one reply.
+
+When a question relates to a workflow stage, start it with the bold stage label on the same line. Use **Methodology:**, **Data processing:**, or **Presentation:**. For a Methodology intake checklist, put the `Methodology:` label on the introductory line, then list the source questions as plain bullets. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+
+> **Data processing:** How should we count rows with no region in the regional totals?
+>
+> A [Recommended] - Count them in an “Unknown” group.\
+> B - Exclude them from the regional totals and report how many were excluded.
+
+Accept a single option letter or an answer in the user's own words. Questionnaire tools, structured input tools, and pop-up forms are off limits for asking project questions. Keep the exchange in regular chat so the user can type or dictate their reply.
+
+## Git checkpoints
+
+If Git is available, check whether the project is already in a Git repository. Reuse the existing repository if there is one. Otherwise, run `git init` in the project root and tell the user. Say that you’ll save agreed milestones with local commits.
+
+When Git is available and you complete setup, a workflow stage, or another meaningful milestone with changes, summarize what changed. Commit once the user approves the result or moves on without raising concerns. Before committing, review the diff and any already staged changes. Commit only changes for the agreed milestone. Leave unrelated staged changes in place.
+
+## Workflow
+
+Read the [Evidence intake guide](agent-guides/evidence-intake.md) before using original files shared in chat or dropped into `originals/`, including PDFs, images, recordings, and CSVs. Read the [Investigative guide](agent-guides/investigative.md) for evidence search, citations, corrections, and replacement.
+
+When starting a new investigation, acknowledge the user’s goal and briefly outline the three stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
+
+1. [Methodology](agent-guides/methodology.md). Gather source context, agree on research questions, and plan how to answer them.
+2. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
+3. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
+
+For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
+
+<!-- setup-data-project:agents:end / End of generated section. -->

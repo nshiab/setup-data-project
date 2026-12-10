@@ -137,9 +137,10 @@ Remove a generated section or its markers to stop updates to that file.
 
 The generated `AGENTS.md` gives the AI agent general rules and links to guides it
 reads as it works through Methodology, Data processing, and Presentation. Projects
-with SDA also link to the SDA tips guide. Investigative projects link to a
-separate guide for original evidence and intake. The
-agent asks questions and offers choices in chat, handles straightforward file
+with SDA also link to the SDA tips guide. Investigative projects link to separate
+guides for evidence intake and for working with reviewed sources.
+
+The agent asks questions and offers choices in chat, handles straightforward file
 processing directly, and records research methods and findings in
 `methodology/methodology.md` when you’re investigating a question. For websites,
 the agent shares a live preview early so you can follow along.
@@ -196,6 +197,12 @@ setup CLI, so upgrading that dependency also updates the documentation command.
 Use `--help` for usage.
 
 For development, use `npm ci` and `npm run all-tests`.
+
+The Node examples in [generated guidance](test/fixtures/generated-guidance) show
+the exact Markdown written for SDA and investigative projects. After changing
+the templates, run `npx vp test test/agentGuidanceSnapshots.test.ts --update` to
+refresh their Markdown for review.
+
 Releases use `npm run patch`, `npm run minor`, or `npm run major` from main;
 GitHub Actions publishes to npm.
 

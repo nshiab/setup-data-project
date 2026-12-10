@@ -12,7 +12,14 @@ export default defineConfig({
       "typescript/no-non-null-assertion": "error",
     },
   },
-  fmt: { ignorePatterns: ["docs-cache/**", "research/**", "dist/**"] },
+  fmt: {
+    ignorePatterns: [
+      "docs-cache/**",
+      "research/**",
+      "dist/**",
+      "test/fixtures/generated-guidance/**",
+    ],
+  },
   test: { pool: "forks", fileParallelism: false },
   pack: {
     entry: ["src/main.ts", "src/sda.ts", "src/preview.ts", "src/scaffoldProject.ts"],
