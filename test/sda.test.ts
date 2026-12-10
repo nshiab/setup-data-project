@@ -296,7 +296,9 @@ for (const runtime of ["node", "bun"] as const) {
     mkdirSync(join(site, "vendor"), { recursive: true });
     const rawHtml = "<!doctype html><title>Figures</title><h1>Figures</h1>";
     const rawCss = "h1{color:red}";
-    const rawScript = 'document.querySelector("h1").textContent=String(d3.sum(siteData.totals));';
+    const rawScript =
+      'const d3=Reflect.get(globalThis,"d3");\n' +
+      'document.querySelector("h1").textContent=String(d3.sum(siteData.unknownField));';
     const data = "const siteData={totals:[1,2]};siteData.totals.missing();";
     const vendor =
       'const Plot={plot:()=>document.createElementNS("http://www.w3.org/2000/svg","svg")};';
@@ -313,12 +315,6 @@ for (const runtime of ["node", "bun"] as const) {
     writeFileSync(join(site, "index.html"), rawHtml);
     writeFileSync(join(site, "style.css"), rawCss);
     writeFileSync(join(site, "app.js"), rawScript + "\ndebugger;");
-    writeFileSync(
-      join(site, "site-globals.d.ts"),
-      "declare const siteData: { totals: number[] };\n" +
-        "declare const Plot: { plot(): SVGElement };\n" +
-        "declare const d3: { sum(values: number[]): number };\n",
-    );
     mkdirSync(join(site, "assets"));
     writeFileSync(join(site, "assets/data.js"), "console.log('Authored')");
 
@@ -343,6 +339,8 @@ for (const runtime of ["node", "bun"] as const) {
     expect(before.output).toContain("Format issues found");
     expect(before.output).toContain("no-debugger");
     expect(before.output).toContain("TS2531");
+    expect(before.output).toContain("Property 'unknownField' does not exist");
+    expect(before.output).not.toContain("Property 'missing' does not exist");
     expect(readFileSync(join(site, "style.css"), "utf8")).toBe(rawCss);
 
     const fix = run("fix");
@@ -356,9 +354,11 @@ for (const runtime of ["node", "bun"] as const) {
 
     writeFileSync(
       join(site, "app.js"),
-      'const heading = document.querySelector("h1");\n' +
+      'const d3 = Reflect.get(globalThis, "d3");\n' +
+        'const plot = Reflect.get(globalThis, "Plot");\n' +
+        'const heading = document.querySelector("h1");\n' +
         "if (heading) heading.textContent = String(d3.sum(siteData.totals));\n" +
-        "document.body.append(Plot.plot());\n",
+        "document.body.append(plot.plot());\n",
     );
     const passing = run("check");
     expect(passing.status, passing.output).toBe(0);

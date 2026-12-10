@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { defaultSiteDirectory } from "./helpers/siteDirectory.ts";
 
@@ -33,22 +33,22 @@ function main() {
 
   const root = realpathSync(directory);
   const projectRequire = createRequire(resolve("package.json"));
-  const packageRequire = createRequire(import.meta.url);
   const binary = (packageJson: string, file: string) => join(dirname(packageJson), "bin", file);
   const lint = binary(projectRequire.resolve("oxlint/package.json"), "oxlint");
   const format = binary(projectRequire.resolve("oxfmt/package.json"), "oxfmt");
-  const tsc = binary(packageRequire.resolve("typescript/package.json"), "tsc");
 
+  const toolPath = [resolve("node_modules", ".bin"), process.env.PATH]
+    .filter(Boolean)
+    .join(delimiter);
   const temp = mkdtempSync(join(tmpdir(), "sda-site-"));
   try {
     const lintConfig = join(temp, "oxlintrc.json");
     writeFileSync(lintConfig, JSON.stringify({ env: { browser: true } }));
-    const typeConfig = join(temp, "tsconfig.json");
-    const site = root.split(sep).join("/");
-    // HTML-only sites still have a valid TypeScript project.
-    writeFileSync(join(temp, "site.d.ts"), "");
+    // The type-aware linter discovers jsconfig.json from the path it checks.
+    // Link the site so the browser config stays outside the user's files.
+    symlinkSync(root, join(temp, "site"), process.platform === "win32" ? "junction" : "dir");
     writeFileSync(
-      typeConfig,
+      join(temp, "jsconfig.json"),
       JSON.stringify({
         compilerOptions: {
           allowJs: true,
@@ -63,19 +63,16 @@ function main() {
           target: "ES2023",
           types: [],
         },
-        files: ["site.d.ts"],
-        include: [site],
-        exclude: [generatedDataFile, ...ignoredDirectories].map((file) => `${site}/${file}`),
+        include: ["site"],
+        exclude: ignoredDirectories.map((name) => `site/${name}`),
       }),
     );
 
-    const ignorePatterns = [
-      `/${generatedDataFile}`,
-      ...ignoredDirectories.map((name) => `/${name}/**`),
-    ];
-    const run = (executable: string, args: string[]) => {
+    const ignorePatterns = [generatedDataFile, ...ignoredDirectories.map((name) => `${name}/**`)];
+    const run = (executable: string, args: string[], cwd: string) => {
       const result = spawnSync(process.execPath, [executable, ...args], {
-        cwd: root,
+        cwd,
+        env: { ...process.env, PATH: toolPath },
         stdio: "inherit",
       });
       if (result.error) throw result.error;
@@ -83,23 +80,32 @@ function main() {
     };
 
     console.log(`${values.fix ? "Fixing and checking" : "Checking"} website files in ${directory}`);
-    const linted = run(lint, [
-      "--config",
-      lintConfig,
-      "--deny-warnings",
-      "--no-error-on-unmatched-pattern",
-      ...ignorePatterns.flatMap((pattern) => ["--ignore-pattern", pattern]),
-      ...(values.fix ? ["--fix"] : []),
-      ".",
-    ]);
-    const formatted = run(format, [
-      values.fix ? "--write" : "--check",
-      "--no-error-on-unmatched-pattern",
-      ".",
-      ...ignorePatterns.map((pattern) => `!${pattern}`),
-    ]);
-    const typed = run(tsc, ["--project", typeConfig]);
-    if (!linted || !formatted || !typed) process.exitCode = 1;
+    const linted = run(
+      lint,
+      [
+        "--config",
+        lintConfig,
+        "--type-aware",
+        "--type-check",
+        "--deny-warnings",
+        "--no-error-on-unmatched-pattern",
+        ...ignorePatterns.flatMap((pattern) => ["--ignore-pattern", `/site/${pattern}`]),
+        ...(values.fix ? ["--fix"] : []),
+        "site",
+      ],
+      temp,
+    );
+    const formatted = run(
+      format,
+      [
+        values.fix ? "--write" : "--check",
+        "--no-error-on-unmatched-pattern",
+        ".",
+        ...ignorePatterns.map((pattern) => `!/${pattern}`),
+      ],
+      root,
+    );
+    if (!linted || !formatted) process.exitCode = 1;
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
