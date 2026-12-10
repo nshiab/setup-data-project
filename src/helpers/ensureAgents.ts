@@ -57,7 +57,7 @@ function projectInstructions(
     return `- \`${pkg.value}\` — \`docs/${name}/llms.txt\``;
   });
   const sdaTips = hasSda
-    ? `For tabular work, read [SDA tips](${AGENT_GUIDE_DIRECTORY}/${SDA_TIPS_FILENAME}).\n\n`
+    ? `For any kind of data work, read [SDA tips](${AGENT_GUIDE_DIRECTORY}/${SDA_TIPS_FILENAME}).\n\n`
     : "";
   const intake = investigative
     ? `Read the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_PATH}) before using original files shared in chat or dropped into \`originals/\`, including PDFs, images, recordings, and CSVs. Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for evidence search, citations, corrections, and replacement.`

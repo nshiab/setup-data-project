@@ -15,7 +15,7 @@ Local library documentation:
 - `@nshiab/simple-data-analysis` — `docs/simple-data-analysis/llms.txt`
 - `@observablehq/plot` — `docs/observable-plot/llms.txt`
 
-For tabular work, read [SDA tips](agent-guides/sda-tips.md).
+For any kind of data work, read [SDA tips](agent-guides/sda-tips.md).
 
 When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
 
