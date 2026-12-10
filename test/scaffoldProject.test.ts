@@ -47,3 +47,17 @@ test("a host can scaffold an investigation at its destination with its own depen
     expect(existsSync(join(destination, path)), path).toBe(true);
   }
 });
+
+test("an investigation created from a Git hook gets its own repository", () => {
+  const destination = join(process.cwd(), "investigation");
+  const hookGitDir = join(process.cwd(), "hook-repository");
+  vi.stubEnv("GIT_DIR", hookGitDir);
+  try {
+    scaffoldProject(destination, { investigative: true });
+  } finally {
+    vi.unstubAllEnvs();
+  }
+
+  expect(existsSync(join(destination, ".git", "HEAD"))).toBe(true);
+  expect(existsSync(hookGitDir)).toBe(false);
+});

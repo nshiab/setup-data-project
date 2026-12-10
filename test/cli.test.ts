@@ -76,10 +76,12 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(existsSync(join(directory, "originals"))).toBe(true);
   expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);
   expect(
-    execFileSync("git", ["rev-parse", "--show-toplevel"], {
-      cwd: directory,
-      encoding: "utf8",
-    }).trim(),
+    realpathSync(
+      execFileSync("git", ["rev-parse", "--show-toplevel"], {
+        cwd: directory,
+        encoding: "utf8",
+      }).trim(),
+    ),
   ).toBe(directory);
   const ignored = [
     "originals/memo.pdf",
@@ -89,9 +91,12 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     ".journalism-cache/result",
     ".tmp/scratch",
     ".env",
+    ".env.local",
+    ".env.production",
     "docs/simple-data-analysis/llms.txt",
   ];
   const tracked = [
+    ".env.example",
     "sources/README.md",
     "sources/S001/summary.md",
     "methodology/methodology.md",

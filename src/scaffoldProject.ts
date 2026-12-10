@@ -50,7 +50,20 @@ export function scaffoldProject(
         "# Source index\n\nRecord each source ID, its original in `originals/`, its source notes, and its review status here.\n",
         { flag: "wx" },
       );
-    if (lstatSync(join(directory, ".git"), { throwIfNoEntry: false }) === undefined)
-      execFileSync("git", ["init", "--quiet"], { cwd: directory, stdio: "pipe" });
+    initializeGit(directory);
   }
+}
+
+function initializeGit(directory: string) {
+  if (lstatSync(join(directory, ".git"), { throwIfNoEntry: false }) !== undefined) return;
+
+  const localVariables = new Set(
+    execFileSync("git", ["rev-parse", "--local-env-vars"], { cwd: directory, encoding: "utf8" })
+      .trim()
+      .split(/\r?\n/),
+  );
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !localVariables.has(name.toUpperCase())),
+  );
+  execFileSync("git", ["init", "--quiet"], { cwd: directory, env, stdio: "pipe" });
 }

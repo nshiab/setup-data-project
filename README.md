@@ -106,9 +106,10 @@ npx @nshiab/setup-data-project --investigative
 
 This selects full Simple Data Analysis without prompts and initializes a local
 Git repository if the folder has no Git metadata. Keep original evidence in
-`originals/` and record it in `sources/README.md`. Git ignores `originals/`,
-the persistent evidence store `evidence.duckdb` and its WAL file, and the usual
-caches and `.env`. Source notes, methodology, and analysis code can go in Git.
+`originals/` and record it in `sources/README.md`. Setup adds Git ignore rules
+for `originals/`, the persistent evidence store `evidence.duckdb` and its WAL
+file, the usual caches, `.env`, and variants such as `.env.local`. You can
+track `.env.example`, source notes, methodology, and analysis code in Git.
 Rerunning `--investigative` keeps your original evidence, source index, and
 existing SDA dependency. Pass `--sda` too when you want to update SDA.
 
