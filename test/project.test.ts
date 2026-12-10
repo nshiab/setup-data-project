@@ -108,21 +108,21 @@ test("documentation versions come from installed packages, not requested ranges 
 });
 
 test.each(["simple-data-analysis", "simple-data-analysis-core"])(
-  "generated instructions show %s examples and guide hints",
+  "generated SDA tips link to the installed %s documentation",
   (library) => {
     ensureAgents({}, "node", [`@nshiab/${library}`]);
 
     const instructions = readFileSync("AGENTS.md", "utf8");
-    const localDocs = instructions.slice(
-      instructions.indexOf(`\`docs/${library}/llms.txt\``),
-      instructions.indexOf("### Ask in chat"),
-    );
+    expect(instructions).toContain("[SDA tips](agent-guides/sda-tips.md)");
+    expect(instructions).toContain(`\`docs/${library}/llms.txt\``);
+    expect(instructions).not.toContain("`await table.getRowCount()`");
+    const localDocs = readFileSync("agent-guides/sda-tips.md", "utf8");
     const classes = `docs/${library}/docs/classes`;
-    expect(localDocs).toContain("**Simple Data Analysis tips**");
-    expect(localDocs).toContain(`\`${classes}/\``);
+    expect(localDocs).toContain("# SDA tips");
+    expect(localDocs).toContain(`\`../${classes}/\``);
     expect(localDocs).toContain("`SimpleDB/` or `SimpleTable/`");
-    expect(localDocs).toContain(`[getRowCount()](${classes}/SimpleTable/getRowCount.md)`);
-    expect(localDocs).toContain(`[customQuery()](${classes}/SimpleDB/customQuery.md)`);
+    expect(localDocs).toContain(`[getRowCount()](../${classes}/SimpleTable/getRowCount.md)`);
+    expect(localDocs).toContain(`[customQuery()](../${classes}/SimpleDB/customQuery.md)`);
     expect(localDocs).toContain("`await table.getRowCount()`");
     expect(localDocs).toContain("shows the first 10 rows by default (`await table.log()`)");
     expect(localDocs).toContain("`await table.log(3)`");
@@ -164,6 +164,28 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
   },
 );
 
+test("SDA and investigative projects share general rules and route intake through their own workflow", () => {
+  const libraries = ["@nshiab/simple-data-analysis", "@observablehq/plot"];
+  mkdirSync("standard");
+  mkdirSync("investigation");
+  ensureAgents({}, "node", libraries, { directory: "standard" });
+  ensureAgents({}, "node", libraries, { directory: "investigation", investigative: true });
+
+  const standard = readFileSync("standard/AGENTS.md", "utf8");
+  const investigation = readFileSync("investigation/AGENTS.md", "utf8");
+  expect(standard.split("\n## Workflow\n")[0]).toBe(investigation.split("\n## Workflow\n")[0]);
+  expect(standard).toContain("Keep source data in `sda/data/`");
+  expect(standard).not.toContain("](agent-guides/investigative.md)");
+  expect(investigation).toContain("](agent-guides/investigative.md)");
+  expect(investigation).not.toContain("Keep source data in `sda/data/`");
+  expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).toBe(
+    readFileSync("investigation/agent-guides/sda-tips.md", "utf8"),
+  );
+  expect(readFileSync("investigation/agent-guides/investigative.md", "utf8")).toContain(
+    "](sda-tips.md)",
+  );
+});
+
 test.each(["node", "bun"] as const)(
   "new %s projects get a short AGENTS.md with linked stage guides",
   (runtime) => {
@@ -178,6 +200,8 @@ test.each(["node", "bun"] as const)(
     expect(instructions).toContain("[Presentation](agent-guides/presentation.md)");
     expect(instructions).not.toContain("agent-guides/investigative.md");
     expect(existsSync("agent-guides/investigative.md")).toBe(false);
+    expect(instructions).not.toContain("agent-guides/sda-tips.md");
+    expect(existsSync("agent-guides/sda-tips.md")).toBe(false);
     expect(instructions).not.toContain(`${run} sda:test`);
 
     const methodology = readFileSync("agent-guides/methodology.md", "utf8");
@@ -199,10 +223,13 @@ test.each(["node", "bun"] as const)(
 );
 
 test("setup restores a missing guide when AGENTS.md is already up to date", () => {
-  ensureAgents({}, "node");
+  const libraries = ["@nshiab/simple-data-analysis"];
+  ensureAgents({}, "node", libraries);
   unlinkSync("agent-guides/methodology.md");
-  ensureAgents({}, "node");
+  unlinkSync("agent-guides/sda-tips.md");
+  ensureAgents({}, "node", libraries);
   expect(existsSync("agent-guides/methodology.md")).toBe(true);
+  expect(existsSync("agent-guides/sda-tips.md")).toBe(true);
 });
 
 test("setup leaves guides alone when AGENTS.md is unmanaged", () => {

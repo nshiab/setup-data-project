@@ -81,6 +81,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(instructions).not.toContain("Keep source data in `sda/data/`");
   for (const path of [
     "agent-guides/investigative.md",
+    "agent-guides/sda-tips.md",
     "agent-guides/methodology.md",
     "agent-guides/data-processing.md",
     "agent-guides/presentation.md",

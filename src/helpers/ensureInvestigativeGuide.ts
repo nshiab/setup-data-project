@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { AGENT_GUIDE_DIRECTORY } from "./ensureAgentGuides.ts";
+import { AGENT_GUIDE_DIRECTORY, SDA_TIPS_FILENAME } from "./ensureAgentGuides.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 
 export const INVESTIGATIVE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/investigative.md`;
@@ -69,7 +69,7 @@ If the reporter chooses replacement, remove the old file, source folder, index e
 
 ## Analyze and present
 
-Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs. Use this guide for investigative originals and evidence when those guides discuss source intake.`,
+For tabular analysis, read [SDA tips](${SDA_TIPS_FILENAME}). Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs. Use this guide for investigative originals and evidence when those guides discuss source intake.`,
     createContent: (section) => `# Investigative guide\n\n${section}`,
   });
 }
