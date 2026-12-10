@@ -1,19 +1,28 @@
 import { expect, test } from "vite-plus/test";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { setupCliFixture } from "./helpers/setupCliFixture.ts";
 import { temporaryProject } from "./helpers/utils.ts";
 const entry = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 temporaryProject();
 test("help exits without project files", () => {
-  expect(execFileSync(process.execPath, [entry, "--help"], { encoding: "utf8" })).toContain(
-    "--docs",
-  );
+  const help = execFileSync(process.execPath, [entry, "--help"], { encoding: "utf8" });
+  expect(help).toContain("--docs");
+  expect(help).toContain("--investigative");
   expect(readdirSync(".")).toEqual([]);
 });
-test("argument errors exit unsuccessfully without files", () => {
+test.each(["--sda", "--investigative"])("docs-only rejects %s without writing files", (flag) => {
   expect(() =>
-    execFileSync(process.execPath, [entry, "--sda", "--docs"], { stdio: "pipe" }),
+    execFileSync(process.execPath, [entry, flag, "--docs"], { stdio: "pipe" }),
   ).toThrow();
   expect(readdirSync(".")).toEqual([]);
 });
@@ -43,6 +52,94 @@ test("docs-only leaves package files, env, source and instructions unchanged", (
   expect(result.stdout).toContain("Documentation incomplete.");
   expect(result.stdout).not.toContain("Documentation downloaded.");
   expect(readdirSync(".").sort()).toEqual(Object.keys(files).sort());
+});
+test("investigative setup starts a full SDA project with local Git and ignored evidence files", async () => {
+  const setup = await setupCliFixture();
+  mkdirSync("investigation");
+  const directory = realpathSync("investigation");
+  const output = setup(directory, "--investigative");
+
+  expect(output).toContain("You are all set");
+  expect(output).not.toContain("Which libraries");
+  const config: unknown = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
+  expect(config).toMatchObject({
+    dependencies: { "@nshiab/simple-data-analysis": "6.0.0", "@observablehq/plot": "0.6.18" },
+    scripts: {
+      sda: "sda-run sda/main.ts",
+      "sda:docs": "setup-data-project --docs",
+    },
+  });
+  expect(readFileSync(join(directory, "sda/main.ts"), "utf8")).toContain(
+    'import { SimpleDB } from "@nshiab/simple-data-analysis";',
+  );
+  expect(readFileSync(join(directory, "sources/README.md"), "utf8")).toContain("# Source index");
+  expect(existsSync(join(directory, "originals"))).toBe(true);
+  expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);
+  expect(
+    realpathSync(
+      execFileSync("git", ["rev-parse", "--show-toplevel"], {
+        cwd: directory,
+        encoding: "utf8",
+      }).trim(),
+    ),
+  ).toBe(directory);
+  const ignored = [
+    "originals/memo.pdf",
+    "evidence.duckdb",
+    "evidence.duckdb.wal",
+    ".sda-cache/result",
+    ".journalism-cache/result",
+    ".tmp/scratch",
+    ".env",
+    ".env.local",
+    ".env.production",
+    "docs/simple-data-analysis/llms.txt",
+  ];
+  const tracked = [
+    ".env.example",
+    "sources/README.md",
+    "sources/S001/summary.md",
+    "methodology/methodology.md",
+    "sda/main.ts",
+  ];
+  const ignoredByGit = execFileSync("git", ["check-ignore", "--stdin"], {
+    cwd: directory,
+    input: [...ignored, ...tracked].join("\n") + "\n",
+    encoding: "utf8",
+  });
+  expect(ignoredByGit.trim().split(/\r?\n/)).toEqual(ignored);
+});
+test("rerunning investigative setup preserves the reporter's files and configuration", async () => {
+  const setup = await setupCliFixture();
+  mkdirSync("investigation");
+  const directory = join(process.cwd(), "investigation");
+  setup(directory, "--investigative");
+
+  mkdirSync(join(directory, "sources/S001"));
+  const packagePath = join(directory, "package.json");
+  const manifest = JSON.parse(readFileSync(packagePath, "utf8")) as {
+    scripts: Record<string, string>;
+  };
+  manifest.scripts.reporter = "node sda/main.ts";
+  const packageJson = JSON.stringify(manifest);
+  const files = {
+    "originals/contract.pdf": "Original contract",
+    "sources/README.md": "# Custom source index",
+    "sources/S001/summary.md": "Reviewed contract",
+    "evidence.duckdb": "Existing evidence store",
+    "sda/main.ts": "// Reporter analysis",
+    ".env": "CUSTOM=yes",
+    "tsconfig.json": '{"compilerOptions":{"strict":true}}',
+    "package.json": packageJson,
+    ".gitignore": readFileSync(join(directory, ".gitignore"), "utf8") + "custom-cache/\n",
+    "AGENTS.md": "Reporter instructions",
+  };
+  for (const [path, content] of Object.entries(files))
+    writeFileSync(join(directory, path), content);
+
+  expect(setup(directory, "--investigative")).toContain("You are all set");
+  for (const [path, content] of Object.entries(files))
+    expect(readFileSync(join(directory, path), "utf8"), path).toBe(content);
 });
 test("cancelling library selection creates no project files", async () => {
   const child = spawn(process.execPath, [entry], { stdio: ["pipe", "pipe", "pipe"] });

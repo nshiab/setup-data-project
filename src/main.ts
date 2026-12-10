@@ -5,20 +5,15 @@ import { execFileSync } from "node:child_process";
 
 import { getRuntime } from "./helpers/getRuntime.ts";
 import { PACKAGE_OPTIONS } from "./helpers/packageOptions.ts";
-import { ensureGitignore } from "./helpers/ensureGitignore.ts";
-import { ensureReadme } from "./helpers/ensureReadme.ts";
-import { ensureTooling } from "./helpers/ensureTooling.ts";
-import { ensureVscode } from "./helpers/ensureVscode.ts";
 import { runPackageManager, installPackages } from "./helpers/installPackages.ts";
 import { getProjectTasks } from "./helpers/getProjectTasks.ts";
-import { createFolderStructure } from "./helpers/createFolderStructure.ts";
-import { ensureEnvFile } from "./helpers/ensureEnvFile.ts";
-import { ensureAgents } from "./helpers/ensureAgents.ts";
-import { getInstalledPackageConfigs } from "./helpers/packageRegistry.ts";
+import { FULL_SDA, getInstalledPackageConfigs } from "./helpers/packageRegistry.ts";
 import { ProjectManifest } from "./helpers/projectManifest.ts";
 import { syncPackageDocs } from "./helpers/syncPackageDocs.ts";
 import { getInstalledPackageVersions } from "./helpers/getInstalledPackageVersions.ts";
 import { CLI_HELP, parseArguments } from "./helpers/parseArguments.ts";
+import { installTooling } from "./helpers/installTooling.ts";
+import { scaffoldProject } from "./scaffoldProject.ts";
 
 async function main() {
   const cliOptions = parseArguments(process.argv.slice(2));
@@ -44,9 +39,12 @@ async function main() {
       : opt.label,
   }));
 
+  const flagPackages = cliOptions.investigative
+    ? [...new Set([FULL_SDA, ...cliOptions.packages])]
+    : cliOptions.packages;
   const selectedPackages =
-    cliOptions.packages.length > 0
-      ? cliOptions.packages
+    flagPackages.length > 0
+      ? flagPackages
       : await multiselect({
           message:
             "Which libraries would you like to install?\n\x1b[2m(space to select, arrows to navigate, enter to confirm)\x1b[22m\n",
@@ -59,12 +57,19 @@ async function main() {
     process.exit(0);
   }
 
-  const alreadyInstalled = selectedPackages.filter((pkg) => installedPackages.includes(pkg));
-
   const packagesToInstall: string[] = [];
 
   for (const pkg of selectedPackages) {
-    if (alreadyInstalled.includes(pkg) && cliOptions.packages.length === 0) {
+    const alreadyInstalled = installedPackages.includes(pkg);
+    if (
+      alreadyInstalled &&
+      cliOptions.investigative &&
+      pkg === FULL_SDA &&
+      !cliOptions.packages.includes(pkg)
+    ) {
+      continue;
+    }
+    if (alreadyInstalled && flagPackages.length === 0) {
       const action = await select({
         message: `${pkg} is already installed. What would you like to do?`,
         options: [
@@ -98,15 +103,13 @@ async function main() {
     if (
       projectManifest
         .getInstalledPackages()
-        .some((pkg) =>
-          ["@nshiab/simple-data-analysis", "@nshiab/journalism-dataviz"].includes(pkg),
-        ) &&
+        .some((pkg) => [FULL_SDA, "@nshiab/journalism-dataviz"].includes(pkg)) &&
       !declared["@observablehq/plot"]
     ) {
       await installPackages(["@observablehq/plot"]);
       projectManifest.reload();
     }
-    await ensureTooling(projectManifest);
+    await installTooling(projectManifest, runtime);
     // Reinstall declared dependencies when a project was cloned without node_modules.
     projectManifest.reload();
     const versions = getInstalledPackageVersions(projectManifest.getInstalledPackageSpecifiers());
@@ -119,25 +122,16 @@ async function main() {
   sInstall.stop("Packages installed.");
 
   projectManifest.reload();
-  const finalInstalledPackages = getInstalledPackageConfigs(
-    projectManifest.getInstalledPackages(),
-  ).map((pkg) => pkg.value);
-  const docsMapping = await refreshDocs(projectManifest);
+  await refreshDocs(projectManifest);
 
   const sConfig = spinner();
   sConfig.start("Preparing project files and configuration...");
   try {
-    projectManifest.updateTasks(getProjectTasks());
-    execFileSync(process.execPath, ["node_modules/oxfmt/bin/oxfmt", "--write", "package.json"], {
-      stdio: "pipe",
-    });
-
-    createFolderStructure(finalInstalledPackages);
-    ensureGitignore();
-    ensureEnvFile();
-    ensureVscode();
-    ensureReadme(runtime, finalInstalledPackages);
-    ensureAgents(docsMapping, runtime, finalInstalledPackages);
+    if (!cliOptions.investigative)
+      execFileSync(process.execPath, ["node_modules/oxfmt/bin/oxfmt", "--write", "package.json"], {
+        stdio: "pipe",
+      });
+    scaffoldProject(process.cwd(), { runtime, investigative: cliOptions.investigative });
   } catch (error) {
     sConfig.stop("Project configuration failed.");
     throw error;
@@ -170,7 +164,6 @@ async function refreshDocs(manifest: ProjectManifest) {
         packages.length > 0 ? "Documentation downloaded." : "No library documentation to download.",
       );
     }
-    return mapping;
   } catch (error) {
     sDocs.stop("Documentation download failed.");
     throw error;

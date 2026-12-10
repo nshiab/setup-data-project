@@ -1,21 +1,20 @@
 import { expect, test, vi } from "vite-plus/test";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { ensureTooling } from "../src/helpers/ensureTooling.ts";
-import { getRuntime } from "../src/helpers/getRuntime.ts";
+import { installTooling } from "../src/helpers/installTooling.ts";
 import { installPackages } from "../src/helpers/installPackages.ts";
 import { ProjectManifest } from "../src/helpers/projectManifest.ts";
 import metadata from "../package.json" with { type: "json" };
 import { temporaryProject } from "./helpers/utils.ts";
 
-vi.mock("../src/helpers/getRuntime.ts", () => ({ getRuntime: vi.fn(() => "node") }));
 vi.mock("../src/helpers/installPackages.ts", () => ({ installPackages: vi.fn() }));
 temporaryProject();
 
 test.each(["node", "bun"] as const)(
   "%s tooling enables static checks without a test runner",
   async (runtime) => {
-    vi.mocked(getRuntime).mockReturnValue(runtime);
-    await ensureTooling(ProjectManifest.open());
+    await installTooling(ProjectManifest.open(), runtime);
+    ensureTooling(runtime);
     expect(installPackages).toHaveBeenCalledWith(
       [
         "oxfmt@latest",
@@ -49,7 +48,6 @@ test.each(["node", "bun"] as const)(
 test.each(["json", "jsonc", "ts", "mts"])(
   "existing %s tooling configs and dependency versions are preserved",
   async (extension) => {
-    vi.mocked(getRuntime).mockReturnValue("node");
     const dependencies = {
       oxfmt: "0.73.0",
       oxlint: "1.88.0",
@@ -64,7 +62,8 @@ test.each(["json", "jsonc", "ts", "mts"])(
     const fmt = json ? `.oxfmtrc.${extension}` : `oxfmt.config.${extension}`;
     const custom = json ? '{"custom":true}\n' : "export default {};\n";
     for (const file of [lint, fmt, "tsconfig.json", "vite.config.ts"]) writeFileSync(file, custom);
-    await ensureTooling(ProjectManifest.open());
+    await installTooling(ProjectManifest.open(), "node");
+    ensureTooling("node");
     expect(installPackages).toHaveBeenLastCalledWith([], { development: true });
     expect(readFileSync("package.json", "utf8")).toBe(manifest);
     for (const file of [lint, fmt, "tsconfig.json", "vite.config.ts"])

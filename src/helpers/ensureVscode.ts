@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-export function ensureVscode(): void {
-  mkdirSync(".vscode", { recursive: true });
+export function ensureVscode(directory = "."): void {
+  const vscode = join(directory, ".vscode");
+  mkdirSync(vscode, { recursive: true });
   const formatter = "oxc.oxc-vscode";
   const files = {
     "extensions.json": `{
@@ -27,7 +29,7 @@ export function ensureVscode(): void {
     )}\n`,
   };
   for (const [name, config] of Object.entries(files)) {
-    const path = `.vscode/${name}`;
+    const path = join(vscode, name);
     if (!existsSync(path)) writeFileSync(path, config);
   }
 }

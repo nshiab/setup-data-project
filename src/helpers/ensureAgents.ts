@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { AGENT_GUIDE_DIRECTORY, ensureAgentGuides } from "./ensureAgentGuides.ts";
 import type { PackageDocs } from "./fetchPackageDocs.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
@@ -8,6 +9,7 @@ export function ensureAgents(
   docsMapping: Record<string, PackageDocs>,
   runtime: Runtime,
   installedPackages: string[] = Object.keys(docsMapping),
+  { directory = "." }: { directory?: string; investigative?: boolean } = {},
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const analysisPackage = [
@@ -34,9 +36,9 @@ Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} r
 `
     : "";
   ensureManagedSection({
-    path: "AGENTS.md",
+    path: join(directory, "AGENTS.md"),
     name: "agents",
-    prepare: () => ensureAgentGuides(runtime, analysisPackage, hasPlot),
+    prepare: () => ensureAgentGuides(runtime, analysisPackage, hasPlot, directory),
     createContent: (section) => `# Project instructions\n\n${section}`,
     content: `## General rules
 

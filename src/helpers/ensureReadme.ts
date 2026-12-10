@@ -1,13 +1,14 @@
+import { join } from "node:path";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import type { Runtime } from "./getRuntime.ts";
-export function ensureReadme(runtime: Runtime, installedPackages: string[] = []) {
+export function ensureReadme(runtime: Runtime, installedPackages: string[] = [], directory = ".") {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const libraries = getInstalledPackageConfigs(installedPackages)
     .map((pkg) => `\`${pkg.value}\``)
     .join(", ");
   ensureManagedSection({
-    path: "README.md",
+    path: join(directory, "README.md"),
     name: "libraries",
     createContent: (section) =>
       `# Data project\n\nCreated with [setup-data-project](https://github.com/nshiab/setup-data-project).\n\n${section}`,
