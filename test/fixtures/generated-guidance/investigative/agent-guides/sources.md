@@ -8,10 +8,10 @@
 
 Start with material shared by the reporter and files in `sda/data/`. Ask the reporter for missing material or context that affects the work.
 
-- Read [Data intake](data-intake.md) when you need to save or inspect a dataset and verify what its records contain.
-- Read [Evidence intake](evidence-intake.md) when an original needs to be registered, reviewed, corrected, or replaced.
+Use one intake guide per file.
 
-Use both guides when a dataset is also evidence. For example, register a CSV obtained through a records request, then use its registered path to inspect the fields and coverage.
+- Read [Data intake](data-intake.md) for datasets.
+- Read [Evidence intake](evidence-intake.md) for all other files.
 
 ## Record source context
 
