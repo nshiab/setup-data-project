@@ -39,7 +39,7 @@ Start with material shared by the user.
 
 Save datasets in \`sda/data/\`. Copy dataset attachments there and choose a format that fits pasted data, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
-Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Follow the same process described in this guide for any new material the user shares or a sub-agent finds.
+Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
 
 Check the source index at \`sources/README.md\` and its linked notes. For a dataset, reuse its existing source ID or reserve a unique ID in the index. For other files, use [Register originals](${EVIDENCE_INTAKE_GUIDE_FILENAME}#register-originals) to identify the source ID.
 
