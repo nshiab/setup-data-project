@@ -8,6 +8,15 @@
 
 Open the file assigned in [Sources](sources.md), using the source ID and context supplied with it.
 
+Use answers already recorded in `sources/<source-id>/summary.md`. Check the assigned file for answers to the other questions below.
+
+- How did the user get this copy?
+- Who created, collected, or published it?
+- Is there a link to the original source?
+- How was it created, and what does it cover?
+
+If you’re a sub-agent, tell the main agent which answers you found in the file, where you found them, and which questions still need the user’s input.
+
 Return a description, a summary, citable passages, and located mentions of people, companies, places, and dates. Label uncertain readings and gaps. Preserve the original wording of quotations. Keep source text, reviewer summaries, and observations identifiable by their kind.
 
 - **PDF.** Read the text and inspect page images for scans, handwriting, layout, or visuals. Verify uncertain OCR against the page. Cite the one-based PDF page or page range. Add the printed page label when it helps the user find the passage.
@@ -20,7 +29,7 @@ If you’re a sub-agent, return the findings and any access gaps to the main age
 
 ## Save the review
 
-The main agent checks the reviews before updating the database, source notes, and index. On first intake, create `evidence.duckdb` in the project root using the full SDA package and `new SimpleDB({ file: "evidence.duckdb" })`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+The main agent checks the reviews and confirms the source context in [Sources](sources.md#record-source-context) before updating the database, source notes, and index. On first intake, create `evidence.duckdb` in the project root using the full SDA package and `new SimpleDB({ file: "evidence.duckdb" })`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
 
 Record the original’s SHA-256 checksum with its source ID. If the bytes of a registered original changed, follow [Source replacement](#source-replacement) before updating its evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 

@@ -14,25 +14,16 @@ Check each file against the source index at `sources/README.md`. If you find a m
 
 Save new files in `sda/data/<source-id>/`, preserving their bytes and filenames. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
-Use any answers already recorded in `sources/<source-id>/summary.md`. If the file itself answers one of the other questions below, confirm that answer with the user. Ask the user the rest.
-
-- How did you get this copy?
-- Who created, collected, or published it?
-- Can you share a link to the original source?
-- Is there anything else I should know about how it was created or what it covers?
-
-Record the answers and any gaps in `sources/<source-id>/summary.md`. Identify context supplied by the user.
-
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
 - [Data intake](data-intake.md) for datasets.
 - [Evidence intake](evidence-intake.md) for all other files.
 
-Give each sub-agent the selected guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Have the sub-agent open and process the file and return findings and follow-up questions.
+Give each sub-agent the selected guide, saved file path, source ID, and any context the user has already shared. Include any supporting documentation. Have the sub-agent open and process the file and return findings and follow-up questions.
 
 ## Record source context
 
-The main agent checks the dataset summaries, shares the overviews with the user, and asks them to confirm or correct what each dataset contains and covers. Update the source notes with their answers.
+After reviewing the intake findings, confirm the context found in each file with the user and ask for any missing answers. Share the dataset overviews and ask the user to confirm or correct what each dataset contains and covers. Record the answers and any gaps in `sources/<source-id>/summary.md`. Identify context supplied by the user.
 
 Update each entry in `sources/README.md` with its source ID, short description, review status, and links to the saved file and summary. Add a source to `methodology/methodology.md` only when it’s selected to answer a question.
 

@@ -1,5 +1,9 @@
 import { join } from "node:path";
-import { AGENT_GUIDE_DIRECTORY, SDA_TIPS_FILENAME } from "./ensureAgentGuides.ts";
+import {
+  AGENT_GUIDE_DIRECTORY,
+  INVESTIGATIVE_SOURCE_CONTEXT_CHECK,
+  SDA_TIPS_FILENAME,
+} from "./ensureAgentGuides.ts";
 import { ensureManagedSection, readManagedSection } from "./ensureManagedSection.ts";
 
 const EVIDENCE_INTAKE_GUIDE_FILENAME = "evidence-intake.md";
@@ -43,25 +47,16 @@ Check each file against the source index at \`sources/README.md\`. If you find a
 
 Save new files in \`sda/data/<source-id>/\`, preserving their bytes and filenames. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
-Use any answers already recorded in \`sources/<source-id>/summary.md\`. If the file itself answers one of the other questions below, confirm that answer with the user. Ask the user the rest.
-
-- How did you get this copy?
-- Who created, collected, or published it?
-- Can you share a link to the original source?
-- Is there anything else I should know about how it was created or what it covers?
-
-Record the answers and any gaps in \`sources/<source-id>/summary.md\`. Identify context supplied by the user.
-
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
 - [Data intake](data-intake.md) for datasets.
 - [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.
 
-Give each sub-agent the selected guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Have the sub-agent open and process the file and return findings and follow-up questions.
+Give each sub-agent the selected guide, saved file path, source ID, and any context the user has already shared. Include any supporting documentation. Have the sub-agent open and process the file and return findings and follow-up questions.
 
 ## Record source context
 
-The main agent checks the dataset summaries, shares the overviews with the user, and asks them to confirm or correct what each dataset contains and covers. Update the source notes with their answers.
+After reviewing the intake findings, confirm the context found in each file with the user and ask for any missing answers. Share the dataset overviews and ask the user to confirm or correct what each dataset contains and covers. Record the answers and any gaps in \`sources/<source-id>/summary.md\`. Identify context supplied by the user.
 
 Update each entry in \`sources/README.md\` with its source ID, short description, review status, and links to the saved file and summary. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
 
@@ -78,6 +73,8 @@ The Sources stage is complete when the available inputs have been reviewed, the 
 
 Open the file assigned in [Sources](${SOURCES_GUIDE_FILENAME}), using the source ID and context supplied with it.
 
+${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
+
 Return a description, a summary, citable passages, and located mentions of people, companies, places, and dates. Label uncertain readings and gaps. Preserve the original wording of quotations. Keep source text, reviewer summaries, and observations identifiable by their kind.
 
 - **PDF.** Read the text and inspect page images for scans, handwriting, layout, or visuals. Verify uncertain OCR against the page. Cite the one-based PDF page or page range. Add the printed page label when it helps the user find the passage.
@@ -90,7 +87,7 @@ If you’re a sub-agent, return the findings and any access gaps to the main age
 
 ## Save the review
 
-The main agent checks the reviews before updating the database, source notes, and index. On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+The main agent checks the reviews and confirms the source context in [Sources](${SOURCES_GUIDE_FILENAME}#record-source-context) before updating the database, source notes, and index. On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
 
 Record the original’s SHA-256 checksum with its source ID. If the bytes of a registered original changed, follow [Source replacement](#source-replacement) before updating its evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 

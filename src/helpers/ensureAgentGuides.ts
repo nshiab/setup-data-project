@@ -11,6 +11,15 @@ export const DATA_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${DATA_INTAKE_GU
 const SDA_TIPS_GUIDE = "sda-tips";
 export const SDA_TIPS_FILENAME = `${SDA_TIPS_GUIDE}.md`;
 
+export const INVESTIGATIVE_SOURCE_CONTEXT_CHECK = `Use answers already recorded in \`sources/<source-id>/summary.md\`. Check the assigned file for answers to the other questions below.
+
+- How did the user get this copy?
+- Who created, collected, or published it?
+- Is there a link to the original source?
+- How was it created, and what does it cover?
+
+If you’re a sub-agent, tell the main agent which answers you found in the file, where you found them, and which questions still need the user’s input.`;
+
 export function ensureAgentGuides(
   runtime: Runtime,
   installedPackages: string[],
@@ -113,6 +122,8 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 ## Explore the dataset
 
 Inspect the assigned dataset and its supporting documentation.${inspectDataset}
+
+${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
 
 When citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header.
 

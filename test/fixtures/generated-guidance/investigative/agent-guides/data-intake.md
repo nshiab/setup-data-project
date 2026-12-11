@@ -8,6 +8,15 @@
 
 Inspect the assigned dataset and its supporting documentation. Read [SDA profiling tips](sda-tips.md#profile-a-dataset) for guidance on using the library. Load tabular files ([loadData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadData.md)) or geospatial files ([loadGeoData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadGeoData.md)) and preview a few rows ([log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md)).
 
+Use answers already recorded in `sources/<source-id>/summary.md`. Check the assigned file for answers to the other questions below.
+
+- How did the user get this copy?
+- Who created, collected, or published it?
+- Is there a link to the original source?
+- How was it created, and what does it cover?
+
+If you’re a sub-agent, tell the main agent which answers you found in the file, where you found them, and which questions still need the user’s input.
+
 When citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header.
 
 Record these details in the initial profile.
