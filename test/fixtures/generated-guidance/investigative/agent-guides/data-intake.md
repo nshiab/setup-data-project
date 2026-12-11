@@ -8,7 +8,7 @@
 
 Keep source data and supporting documentation in `sda/data/`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
 
-Ask the source questions that matter for the task and that the user hasn’t already answered.
+Ask the user the following questions about each dataset. Skip any they’ve already answered.
 
 - How did you get this copy of the data?
 - Who collected or published it?

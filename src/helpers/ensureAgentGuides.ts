@@ -94,7 +94,7 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 
 For a standalone file task, resolve any uncertainty about the inputs that affects the request. Once the inputs are saved and the relevant source details are recorded in the methodology, continue to the [Data processing guide](data-processing.md).
 
-`;
+Ask the source questions that matter for the task and that the user hasn’t already answered.`;
   const finishDataIntake = investigative
     ? `## Save source notes
 
@@ -110,7 +110,7 @@ Data intake is complete when the inputs are saved, the reporter has confirmed wh
 
 Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
 
-${investigative ? "" : standardIntakeNotes}Ask the source questions that matter for the task and that the user hasn’t already answered.
+${investigative ? "Ask the user the following questions about each dataset. Skip any they’ve already answered." : standardIntakeNotes}
 
 - How did you get this copy of the data?
 - Who collected or published it?
