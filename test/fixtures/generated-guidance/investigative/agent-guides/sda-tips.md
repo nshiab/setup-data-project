@@ -18,4 +18,10 @@ Look up methods by what they do. For example, [getRowCount()](../docs/simple-dat
 - **Run a chain.** Transformation methods such as [filter()](../docs/simple-data-analysis/docs/classes/SimpleTable/filter.md) queue work synchronously. Await an asynchronous method such as `log()` at the end to run the queued work. For example, `await table.filter(condition).log(3)` filters the table and displays up to three of the remaining rows.
 - **Use custom SQL as a last resort.** To get rows back from [customQuery()](../docs/simple-data-analysis/docs/classes/SimpleDB/customQuery.md), use `await sdb.customQuery(sql, { returnData: true })`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.
 
+## Profile a dataset
+
+Start with [logDescription()](../docs/simple-data-analysis/docs/classes/SimpleTable/logDescription.md) (`await table.logDescription()`) for the table size, column types, and missing and distinct value counts. Use [summarize()](../docs/simple-data-analysis/docs/classes/SimpleTable/summarize.md) with `await table.summarize({ columns: "all", outputTable: true }).log("all")` to see each column’s available statistics and ranges while keeping the original table available.
+
+For categorical columns, use [logUniques()](../docs/simple-data-analysis/docs/classes/SimpleTable/logUniques.md) with a limit, such as `await table.logUniques("columnA", 10)`, to preview values. Check the data dictionary for units, category meanings, and any codes for missing or suppressed values.
+
 <!-- setup-data-project:guide-sda-tips:end / End of generated section. -->

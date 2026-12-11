@@ -22,8 +22,10 @@ Use one intake guide per file. When sub-agents are available, assign one per fil
 
 ## Record source context
 
+The main agent shares the dataset overviews with the reporter and asks them to confirm or correct what each dataset contains and covers. Update the source notes with their answers.
+
 Track all available sources in the source index at `sources/README.md` and its linked notes. Add a source to `methodology/methodology.md` only when it’s selected to answer a question.
 
-The Sources stage is complete when the available inputs have been reviewed, the reporter has agreed to proceed with any remaining gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).
+The Sources stage is complete when the available inputs have been reviewed, the reporter has confirmed the dataset overviews or agreed to proceed with gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).
 
 <!-- setup-data-project:guide-sources:end / End of generated section. -->

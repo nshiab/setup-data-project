@@ -37,6 +37,20 @@ Before writing or changing code, search the documentation for relevant installed
   const libraryGuideLink = sdaDocs
     ? `[SDA tips](${SDA_TIPS_FILENAME})`
     : "[Library documentation](data-processing.md#library-documentation)";
+  const intakeGuideLink =
+    investigative && sdaDocs
+      ? `[SDA profiling tips](${SDA_TIPS_FILENAME}#profile-a-dataset)`
+      : libraryGuideLink;
+  const profilingTips =
+    investigative && sdaDocs
+      ? `
+
+## Profile a dataset
+
+Start with ${sdaDocs.method("logDescription")} (\`await table.logDescription()\`) for the table size, column types, and missing and distinct value counts. Use ${sdaDocs.method("summarize")} with \`await table.summarize({ columns: "all", outputTable: true }).log("all")\` to see each column’s available statistics and ranges while keeping the original table available.
+
+For categorical columns, use ${sdaDocs.method("logUniques")} with a limit, such as \`await table.logUniques("columnA", 10)\`, to preview values. Check the data dictionary for units, category meanings, and any codes for missing or suppressed values.`
+      : "";
   const sdaTips = sdaDocs
     ? `${libraryGuidance}
 
@@ -47,7 +61,7 @@ Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} r
 - **Preview rows in the terminal.** ${sdaDocs.method("log")} shows the first 10 rows by default (\`await table.log()\`). Pass a number to show fewer or more, as in \`await table.log(3)\`.
 - **Retrieve rows in JavaScript.** Set a limit for small reads with ${sdaDocs.method("getData")}, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
 - **Run a chain.** Transformation methods such as ${sdaDocs.method("filter")} queue work synchronously. Await an asynchronous method such as \`log()\` at the end to run the queued work. For example, \`await table.filter(condition).log(3)\` filters the table and displays up to three of the remaining rows.
-- **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.`
+- **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.${profilingTips}`
     : undefined;
   const analysisGuidance = sdaDocs
     ? `Read ${libraryGuideLink} before preparing or analyzing data. Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
@@ -113,14 +127,23 @@ Ask for any missing datasets the user mentioned or supporting documentation they
 
 As the main agent, check the source index at \`sources/README.md\` for the dataset. Reuse its source ID if it already has an entry. Otherwise, assign an ID unique across the index. Give the dataset a short description and review status in the index, with links to the saved file and \`sources/<source-id>/summary.md\`.
 
-In the summary, record who collected or supplied the dataset, how the reporter obtained it, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps or limits. Update the notes as the reporter provides or confirms source details.
+Save the initial profile in the summary. Include who collected or supplied the dataset, how the reporter obtained it, local paths, source links, and supporting documentation.
 
-Data intake is complete when the inputs are saved, the reporter has confirmed what each dataset represents or agreed to proceed with gaps, and the index and source notes are up to date. Return to [Sources](sources.md) for the stage completion check.`
+Data intake is complete when the inputs are saved, the profile and any gaps are recorded in the source notes, and the index links to them. Return to [Sources](sources.md) for the stage completion check.`
     : `Data intake is complete when the inputs are saved, the user has confirmed what each dataset represents or agreed to proceed with gaps, and the source details and any gaps are recorded in \`methodology/methodology.md\`. Then open the [Methodology guide](methodology.md).`;
   const intakeFileFeedback = investigative
     ? "The main agent tells the user where each file was saved, explains the format chosen for pasted content, and asks for a usable copy if a file is inaccessible."
     : "Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.";
-  const dataIntake = `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
+  const intakeOverview = investigative
+    ? `Record these details in the initial profile of each dataset.
+
+- The number of rows and columns, what each row represents, and the time, place, or population covered where known.
+- Each column’s name, type, meaning, and units where applicable. Use the source documentation for definitions and flag any that are unclear.
+- Numeric and date ranges, representative values for categorical columns, and missing-value counts for each column. Note documented codes for missing or suppressed values.
+
+Flag any files or fields you couldn’t inspect. If you’re a sub-agent, return the profile and open questions to the main agent.`
+    : "Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.";
+  const dataIntake = `**Goal:** ${investigative ? "Describe what each dataset contains and save an initial profile in its source notes." : "Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers."}
 
 ## Collect inputs
 
@@ -128,11 +151,11 @@ Keep source data and supporting documentation in \`sda/data/\`. Copy attachments
 
 ${collectDatasetContext}
 
-## Confirm what the data contains
+## ${investigative ? "Explore each dataset" : "Confirm what the data contains"}
 
-Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
+Inspect the available datasets and documentation.${sdaDocs ? ` Read ${intakeGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
 
-${investigative ? "Prepare" : "Give the user"} a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. ${investigative ? "If you’re a sub-agent, return the overview to the main agent. The main agent shares it with the user and asks them to confirm or correct it." : "Ask the user to confirm or correct the overview."}
+${intakeOverview}
 
 ${finishDataIntake}`;
   const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.

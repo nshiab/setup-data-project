@@ -223,8 +223,14 @@ test("SDA and investigative projects share general rules and use their own workf
   expect(investigation).not.toContain("](agent-guides/data-intake.md)");
   expect(existsSync("investigation/agent-guides/data-intake.md")).toBe(true);
   expect(existsSync("investigation/agent-guides/methodology.md")).toBe(false);
-  expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).toBe(
-    readFileSync("investigation/agent-guides/sda-tips.md", "utf8"),
+  expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).not.toContain(
+    "## Profile a dataset",
+  );
+  expect(readFileSync("investigation/agent-guides/sda-tips.md", "utf8")).toContain(
+    "## Profile a dataset",
+  );
+  expect(readFileSync("investigation/agent-guides/data-intake.md", "utf8")).toContain(
+    "](sda-tips.md#profile-a-dataset)",
   );
 });
 

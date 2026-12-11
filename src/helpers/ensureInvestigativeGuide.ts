@@ -51,16 +51,18 @@ Use one intake guide per file. When sub-agents are available, assign one per fil
 
 ## Record source context
 
+The main agent shares the dataset overviews with the reporter and asks them to confirm or correct what each dataset contains and covers. Update the source notes with their answers.
+
 Track all available sources in the source index at \`sources/README.md\` and its linked notes. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
 
-The Sources stage is complete when the available inputs have been reviewed, the reporter has agreed to proceed with any remaining gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
+The Sources stage is complete when the available inputs have been reviewed, the reporter has confirmed the dataset overviews or agreed to proceed with gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
     createContent: (section) => `# Sources\n\n${section}`,
   });
 
   ensureManagedSection({
     path: join(directory, EVIDENCE_INTAKE_GUIDE_PATH),
     name: INTAKE_SECTION,
-    content: `**Goal:** Register, review, and save each new original before using it as evidence.
+    content: `**Goal:** Describe what each original contains and save evidence with citations back to the source.
 
 ## Register originals
 
