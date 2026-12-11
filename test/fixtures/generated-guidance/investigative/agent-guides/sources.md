@@ -15,7 +15,7 @@ The main agent asks the user about each source before delegating intake. Skip qu
 - Can you share a link to the original source?
 - Is there anything else I should know about how it was created or what it covers?
 
-Use one intake guide per file.
+Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
 - [Data intake](data-intake.md) for datasets.
 - [Evidence intake](evidence-intake.md) for all other files.
@@ -24,7 +24,7 @@ Save datasets in `sda/data/` before delegating. Copy attachments there and choos
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Route new material the user shares or a sub-agent finds through Sources.
 
-When sub-agents are available, assign one per file and give each the relevant guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Sub-agents return findings and follow-up questions to the main agent.
+Give each sub-agent the selected guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Sub-agents return findings and follow-up questions to the main agent.
 
 ## Record source context
 
