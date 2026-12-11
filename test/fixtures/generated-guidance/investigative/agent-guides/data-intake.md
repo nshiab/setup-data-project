@@ -8,6 +8,8 @@
 
 Read [SDA tips](sda-tips.md) to understand how the library works and how to use it to explore the dataset. Review the supporting documentation alongside the data.
 
+Use terminal commands for quick checks. For the full profile, write a short SDA script in `.sda-cache/intake/<source-id>/`. Run it from that directory with Node.js and pass the absolute path to the saved dataset. Use an in-memory `SimpleDB` and close it after profiling. `npm run sda:clean` clears the scratch directory.
+
 If `sources/<source-id>/summary.md` exists, read it and use any answers already recorded there. Otherwise, create it. Check the assigned file for answers to the other questions below.
 
 - How did the user get this copy?
