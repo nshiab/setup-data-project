@@ -13,7 +13,7 @@ export function ensureInvestigativeWorkflow(directory: string) {
 
 ## Agree on the questions
 
-Build on what the user wants to find out. Use the index at \`sources/README.md\` and its linked notes to see what material is available. Agree on the people, places, periods, or events each question covers. Break a broad question into parts when each part needs a different check. Plan each question separately and use both approaches below when the answer needs both interpretation and measurement.
+Build on what the user wants to find out. Use \`sources/README.md\` to find the available files and \`sources/<source-id>/summary.md\` to see what each covers. Agree on the people, places, periods, or events each question covers. Break a broad question into parts when each part needs a different check. Plan each question separately and use both approaches below when the answer needs both interpretation and measurement.
 
 For a focused question or standalone file task, a short plan is enough. Use the user’s request as the agreed scope when it’s clear. Record the question or requested result, the relevant sources, and how you’ll verify it in \`methodology/methodology.md\` before starting Analysis.
 

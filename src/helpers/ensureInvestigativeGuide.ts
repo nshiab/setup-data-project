@@ -10,7 +10,7 @@ const EVIDENCE_INTAKE_GUIDE_FILENAME = "evidence-intake.md";
 const INVESTIGATIVE_GUIDE_FILENAME = "investigative.md";
 const SOURCE_REPLACEMENT_GUIDE_FILENAME = "source-replacement.md";
 const SOURCES_GUIDE_FILENAME = "sources.md";
-export const EVIDENCE_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${EVIDENCE_INTAKE_GUIDE_FILENAME}`;
+const EVIDENCE_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${EVIDENCE_INTAKE_GUIDE_FILENAME}`;
 export const INVESTIGATIVE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${INVESTIGATIVE_GUIDE_FILENAME}`;
 export const SOURCES_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${SOURCES_GUIDE_FILENAME}`;
 
@@ -60,7 +60,7 @@ Give each sub-agent the saved file path, source ID, and any context the user has
 
 After reviewing the intake findings, confirm the context found in each file with the user and ask for any missing answers. Share the dataset overviews and ask the user to confirm or correct what each dataset contains and covers. Record the answers and any gaps in \`sources/<source-id>/summary.md\`. Identify context supplied by the user.
 
-Update each entry in \`sources/README.md\` with its source ID, file path relative to \`sda/data/\`, short description, review status, and links to the saved file and summary. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
+Keep one row per file in \`sources/README.md\` with its source ID and path relative to \`sda/data/\`. Link the path to the saved file. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
 
 The Sources stage is complete when the available inputs have been reviewed, the user has confirmed the dataset overviews or agreed to proceed with gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
     createContent: (section) => `# Sources\n\n${section}`,
@@ -102,7 +102,7 @@ Record the original’s SHA-256 checksum with its source ID. If the checksum of 
 
 Use \`source_id\`, \`evidence_id\`, and \`mention_id\` as the keys for their respective tables. Keep one identity decision per pair of mentions. Record what each date means, such as an event date, a document date, or a deadline. Preserve the precision supported by the original. Expose \`people\`, \`companies\`, and \`dates\` as named views of the corresponding mentions with their source IDs and original locators. Use these views to reuse reviewed evidence in timelines, charts, and analysis.
 
-Add the source description, summary, cited evidence, and review limits to \`sources/<source-id>/summary.md\` alongside the recorded context. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
+Add the source description, summary, cited evidence, and review limits to \`sources/<source-id>/summary.md\` alongside the recorded context. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that the index link works and that the source notes and database agree on source IDs, locators, and review status before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
 
 Before staging evidence-related changes, verify each private path with \`git check-ignore -- <path>\`, including database spill files under \`evidence.duckdb.tmp/\`. Stage the intended files by name and flag any private path that Git does not report as ignored.
 
@@ -155,7 +155,7 @@ When an ambiguous match affects the work, show the cited mentions side by side a
 
 ## Verify claims and citations
 
-Use the source index to find originals and source notes. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new material, return to [Sources](${SOURCES_GUIDE_FILENAME}). Return to [Analysis](analysis.md) to record findings and their limitations.
+Use the source index to find originals and the source ID to find their notes at \`sources/<source-id>/summary.md\`. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new material, return to [Sources](${SOURCES_GUIDE_FILENAME}). Return to [Analysis](analysis.md) to record findings and their limitations.
 
 ## Confirm corrections
 

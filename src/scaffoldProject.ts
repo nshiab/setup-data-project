@@ -2,14 +2,10 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { lstatSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createFolderStructure } from "./helpers/createFolderStructure.ts";
-import { DATA_INTAKE_GUIDE_PATH } from "./helpers/ensureAgentGuides.ts";
 import { ensureAgents } from "./helpers/ensureAgents.ts";
 import { ensureEnvFile } from "./helpers/ensureEnvFile.ts";
 import { ensureGitignore } from "./helpers/ensureGitignore.ts";
-import {
-  EVIDENCE_INTAKE_GUIDE_PATH,
-  hasInvestigativeGuidance,
-} from "./helpers/ensureInvestigativeGuide.ts";
+import { hasInvestigativeGuidance } from "./helpers/ensureInvestigativeGuide.ts";
 import { ensureReadme } from "./helpers/ensureReadme.ts";
 import { ensureTooling } from "./helpers/ensureTooling.ts";
 import { ensureVscode } from "./helpers/ensureVscode.ts";
@@ -57,9 +53,8 @@ export function scaffoldProject(
         index,
         `# Source index
 
-Record each dataset or other original here with a stable, unique source ID such as \`S001\`. Include its path relative to \`sda/data/\`, review status, and links to the original file and \`sources/<source-id>/summary.md\`.
-
-For datasets, follow the [Data intake guide](../${DATA_INTAKE_GUIDE_PATH}). For other originals, follow the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}).
+| Source ID | File path |
+| --- | --- |
 `,
         { flag: "wx" },
       );

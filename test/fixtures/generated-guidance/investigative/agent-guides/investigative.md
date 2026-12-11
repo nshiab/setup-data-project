@@ -18,7 +18,7 @@ When an ambiguous match affects the work, show the cited mentions side by side a
 
 ## Verify claims and citations
 
-Use the source index to find originals and source notes. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new material, return to [Sources](sources.md). Return to [Analysis](analysis.md) to record findings and their limitations.
+Use the source index to find originals and the source ID to find their notes at `sources/<source-id>/summary.md`. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new material, return to [Sources](sources.md). Return to [Analysis](analysis.md) to record findings and their limitations.
 
 ## Confirm corrections
 

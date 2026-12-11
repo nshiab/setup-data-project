@@ -73,11 +73,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     'import { SimpleDB } from "@nshiab/simple-data-analysis";',
   );
   const sourceIndex = readFileSync(join(directory, "sources/README.md"), "utf8");
-  expect(sourceIndex).toContain("# Source index");
-  expect(sourceIndex).toContain("path relative to `sda/data/`");
-  expect(sourceIndex).toContain("`sources/<source-id>/summary.md`");
-  expect(sourceIndex).toContain("[Data intake guide](../agent-guides/data-intake.md)");
-  expect(sourceIndex).toContain("[Evidence intake guide](../agent-guides/evidence-intake.md)");
+  expect(sourceIndex).toBe("# Source index\n\n| Source ID | File path |\n| --- | --- |\n");
   expect(existsSync(join(directory, "sda/data"))).toBe(true);
   expect(existsSync(join(directory, "originals"))).toBe(false);
   expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);
