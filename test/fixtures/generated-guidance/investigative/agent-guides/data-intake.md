@@ -6,7 +6,7 @@
 
 ## Explore the dataset
 
-Inspect the assigned dataset and its supporting documentation. Read [SDA profiling tips](sda-tips.md#profile-a-dataset) for guidance on using the library. Load tabular files ([loadData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadData.md)) or geospatial files ([loadGeoData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadGeoData.md)) and preview a few rows ([log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md)).
+Read [SDA profiling tips](sda-tips.md#profile-a-dataset) before exploring the dataset and its supporting documentation.
 
 Use answers already recorded in `sources/<source-id>/summary.md`. Check the assigned file for answers to the other questions below.
 

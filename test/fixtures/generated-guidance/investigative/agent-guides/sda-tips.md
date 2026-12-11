@@ -20,6 +20,8 @@ Look up methods by what they do. For example, [getRowCount()](../docs/simple-dat
 
 ## Profile a dataset
 
+Use [loadData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadData.md) for tabular files and [loadGeoData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadGeoData.md) for geospatial files. Preview a few rows with [log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md).
+
 Start with [logDescription()](../docs/simple-data-analysis/docs/classes/SimpleTable/logDescription.md) (`await table.logDescription()`) for the table size, column types, and missing and distinct value counts. Use [summarize()](../docs/simple-data-analysis/docs/classes/SimpleTable/summarize.md) with `await table.summarize({ columns: "all", outputTable: true }).log("all")` to see each column’s available statistics and ranges while keeping the original table available.
 
 For categorical columns, use [logUniques()](../docs/simple-data-analysis/docs/classes/SimpleTable/logUniques.md) with a limit, such as `await table.logUniques("columnA", 10)`, to preview values. Check the data dictionary for units, category meanings, and any codes for missing or suppressed values.

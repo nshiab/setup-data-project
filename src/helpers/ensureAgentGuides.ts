@@ -46,15 +46,13 @@ Before writing or changing code, search the documentation for relevant installed
   const libraryGuideLink = sdaDocs
     ? `[SDA tips](${SDA_TIPS_FILENAME})`
     : "[Library documentation](data-processing.md#library-documentation)";
-  const intakeGuideLink =
-    investigative && sdaDocs
-      ? `[SDA profiling tips](${SDA_TIPS_FILENAME}#profile-a-dataset)`
-      : libraryGuideLink;
   const profilingTips =
     investigative && sdaDocs
       ? `
 
 ## Profile a dataset
+
+Use ${sdaDocs.method("loadData")} for tabular files and ${sdaDocs.method("loadGeoData")} for geospatial files. Preview a few rows with ${sdaDocs.method("log")}.
 
 Start with ${sdaDocs.method("logDescription")} (\`await table.logDescription()\`) for the table size, column types, and missing and distinct value counts. Use ${sdaDocs.method("summarize")} with \`await table.summarize({ columns: "all", outputTable: true }).log("all")\` to see each column’s available statistics and ranges while keeping the original table available.
 
@@ -113,15 +111,18 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
+  const exploreDataset = sdaDocs
+    ? `Read [SDA profiling tips](${SDA_TIPS_FILENAME}#profile-a-dataset) before exploring the dataset and its supporting documentation.`
+    : `Explore the dataset and its supporting documentation. If you need code to inspect the dataset, read ${libraryGuideLink}.`;
   const inspectDataset = sdaDocs
-    ? ` Read ${intakeGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).`
+    ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).`
     : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`;
   const dataIntake = investigative
     ? `**Goal:** Describe what the assigned dataset contains and save its initial profile in the source notes.
 
 ## Explore the dataset
 
-Inspect the assigned dataset and its supporting documentation.${inspectDataset}
+${exploreDataset}
 
 ${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
 
