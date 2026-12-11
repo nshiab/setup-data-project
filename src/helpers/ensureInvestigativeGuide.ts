@@ -35,7 +35,7 @@ export function ensureInvestigativeGuides(directory: string) {
 
 ## Collect and review sources
 
-Start with material shared by the reporter and files in \`sda/data/\`. Check \`sources/README.md\` for registered originals and their review status. Ask the reporter for missing material or context that affects the work.
+Start with material shared by the reporter and files in \`sda/data/\`. Setup creates a source index at \`sources/README.md\`. It lists each registered original’s source ID and review status, with links to the original file and its source notes. Check the index to see which files have already been registered or reviewed. Ask the reporter for missing material or context that affects the work.
 
 - Read [Data intake](data-intake.md) when you need to save or inspect a dataset and verify what its records contain.
 - Read [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) when an original needs to be registered, reviewed, corrected, or replaced.
