@@ -35,35 +35,35 @@ export function ensureInvestigativeGuides(directory: string) {
 
 ## Collect and review sources
 
-Start with material shared by the user.
-
-Save datasets in \`sda/data/\`. Copy dataset attachments there and choose a format that fits pasted data, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+Start with material shared by the user. In older projects, also check \`originals/\` for material awaiting intake.
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
 
-Check the source index at \`sources/README.md\` and its linked notes. For a dataset, reuse its existing source ID or reserve a unique ID in the index. For other files, use [Register originals](${EVIDENCE_INTAKE_GUIDE_FILENAME}#register-originals) to identify the source ID.
+Check each file against the source index at \`sources/README.md\`. If you find a match, confirm with the user that it’s the same copy and reuse its source ID. For a new file, reserve a unique ID in the index and create \`sources/<source-id>/\` for its notes.
 
-Check the source material, existing notes, and the user’s earlier messages for answers to these questions. Ask the user to fill any gaps.
+Save new files in \`sda/data/<source-id>/\`, preserving their bytes and filenames. Keep files already in the project at their current paths. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+
+Check the source notes, available documentation, and the user’s earlier messages for answers to these questions. Ask the user to fill any gaps.
 
 - How did you get this copy?
 - Who created, collected, or published it?
 - Can you share a link to the original source?
 - Is there anything else I should know about how it was created or what it covers?
 
-Record the answers and any gaps in \`sources/<source-id>/summary.md\` before delegating intake.
+Record the answers and any gaps in \`sources/<source-id>/summary.md\`. Identify context supplied by the user.
 
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
 - [Data intake](data-intake.md) for datasets.
 - [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.
 
-Give each sub-agent the selected guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Sub-agents return findings and follow-up questions to the main agent.
+Give each sub-agent the selected guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Have the sub-agent open and process the file and return findings and follow-up questions.
 
 ## Record source context
 
-The main agent checks the dataset summaries, shares the overviews with the user, and asks them to confirm or correct what each dataset contains and covers. Update the source notes with their answers. Record each dataset’s ID, short description, review status, and links to the saved file and summary in the source index.
+The main agent checks the dataset summaries, shares the overviews with the user, and asks them to confirm or correct what each dataset contains and covers. Update the source notes with their answers.
 
-Track all available sources in the source index at \`sources/README.md\` and its linked notes. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
+Update each entry in \`sources/README.md\` with its source ID, short description, review status, and links to the saved file and summary. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
 
 The Sources stage is complete when the available inputs have been reviewed, the user has confirmed the dataset overviews or agreed to proceed with gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
     createContent: (section) => `# Sources\n\n${section}`,
@@ -74,18 +74,9 @@ The Sources stage is complete when the available inputs have been reviewed, the 
     name: INTAKE_SECTION,
     content: `**Goal:** Describe what each original contains and save evidence with citations back to the source.
 
-## Register originals
-
-Setup creates the shared source index at \`sources/README.md\`. The index lists each source’s ID and review status, with links to the original file and its source notes. Evidence intake adds entries for originals, and Data intake adds entries for datasets.
-
-The main agent gathers source context in [Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources), registers originals, and handles questions and approvals with the user. If you’re a sub-agent, follow [Review and cite originals](#review-and-cite-originals) and return your findings and follow-up questions to the main agent.
-
-1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check \`originals/\` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
-2. Check that \`sources/<source-id>/summary.md\` contains the answers gathered in Sources, including who created or supplied the file, how the user obtained it, and any source links. Mark unknown context or provenance and label user notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
-3. The main agent follows the [review assignment in Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources) for each original, using the review instructions below. Tell the user which files are still under review. Wait for active reviews to finish or for the user to set the affected files aside before giving substantive answers.
-4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. The main agent asks the user whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
-
 ## Review and cite originals
+
+Open the file assigned in [Sources](${SOURCES_GUIDE_FILENAME}), using the source ID and context supplied with it.
 
 Return a description, a summary, citable passages, and located mentions of people, companies, places, and dates. Label uncertain readings and gaps. Preserve the original wording of quotations. Keep source text, reviewer summaries, and observations identifiable by their kind.
 
@@ -95,9 +86,13 @@ Return a description, a summary, citable passages, and located mentions of peopl
 
 Split long text into passages at paragraphs, sentences, or speaker turns. Aim for a short paragraph per passage and keep enough surrounding text to preserve meaning. Retain the original page range or timestamps for every passage.
 
+If you’re a sub-agent, return the findings and any access gaps to the main agent. The main agent tells the user which files are still under review. If a file or part of it is inaccessible, identify what is missing and what capability is needed. The main agent asks whether to retry, get a usable copy or transcript, or proceed with the gap documented. Record the decision and the scope actually reviewed.
+
 ## Save the review
 
 The main agent checks the reviews before updating the database, source notes, and index. On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+
+Record the original’s SHA-256 checksum with its source ID. If the bytes of a registered original changed, follow [Source replacement](#source-replacement) before updating its evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 
 | Table | Records |
 | --- | --- |
@@ -122,7 +117,7 @@ When you find manual evidence edits in source Markdown, use Git diffs and the da
 
 ## Source replacement
 
-When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new content a fresh ID and review it using [Register originals](#register-originals). If the user keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the user and ask for the old copy if they want to retain it.
+When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new copy its own source ID in [Sources](${SOURCES_GUIDE_FILENAME}) before reviewing it. If the user keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the user and ask for the old copy if they want to retain it.
 
 If the user chooses replacement, remove the old file, source folder, index entry, evidence records, and derived search data from the active investigation using the old ID. Recheck identity decisions and active findings that use the old source. Remove decisions that depend on withdrawn mentions or confirm them again using active evidence. Revise or flag affected findings and rerun affected analyses and outputs. Update the affected sections of \`methodology/methodology.md\`. Preserve earlier Git milestones and chat replies. Use the active source registry to check whether a historical citation is still available before relying on it.
 

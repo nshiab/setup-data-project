@@ -4,18 +4,9 @@
 
 **Goal:** Describe what each original contains and save evidence with citations back to the source.
 
-## Register originals
-
-Setup creates the shared source index at `sources/README.md`. The index lists each source’s ID and review status, with links to the original file and its source notes. Evidence intake adds entries for originals, and Data intake adds entries for datasets.
-
-The main agent gathers source context in [Sources](sources.md#collect-and-review-sources), registers originals, and handles questions and approvals with the user. If you’re a sub-agent, follow [Review and cite originals](#review-and-cite-originals) and return your findings and follow-up questions to the main agent.
-
-1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check `originals/` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to `sda/data/<source-id>/<filename>`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
-2. Check that `sources/<source-id>/summary.md` contains the answers gathered in Sources, including who created or supplied the file, how the user obtained it, and any source links. Mark unknown context or provenance and label user notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
-3. The main agent follows the [review assignment in Sources](sources.md#collect-and-review-sources) for each original, using the review instructions below. Tell the user which files are still under review. Wait for active reviews to finish or for the user to set the affected files aside before giving substantive answers.
-4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. The main agent asks the user whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
-
 ## Review and cite originals
+
+Open the file assigned in [Sources](sources.md), using the source ID and context supplied with it.
 
 Return a description, a summary, citable passages, and located mentions of people, companies, places, and dates. Label uncertain readings and gaps. Preserve the original wording of quotations. Keep source text, reviewer summaries, and observations identifiable by their kind.
 
@@ -25,9 +16,13 @@ Return a description, a summary, citable passages, and located mentions of peopl
 
 Split long text into passages at paragraphs, sentences, or speaker turns. Aim for a short paragraph per passage and keep enough surrounding text to preserve meaning. Retain the original page range or timestamps for every passage.
 
+If you’re a sub-agent, return the findings and any access gaps to the main agent. The main agent tells the user which files are still under review. If a file or part of it is inaccessible, identify what is missing and what capability is needed. The main agent asks whether to retry, get a usable copy or transcript, or proceed with the gap documented. Record the decision and the scope actually reviewed.
+
 ## Save the review
 
 The main agent checks the reviews before updating the database, source notes, and index. On first intake, create `evidence.duckdb` in the project root using the full SDA package and `new SimpleDB({ file: "evidence.duckdb" })`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+
+Record the original’s SHA-256 checksum with its source ID. If the bytes of a registered original changed, follow [Source replacement](#source-replacement) before updating its evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 
 | Table | Records |
 | --- | --- |
@@ -52,7 +47,7 @@ When you find manual evidence edits in source Markdown, use Git diffs and the da
 
 ## Source replacement
 
-When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new content a fresh ID and review it using [Register originals](#register-originals). If the user keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the user and ask for the old copy if they want to retain it.
+When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new copy its own source ID in [Sources](sources.md) before reviewing it. If the user keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the user and ask for the old copy if they want to retain it.
 
 If the user chooses replacement, remove the old file, source folder, index entry, evidence records, and derived search data from the active investigation using the old ID. Recheck identity decisions and active findings that use the old source. Remove decisions that depend on withdrawn mentions or confirm them again using active evidence. Revise or flag affected findings and rerun affected analyses and outputs. Update the affected sections of `methodology/methodology.md`. Preserve earlier Git milestones and chat replies. Use the active source registry to check whether a historical citation is still available before relying on it.
 
