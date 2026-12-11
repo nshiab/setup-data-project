@@ -14,7 +14,7 @@ Check each file against the source index at `sources/README.md`. If you find a m
 
 Save new files in `sda/data/<source-id>/`, preserving their bytes and filenames. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
-Ask the user each question below that isn’t already answered in `sources/<source-id>/summary.md`.
+Use any answers already recorded in `sources/<source-id>/summary.md`. If the file itself answers one of the other questions below, confirm that answer with the user. Ask the user the rest.
 
 - How did you get this copy?
 - Who created, collected, or published it?
