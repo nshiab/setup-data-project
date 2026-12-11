@@ -56,11 +56,11 @@ Use ${sdaDocs.method("loadData")} for tabular files and ${sdaDocs.method("loadGe
 
 Start with ${sdaDocs.method("logDescription")} (\`await table.logDescription()\`) for the table size, column types, and missing and distinct value counts. Use ${sdaDocs.method("summarize")} with \`await table.summarize({ columns: "all", outputTable: true }).log("all")\` to see each column’s available statistics and ranges while keeping the original table available.
 
-Check the data dictionary for units, category meanings, and any codes for missing or suppressed values.
+Check the data dictionary for units, allowed category codes and their meanings, and any codes for missing or suppressed values. Use ${sdaDocs.method("getRowCount")} with \`conditions\` to count rows that break documented rules, such as dates outside the reporting period.
 
 - **Duplicates and keys.** Compare the original row count with the count after ${sdaDocs.method("removeDuplicates")} on a scratch table. If one or more columns should identify each record, group by those columns with \`summarize({ by: key })\` and check for groups with more than one row.
 - **Distributions.** Preview categorical values with a limited ${sdaDocs.method("logUniques")} call, such as \`await table.logUniques("columnA", 10)\`. Use \`summarize({ by: column })\` for category counts. For numeric columns, check percentiles with ${sdaDocs.method("getQuantile")} or use ${sdaDocs.method("bins")} and summarize the counts by interval.
-- **Coverage.** Check which time periods, places, and groups are represented. Look for gaps and check whether missing values are concentrated in particular periods or groups.`
+- **Coverage.** Check which time periods, places, and groups are represented. Look for gaps and check whether missing values are concentrated in particular periods or groups with \`summarize({ by: group, columns: column, stats: ["count", "countNull"] })\`.`
       : "";
   const sdaTips = sdaDocs
     ? `${libraryGuidance}
@@ -134,12 +134,12 @@ When citing individual records, preserve their unique source keys or original re
 
 Record these details in the initial profile.
 
-- The number of rows and columns and what each row represents.
+- The number of rows and columns, what each row represents, and the time, place, or population covered where known.
 - Each column’s name, type, meaning, and units where applicable. Use the source documentation for definitions and flag any that are unclear.
-- Missing-value counts for each column and documented codes for missing or suppressed values.
-- Numeric and date ranges, numeric distributions, and counts for common categories.
+- Numeric and date ranges, representative values for categorical columns, and missing-value counts for each column. Note documented codes for missing or suppressed values.
+- Numeric distributions and category counts.
 - Counts of exact duplicate rows and repeated keys where each key should be unique.
-- Coverage by time, place, or group where known, including gaps and concentrations of missing values.
+- Coverage gaps, concentrations of missing values, and counts of records that break documented rules.
 
 Flag any fields you couldn’t inspect and any limits on what the profile covers.
 
