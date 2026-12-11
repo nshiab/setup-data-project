@@ -20,7 +20,7 @@ Flag any fields you couldn’t inspect and any limits on what the profile covers
 
 ## Save source notes
 
-Write the profile to `sources/<source-id>/summary.md` using the ID supplied by the main agent in [Sources](sources.md). Include who collected or supplied the dataset, how the reporter obtained it, the path to the saved file, source links, and supporting documentation.
+Write the profile to `sources/<source-id>/summary.md` using the ID supplied by the main agent in [Sources](sources.md). Include who collected or supplied the dataset, how the user obtained it, the path to the saved file, source links, and supporting documentation.
 
 Return the summary path and any missing material, new source links, or follow-up questions to the main agent. Data intake is complete when the profile and its gaps are recorded and the main agent has the summary path.
 

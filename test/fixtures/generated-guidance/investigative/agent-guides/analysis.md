@@ -2,7 +2,7 @@
 
 <!-- setup-data-project:guide-analysis:start / Safe to remove if you don't want this generated section. -->
 
-**Goal:** Find and verify answers using the sources and checks agreed with the reporter.
+**Goal:** Find and verify answers using the sources and checks agreed with the user.
 
 ## Find answers
 
