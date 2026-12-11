@@ -56,7 +56,9 @@ When sub-agents are available, use them to execute independent tasks in parallel
 
 Ask the user before adding a dependency.
 
-When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
+Create \`methodology/methodology.md\` if it’s missing. Use it to track the project’s sources, decisions, and results as described in the workflow guides below. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
+
+Keep an “AI models used” list near the top of the methodology document. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
 
 Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request.
 

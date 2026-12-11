@@ -4,7 +4,7 @@
 
 **Goal:** Deliver the findings for each research question in the format the user wants.
 
-If the format is still open, agree on it with the user before building. Present the output options without recommending one or adding a `[Recommended]` label. If a methodology document exists, record the current choice under **Output**. Place it directly before **Summary of findings** when there is a summary.
+If the format is still open, agree on it with the user before building. Present the output options without recommending one or adding a `[Recommended]` label. Record the agreed format in `methodology/methodology.md` under **Output**. Place it directly before **Summary of findings** when there is a summary.
 
 You can suggest these outputs to the user:
 
@@ -20,6 +20,8 @@ If work on the presentation calls for a change to a research question, indicator
 ## Verification
 
 Before handing off any presentation output, run `npm run sda:test`. If you changed the analysis code, rerun it with `npm run sda` and confirm the results still match the verified findings. If the results differ, return to [Data processing](data-processing.md) to find the cause.
+
+Update **Output** in `methodology/methodology.md` with links, paths, or commands the user can use to access the verified deliverables.
 
 Presentation is complete when the agreed output has been built and checked in its delivery format, any findings, labels, figures, and links match the verified results and supporting materials, and the user is satisfied with the output.
 

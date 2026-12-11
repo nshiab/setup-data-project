@@ -142,9 +142,9 @@ SDA also link to the SDA tips guide. Investigative projects include guidance on
 searching and citing reviewed evidence.
 
 The agent asks questions and offers choices in chat, handles straightforward file
-processing directly, and records research methods and findings in
-`methodology/methodology.md` when you’re investigating a question. For websites,
-the agent shares a live preview early so you can follow along.
+processing directly, and records sources, decisions, and results in
+`methodology/methodology.md` as the project progresses. For websites, the agent
+shares a live preview early so you can follow along.
 
 Generated projects run TypeScript directly with Node or Bun. Oxfmt and Oxlint
 provide formatting, linting, and TypeScript checking through oxlint-tsgolint.

@@ -96,6 +96,8 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 
 Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
 
+Keep a **Sources** section near the top of \`methodology/methodology.md\`. As the user provides or confirms source details, record who collected or supplied each dataset, how it was obtained, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps that affect the work.
+
 For a standalone file task, resolve any uncertainty about the inputs that affects the request, then continue to the [Data processing guide](data-processing.md).
 
 Ask the source questions that matter for the task and that the user hasn’t already answered.
@@ -113,12 +115,10 @@ Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGui
 
 Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
 
-Data intake is complete when the inputs are saved and the user has confirmed what each dataset represents or agreed to proceed with documented gaps. Carry the agreed source details into the [Methodology guide](methodology.md).`;
+Data intake is complete when the inputs are saved and the user has confirmed what each dataset represents or agreed to proceed with documented gaps. Then open the [Methodology guide](methodology.md).`;
   const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
 
-Check for \`methodology/methodology.md\` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
-
-Start with the source context confirmed during intake. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`. Include local paths, source links, and how the data was obtained where known. If you need new material, follow the intake guide linked in \`AGENTS.md\`.
+Start with the source context recorded during intake in \`methodology/methodology.md\`. If you need new material, follow the intake guide linked in \`AGENTS.md\`.
 
 ## Data checks
 
@@ -167,14 +167,14 @@ Before handing off analysis code changes, start with \`${run} sda:test\`. If for
 
 For an investigation, share what you find along the way. If the analysis points to a more useful angle, a narrower question, or a gap that leaves the question unanswered, revisit the agreed plan with the user. If you find a data gap, follow the steps in the [Methodology guide](methodology.md) for addressing a limitation that affects what the data can answer or how to interpret the results. Explain proposed changes to research questions, indicators, or methods and get the user’s agreement before applying them. Record the agreed changes in \`methodology/methodology.md\`. If the findings change, share the revised answer and supporting evidence with the user and confirm the answer with them before finalizing it.
 
-Revise the affected sections of \`methodology/methodology.md\` in place. When the same agreed data preparation steps apply to more than one research question, document them in a **Data preparation** section before the first question. Record question-specific preparation under **Method**.
+Update the affected sections of \`methodology/methodology.md\` as you work. Record the preparation steps, what the data checks showed, and any limitations you found. A short note is enough for a standalone file task. When the same agreed data preparation steps apply to more than one research question, document them in a **Data preparation** section before the first question. Record question-specific preparation under **Method**.
 
 In \`methodology/methodology.md\`, add a **Findings** subsection under each research question. Answer the question directly and summarize the supporting evidence, including what any indicators show. Use concise, plain language and short paragraphs. If the data supports only a partial answer, say what it can and can’t establish. If there is more than one research question, add or update a **Summary of findings** section near the top of the file. Use a few short bullets in plain language, each stating one main finding. Include a key number or qualification when it matters.
 
-Data processing is complete when the relevant checks pass, the analysis has run successfully, and you have verified that the results support the findings. For an investigation, also record the findings and their limitations in \`methodology/methodology.md\`. Make sure the user has reviewed the findings and knows about any limitations identified during processing. Open the [Presentation guide](presentation.md) once Methodology and Data processing are complete.`;
+Data processing is complete when the relevant checks pass, the analysis has run successfully, and you have verified and recorded the results. Make sure the user has reviewed the findings and knows about any limitations identified during processing. Open the [Presentation guide](presentation.md) once Methodology and Data processing are complete.`;
   const presentation = `**Goal:** Deliver the findings for each research question in the format the user wants.
 
-If the format is still open, agree on it with the user before building. Present the output options without recommending one or adding a \`[Recommended]\` label. If a methodology document exists, record the current choice under **Output**. Place it directly before **Summary of findings** when there is a summary.
+If the format is still open, agree on it with the user before building. Present the output options without recommending one or adding a \`[Recommended]\` label. Record the agreed format in \`methodology/methodology.md\` under **Output**. Place it directly before **Summary of findings** when there is a summary.
 
 You can suggest these outputs to the user:
 
@@ -190,6 +190,8 @@ If work on the presentation calls for a change to a research question, indicator
 ## Verification
 
 Before handing off any presentation output, run \`${run} sda:test\`. If you changed the analysis code, rerun it with \`${run} sda\` and confirm the results still match the verified findings. If the results differ, return to [Data processing](data-processing.md) to find the cause.
+
+Update **Output** in \`methodology/methodology.md\` with links, paths, or commands the user can use to access the verified deliverables.
 
 Presentation is complete when the agreed output has been built and checked in its delivery format, any findings, labels, figures, and links match the verified results and supporting materials, and the user is satisfied with the output.
 

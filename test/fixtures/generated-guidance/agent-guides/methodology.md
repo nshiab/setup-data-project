@@ -4,9 +4,7 @@
 
 **Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
 
-Check for `methodology/methodology.md` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
-
-Start with the source context confirmed during intake. Record the agreed data sources and supporting documentation near the top of `methodology/methodology.md`. Include local paths, source links, and how the data was obtained where known. If you need new material, follow the intake guide linked in `AGENTS.md`.
+Start with the source context recorded during intake in `methodology/methodology.md`. If you need new material, follow the intake guide linked in `AGENTS.md`.
 
 ## Data checks
 
