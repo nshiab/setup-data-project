@@ -61,9 +61,9 @@ Use plain, accessible language in documents, terminal output, tables, charts, an
 
 When uncertainty could affect the work, check the available evidence. If uncertainty remains, say what you’re unsure about and ask the user how to proceed.
 
-When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another. During source intake, group the related questions in one reply.
+When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-When a question relates to a workflow stage, start it with the bold stage label on the same line. Use **Methodology:**, **Data processing:**, or **Presentation:**. For a Methodology intake checklist, put the \`Methodology:\` label on the introductory line, then list the source questions as plain bullets. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
 > **Data processing:** How should we count rows with no region in the regional totals?
 >
