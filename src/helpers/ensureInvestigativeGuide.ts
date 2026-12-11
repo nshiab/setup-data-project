@@ -75,7 +75,7 @@ The Sources stage is complete when the available inputs have been reviewed, the 
 
 Open the file assigned in [Sources](${SOURCES_GUIDE_FILENAME}), using the source ID and context supplied with it.
 
-${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
+Use answers already recorded in \`sources/<source-id>/summary.md\`. ${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
 
 Return a description, a summary, citable passages, and located mentions of people, companies, places, and dates. Label uncertain readings and gaps. Preserve the original wording of quotations. Keep source text, reviewer summaries, and observations identifiable by their kind.
 

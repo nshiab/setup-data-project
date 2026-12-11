@@ -11,7 +11,7 @@ export const DATA_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${DATA_INTAKE_GU
 const SDA_TIPS_GUIDE = "sda-tips";
 export const SDA_TIPS_FILENAME = `${SDA_TIPS_GUIDE}.md`;
 
-export const INVESTIGATIVE_SOURCE_CONTEXT_CHECK = `Use answers already recorded in \`sources/<source-id>/summary.md\`. Check the assigned file for answers to the other questions below.
+export const INVESTIGATIVE_SOURCE_CONTEXT_CHECK = `Check the assigned file for answers to the other questions below.
 
 - How did the user get this copy?
 - Who created, collected, or published it?
@@ -124,7 +124,7 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 
 ${exploreDataset}
 
-${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
+If \`sources/<source-id>/summary.md\` exists, read it and use any answers already recorded there. Otherwise, create it. ${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
 
 When citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header.
 

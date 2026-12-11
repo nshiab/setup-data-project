@@ -8,7 +8,7 @@
 
 Read [SDA profiling tips](sda-tips.md#profile-a-dataset) before exploring the dataset and its supporting documentation.
 
-Use answers already recorded in `sources/<source-id>/summary.md`. Check the assigned file for answers to the other questions below.
+If `sources/<source-id>/summary.md` exists, read it and use any answers already recorded there. Otherwise, create it. Check the assigned file for answers to the other questions below.
 
 - How did the user get this copy?
 - Who created, collected, or published it?
