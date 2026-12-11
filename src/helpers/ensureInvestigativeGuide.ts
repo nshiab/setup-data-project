@@ -43,9 +43,9 @@ Start with material shared by the user.
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
 
-Check each file against the source index at \`sources/README.md\`. If you find a match, confirm with the user that it’s the same copy and reuse its source ID. For a new file, reserve a unique ID in the index and create \`sources/<source-id>/\` for its notes.
+Check each file against the source index at \`sources/README.md\`. If you find a match, confirm with the user that it’s the same copy and reuse its source ID. For a new file, reserve a unique ID in the index and create \`sources/<source-id>/\` for its \`summary.md\`.
 
-Save new files in \`sda/data/<source-id>/\`, preserving their bytes and filenames. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+Save new files directly in \`sda/data/\`, preserving their bytes and filenames. If a different file already has the same name, save the new file under a distinct name and record its original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
