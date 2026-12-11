@@ -37,14 +37,14 @@ export function ensureInvestigativeGuides(directory: string) {
 
 Start with material shared by the reporter.
 
-The main agent asks the reporter about each source before assigning a review. Skip questions the reporter has already answered.
+The main agent asks the reporter about each source before delegating intake. Skip questions the reporter has already answered.
 
 - How did you get this copy?
 - Who created, collected, or published it?
 - Can you share a link to the original source?
 - Is there anything else I should know about how it was created or what it covers?
 
-Use one intake guide per file. When sub-agents are available, assign one per file and give each the relevant guide and the reporter’s answers. Reviewers return findings and follow-up questions to the main agent.
+Use one intake guide per file. When sub-agents are available, assign one per file and give each the relevant guide and the reporter’s answers. Sub-agents return findings and follow-up questions to the main agent.
 
 - Read [Data intake](data-intake.md) for datasets.
 - Read [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.

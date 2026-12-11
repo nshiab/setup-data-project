@@ -91,7 +91,7 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
   const collectDatasetContext = investigative
-    ? `The main agent gathers the reporter’s answers in [Sources](sources.md#collect-and-review-sources) before assigning the review.
+    ? `The main agent gathers the reporter’s answers in [Sources](sources.md#collect-and-review-sources) before delegating intake.
 
 Check for supporting documentation, such as a data dictionary, codebook, or methodology PDF. Open source links the user provides and follow relevant links for context. As a sub-agent, report missing materials, new sources, and follow-up questions to the main agent.
 

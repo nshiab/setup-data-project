@@ -8,7 +8,7 @@
 
 Keep source data and supporting documentation in `sda/data/`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. The main agent tells the user where each file was saved, explains the format chosen for pasted content, and asks for a usable copy if a file is inaccessible.
 
-The main agent gathers the reporter’s answers in [Sources](sources.md#collect-and-review-sources) before assigning the review.
+The main agent gathers the reporter’s answers in [Sources](sources.md#collect-and-review-sources) before delegating intake.
 
 Check for supporting documentation, such as a data dictionary, codebook, or methodology PDF. Open source links the user provides and follow relevant links for context. As a sub-agent, report missing materials, new sources, and follow-up questions to the main agent.
 
