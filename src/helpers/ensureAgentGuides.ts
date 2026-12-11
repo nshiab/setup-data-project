@@ -104,6 +104,11 @@ In the summary, record who collected or supplied the dataset, how the reporter o
 
 Data intake is complete when the inputs are saved, the reporter has confirmed what each dataset represents or agreed to proceed with gaps, and the index and source notes are up to date. Return to [Sources](sources.md) for the stage completion check.`
     : `Data intake is complete when the inputs are saved, the user has confirmed what each dataset represents or agreed to proceed with gaps, and the source details and any gaps are recorded in \`methodology/methodology.md\`. Then open the [Methodology guide](methodology.md).`;
+  const newSourceHandoff = investigative
+    ? `
+
+When the user shares more material or you find another relevant source, send the material or links to the main agent if you’re a sub-agent. The main agent explains what it found and why it could help, and asks the user’s permission before downloading copies to \`sda/data/\`. The main agent returns to [Sources](sources.md) to route each new input through its intake guide.`
+    : ` If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.`;
   const dataIntake = `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
 ## Collect inputs
@@ -117,7 +122,7 @@ ${investigative ? "Ask the user the following questions about each dataset. Skip
 - Can you share a link to the source?
 - Is there anything else I should know about how the data was collected or what it covers?
 
-Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.
+Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data.${newSourceHandoff}
 
 ## Confirm what the data contains
 
