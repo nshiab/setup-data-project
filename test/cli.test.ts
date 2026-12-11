@@ -120,7 +120,6 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   ).toBe(directory);
   const ignored = [
     "sda/data/S001/memo.pdf",
-    "originals/memo.pdf",
     "evidence.duckdb",
     "evidence.duckdb.wal",
     "evidence.duckdb.tmp/spill.tmp",
@@ -185,7 +184,7 @@ test("rerunning investigative setup preserves the reporter's files and configura
   const directory = join(process.cwd(), "investigation");
   setup(directory, "--investigative");
 
-  mkdirSync(join(directory, "originals"));
+  mkdirSync(join(directory, "sda/data/S001"));
   mkdirSync(join(directory, "sources/S001"));
   const packagePath = join(directory, "package.json");
   const manifest = JSON.parse(readFileSync(packagePath, "utf8")) as {
@@ -194,8 +193,8 @@ test("rerunning investigative setup preserves the reporter's files and configura
   manifest.scripts.reporter = "node sda/main.ts";
   const packageJson = JSON.stringify(manifest);
   const files = {
-    "originals/contract.pdf": "Original contract",
-    "sources/README.md": "# Custom source index\n\n[Contract](../originals/contract.pdf)\n",
+    "sda/data/S001/contract.pdf": "Original contract",
+    "sources/README.md": "# Custom source index\n\n[Contract](../sda/data/S001/contract.pdf)\n",
     "sources/S001/summary.md": "Reviewed contract",
     "evidence.duckdb": "Existing evidence store",
     "sda/main.ts": "// Reporter analysis",
