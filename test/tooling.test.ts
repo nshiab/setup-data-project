@@ -28,6 +28,7 @@ test.each(["node", "bun"] as const)(
     );
     expect(JSON.parse(readFileSync(".oxlintrc.json", "utf8"))).toEqual({
       options: { typeAware: true, typeCheck: true },
+      overrides: [{ files: ["src/site/**/*"], env: { browser: true } }],
     });
     expect(JSON.parse(readFileSync(".oxfmtrc.json", "utf8"))).toEqual({
       ignorePatterns: ["docs/**", "sda/data/**", "sda/output/**"],

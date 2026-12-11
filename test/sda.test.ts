@@ -334,6 +334,8 @@ for (const runtime of ["node", "bun"] as const) {
       return { status: result.status, output: result.stdout + result.stderr };
     };
 
+    const browserConfig = "src/jsconfig.json";
+    expect(existsSync(browserConfig)).toBe(false);
     const before = run("check");
     expect(before.status, before.output).toBe(1);
     expect(before.output).toContain("Format issues found");
@@ -342,6 +344,17 @@ for (const runtime of ["node", "bun"] as const) {
     expect(before.output).toContain("Property 'unknownField' does not exist");
     expect(before.output).not.toContain("Property 'missing' does not exist");
     expect(readFileSync(join(site, "style.css"), "utf8")).toBe(rawCss);
+    expect(existsSync(join(site, "jsconfig.json"))).toBe(false);
+    let existingConfig = "";
+    if (!custom) {
+      const generatedConfig = readFileSync(browserConfig, "utf8");
+      expect(JSON.parse(generatedConfig)).toMatchObject({
+        compilerOptions: { allowJs: true, checkJs: true },
+        include: ["site"],
+      });
+      existingConfig = "// Project notes\n" + generatedConfig;
+      writeFileSync(browserConfig, existingConfig);
+    }
 
     const fix = run("fix");
     expect(fix.status, fix.output).toBe(1);
@@ -362,6 +375,8 @@ for (const runtime of ["node", "bun"] as const) {
     );
     const passing = run("check");
     expect(passing.status, passing.output).toBe(0);
+    if (custom) expect(existsSync(browserConfig)).toBe(false);
+    else expect(readFileSync(browserConfig, "utf8")).toBe(existingConfig);
   });
 }
 

@@ -213,6 +213,8 @@ When adding MapLibre, run \`${maplibreVersionCommand}\` and substitute the retur
 
 Run \`${run} sda:site:check\` before handing off the site. Run \`${run} sda:site:fix\` to format files and apply automatic lint fixes, then resolve remaining diagnostics and rerun the check. If the preview uses a custom site directory, pass the same \`--dir\` to both site commands.
 
+For the default site in \`src/site/\`, the first check or fix creates \`src/jsconfig.json\` and later runs reuse it. The config lives outside the site folder. A different site directory uses a temporary browser config.
+
 Use the browser preview to check the finished website and its interactions. Leave download buttons unclicked during browser checks to avoid opening a save dialog. Check the download handler and the data it prepares directly.
 
 Before handing off the website, run the [Presentation checks](presentation.md#verification), which cover analysis code in \`sda/\`. When adding automated web tests at the user's request or to cover complex behavior, create \`src/test/\` and add a matching \`package.json\` script such as \`sda:dash:test\` that runs only the web tests using the project's test runner.`;
