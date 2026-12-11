@@ -12,7 +12,7 @@ Open source links the user shares and look for supporting documentation such as 
 
 Check each file against the source index at `sources/README.md`. It has one entry per processed file with its source ID and path relative to `sda/data/`. If the path matches an index entry or the intended save path already contains a different file, follow [Source replacement](source-replacement.md).
 
-For each new file you import, reserve a unique ID such as `S001` in the index and create `sources/<source-id>/` for its `summary.md`. Save the file directly in `sda/data/` with its original filename, preserving its bytes. If the user chooses a different name, record the original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+For each new file you import, reserve a unique ID such as `S001` in the index and create `sources/<source-id>/` for its `summary.md`. Save the file directly in `sda/data/` with its original filename, preserving its bytes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
 When sub-agents are available, assign one sub-agent per file with the relevant intake guide as context.
 
