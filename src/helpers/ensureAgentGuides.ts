@@ -116,7 +116,9 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
   const exploreDataset = sdaDocs
-    ? `Read ${libraryGuideLink} to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write and run a short TypeScript script in \`.sda-cache/intake/<source-id>/\`.
+    ? `Read ${libraryGuideLink} to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at \`sda/intake/<source-id>.ts\`.
+
+From the project root, run \`${run} sda:test\`. If the checks pass, run \`${runtime === "bun" ? "bun run" : "node"} sda/intake/<source-id>.ts\` with the assigned source ID. Put scratch output in \`.sda-cache/intake/<source-id>/\`.
 
 Review the supporting documentation alongside the data.`
     : `Explore the dataset and its supporting documentation. If you need code to inspect the dataset, read ${libraryGuideLink}.`;

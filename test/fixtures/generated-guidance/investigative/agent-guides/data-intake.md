@@ -6,7 +6,9 @@
 
 ## Explore the dataset
 
-Read [SDA tips](sda-tips.md) to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write and run a short TypeScript script in `.sda-cache/intake/<source-id>/`.
+Read [SDA tips](sda-tips.md) to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at `sda/intake/<source-id>.ts`.
+
+From the project root, run `npm run sda:test`. If the checks pass, run `node sda/intake/<source-id>.ts` with the assigned source ID. Put scratch output in `.sda-cache/intake/<source-id>/`.
 
 Review the supporting documentation alongside the data.
 
