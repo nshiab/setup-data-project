@@ -115,13 +115,11 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
-  const exploreDataset = sdaDocs
-    ? `Read ${libraryGuideLink} to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at \`sda/intake/<source-id>.ts\`.
+  const profilingGuidance = sdaDocs
+    ? `Use ${libraryGuideLink} to explore the dataset and work through the questions and checks above. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at \`sda/intake/<source-id>.ts\`.
 
-From the project root, run \`${run} sda:test\`. If the checks pass, run \`${runtime === "bun" ? "bun run" : "node"} sda/intake/<source-id>.ts\` with the assigned source ID. Put scratch output in \`.sda-cache/intake/<source-id>/\`.
-
-Review the supporting documentation alongside the data.`
-    : `Explore the dataset and its supporting documentation. If you need code to inspect the dataset, read ${libraryGuideLink}.`;
+From the project root, run \`${run} sda:test\`. If the checks pass, run \`${runtime === "bun" ? "bun run" : "node"} sda/intake/<source-id>.ts\` with the assigned source ID. Save scratch output in \`sda/output/\`.`
+    : `If you need code to explore the dataset, read ${libraryGuideLink}.`;
   const inspectDataset = sdaDocs
     ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).`
     : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`;
@@ -130,7 +128,7 @@ Review the supporting documentation alongside the data.`
 
 ## Explore the dataset
 
-${exploreDataset}
+Review the supporting documentation alongside the data.
 
 If \`sources/<source-id>/summary.md\` exists, read it and use any answers already recorded there. Otherwise, create it. ${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
 
@@ -144,6 +142,8 @@ Record these details in the initial profile.
 - Numeric distributions and category counts.
 - Counts of exact duplicate rows and repeated keys where each key should be unique.
 - Coverage gaps and concentrations of missing values.
+
+${profilingGuidance}
 
 Flag any fields you couldn’t inspect and any limits on what the profile covers.
 

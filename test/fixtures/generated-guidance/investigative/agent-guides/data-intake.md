@@ -6,10 +6,6 @@
 
 ## Explore the dataset
 
-Read [SDA tips](sda-tips.md) to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at `sda/intake/<source-id>.ts`.
-
-From the project root, run `npm run sda:test`. If the checks pass, run `node sda/intake/<source-id>.ts` with the assigned source ID. Put scratch output in `.sda-cache/intake/<source-id>/`.
-
 Review the supporting documentation alongside the data.
 
 If `sources/<source-id>/summary.md` exists, read it and use any answers already recorded there. Otherwise, create it. Check the assigned file for answers to the other questions below.
@@ -31,6 +27,10 @@ Record these details in the initial profile.
 - Numeric distributions and category counts.
 - Counts of exact duplicate rows and repeated keys where each key should be unique.
 - Coverage gaps and concentrations of missing values.
+
+Use [SDA tips](sda-tips.md) to explore the dataset and work through the questions and checks above. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at `sda/intake/<source-id>.ts`.
+
+From the project root, run `npm run sda:test`. If the checks pass, run `node sda/intake/<source-id>.ts` with the assigned source ID. Save scratch output in `sda/output/`.
 
 Flag any fields you couldn’t inspect and any limits on what the profile covers.
 
