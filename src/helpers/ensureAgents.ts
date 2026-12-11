@@ -49,6 +49,8 @@ Keep chat replies and progress updates concise and easy to scan. Use short, dire
 
 Read README.md for project guidance and package.json for the installed libraries and scripts. Before making changes or running project commands, run \`${run} sda:status\` and follow its instructions. Update README.md only when the user explicitly asks or when adding the link to the methodology document.
 
+When sub-agents are available, use them to execute independent tasks in parallel. Give each sub-agent one focused assignment, the relevant guide and context, and a clear deliverable. Ask for concise results with supporting evidence and any unresolved questions. As the main agent, coordinate the work, check the returned results against the assignment and evidence, and integrate them before reporting to the user.
+
 Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
 
 ${links.length ? `Local library documentation:\n\n${links.join("\n")}\n\n` : ""}When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
