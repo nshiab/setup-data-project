@@ -10,7 +10,7 @@ Start with material shared by the user.
 
 Save datasets in `sda/data/`. Copy dataset attachments there and choose a format that fits pasted data, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
-Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Route new material the user shares or a sub-agent finds through Sources.
+Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Follow the same process described in this guide for any new material the user shares or a sub-agent finds.
 
 The main agent asks the user any remaining questions about each source.
 
