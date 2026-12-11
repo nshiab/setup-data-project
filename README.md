@@ -204,10 +204,12 @@ Use `--help` for usage.
 
 For development, use `npm ci` and `npm run all-tests`.
 
-The Node examples in [generated guidance](test/fixtures/generated-guidance) show
-the exact Markdown written for SDA and investigative projects. After changing
-the templates, run `npx vp test test/agentGuidanceSnapshots.test.ts --update` to
-refresh their Markdown for review.
+The Node examples mirror the generated `AGENTS.md` and `agent-guides/` layout for
+each project mode. [SDA fixtures](test/fixtures/generated-guidance/sda) ·
+[Investigative fixtures](test/fixtures/generated-guidance/investigative)
+
+After changing the templates, run `npx vp test test/agentGuidanceSnapshots.test.ts --update`
+to refresh the Markdown for review.
 
 Releases use `npm run patch`, `npm run minor`, or `npm run major` from main;
 GitHub Actions publishes to npm.

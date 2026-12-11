@@ -6,27 +6,15 @@ import { temporaryProject } from "./helpers/utils.ts";
 
 temporaryProject();
 
-test.each([
-  {
-    mode: "SDA",
-    investigative: false,
-    directory: "fixtures/generated-guidance",
-    instructions: "AGENTS.sda.md",
-  },
-  {
-    mode: "Investigative",
-    investigative: true,
-    directory: "fixtures/generated-guidance/investigative",
-    instructions: "AGENTS.md",
-  },
-])(
-  "generated $mode guidance matches the Markdown examples in the repo",
-  async ({ investigative, directory, instructions }) => {
-    ensureAgents("node", ["@nshiab/simple-data-analysis", "@observablehq/plot"], { investigative });
+test.each(["sda", "investigative"])(
+  "generated %s guidance matches the Markdown examples in the repo",
+  async (mode) => {
+    const directory = `fixtures/generated-guidance/${mode}`;
+    ensureAgents("node", ["@nshiab/simple-data-analysis", "@observablehq/plot"], {
+      investigative: mode === "investigative",
+    });
 
-    await expect(readFileSync("AGENTS.md", "utf8")).toMatchFileSnapshot(
-      `${directory}/${instructions}`,
-    );
+    await expect(readFileSync("AGENTS.md", "utf8")).toMatchFileSnapshot(`${directory}/AGENTS.md`);
     const guides = readdirSync("agent-guides").sort();
     for (const name of guides) {
       const path = join("agent-guides", name);
