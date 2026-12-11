@@ -230,7 +230,7 @@ test("SDA and investigative projects share general rules and use their own workf
     "## Profile a dataset",
   );
   expect(readFileSync("investigation/agent-guides/data-intake.md", "utf8")).toContain(
-    "](sda-tips.md#profile-a-dataset)",
+    "[SDA tips](sda-tips.md)",
   );
 });
 

@@ -6,7 +6,7 @@
 
 ## Explore the dataset
 
-Read [SDA profiling tips](sda-tips.md#profile-a-dataset) before exploring the dataset and its supporting documentation.
+Read [SDA tips](sda-tips.md) to understand how the library works and how to use it to explore the dataset. Review the supporting documentation alongside the data.
 
 If `sources/<source-id>/summary.md` exists, read it and use any answers already recorded there. Otherwise, create it. Check the assigned file for answers to the other questions below.
 
@@ -21,9 +21,12 @@ When citing individual records, preserve their unique source keys or original re
 
 Record these details in the initial profile.
 
-- The number of rows and columns, what each row represents, and the time, place, or population covered where known.
+- The number of rows and columns and what each row represents.
 - Each column’s name, type, meaning, and units where applicable. Use the source documentation for definitions and flag any that are unclear.
-- Numeric and date ranges, representative values for categorical columns, and missing-value counts for each column. Note documented codes for missing or suppressed values.
+- Missing-value counts for each column and documented codes for missing or suppressed values.
+- Numeric and date ranges, numeric distributions, and counts for common categories.
+- Counts of exact duplicate rows and repeated keys where each key should be unique.
+- Coverage by time, place, or group where known, including gaps and concentrations of missing values.
 
 Flag any fields you couldn’t inspect and any limits on what the profile covers.
 
