@@ -193,7 +193,7 @@ writeFileSync("sda/output/total.txt", \`\${process.env.SDA_UPGRADE_TEST_DISTRICT
   expect(git("rev-parse", "HEAD")).toBe(originalHead);
   expect(git("config", "setup-data-project.reporter")).toBe("Local history");
   expect(readFileSync(".gitignore", "utf8")).toContain(ignore);
-  expect(statSync("originals").isDirectory()).toBe(true);
+  expect(existsSync("originals")).toBe(false);
   expect(existsSync("sources/README.md")).toBe(true);
   expect(existsSync(investigativeGuide)).toBe(true);
   const agents = readFileSync("AGENTS.md", "utf8");
@@ -201,18 +201,19 @@ writeFileSync("sda/output/total.txt", \`\${process.env.SDA_UPGRADE_TEST_DISTRICT
   expect(agents.startsWith(customRules)).toBe(true);
   expect(agents.endsWith(closingNotes)).toBe(true);
   expect(
-    git("check-ignore", "originals/permit.pdf", "evidence.duckdb", "evidence.duckdb.wal"),
-  ).toBe("originals/permit.pdf\nevidence.duckdb\nevidence.duckdb.wal");
+    git("check-ignore", "sda/data/permit/permit.pdf", "evidence.duckdb", "evidence.duckdb.wal"),
+  ).toBe("sda/data/permit/permit.pdf\nevidence.duckdb\nevidence.duckdb.wal");
   for (const [path, content] of Object.entries(existingWork))
     expect(readFileSync(path, "utf8"), path).toBe(content);
 
   const investigationWork = {
     "sources/README.md": "# Source index\n\n[Permit](permit/summary.md)\n",
     "sources/permit/summary.md": "# District permit\n\nFees were reviewed.\n",
-    "originals/permit.pdf": "%PDF-1.7\nReporter-supplied original\n",
+    "sda/data/permit/permit.pdf": "%PDF-1.7\nReporter-supplied original\n",
     "evidence.duckdb": "Persistent evidence fixture\n",
   };
   mkdirSync("sources/permit");
+  mkdirSync("sda/data/permit");
   for (const [path, content] of Object.entries(investigationWork)) writeFileSync(path, content);
   git("add", "--", "sources/README.md", "sources/permit/summary.md");
   const stagedSources = git("diff", "--cached", "--name-only");

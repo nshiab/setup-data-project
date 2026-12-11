@@ -72,12 +72,15 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(readFileSync(join(directory, "sda/main.ts"), "utf8")).toContain(
     'import { SimpleDB } from "@nshiab/simple-data-analysis";',
   );
-  expect(readFileSync(join(directory, "sources/README.md"), "utf8")).toContain("# Source index");
-  expect(existsSync(join(directory, "originals"))).toBe(true);
+  const sourceIndex = readFileSync(join(directory, "sources/README.md"), "utf8");
+  expect(sourceIndex).toContain("# Source index");
+  expect(sourceIndex).toContain("`sda/data/`");
+  expect(existsSync(join(directory, "sda/data"))).toBe(true);
+  expect(existsSync(join(directory, "originals"))).toBe(false);
   expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);
   const instructions = readFileSync(join(directory, "AGENTS.md"), "utf8");
   expect(instructions).toContain("npm run sda:status");
-  expect(instructions).toContain("originals/");
+  expect(instructions).toContain("added to `sda/data/`");
   expect(instructions).not.toContain("Keep source data in `sda/data/`");
   for (const path of [
     "agent-guides/investigative.md",
@@ -110,6 +113,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     ),
   ).toBe(directory);
   const ignored = [
+    "sda/data/S001/memo.pdf",
     "originals/memo.pdf",
     "evidence.duckdb",
     "evidence.duckdb.wal",
@@ -167,6 +171,7 @@ test("rerunning investigative setup preserves the reporter's files and configura
   const directory = join(process.cwd(), "investigation");
   setup(directory, "--investigative");
 
+  mkdirSync(join(directory, "originals"));
   mkdirSync(join(directory, "sources/S001"));
   const packagePath = join(directory, "package.json");
   const manifest = JSON.parse(readFileSync(packagePath, "utf8")) as {
@@ -176,7 +181,7 @@ test("rerunning investigative setup preserves the reporter's files and configura
   const packageJson = JSON.stringify(manifest);
   const files = {
     "originals/contract.pdf": "Original contract",
-    "sources/README.md": "# Custom source index",
+    "sources/README.md": "# Custom source index\n\n[Contract](../originals/contract.pdf)\n",
     "sources/S001/summary.md": "Reviewed contract",
     "evidence.duckdb": "Existing evidence store",
     "sda/main.ts": "// Reporter analysis",

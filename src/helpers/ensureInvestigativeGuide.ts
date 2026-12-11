@@ -28,7 +28,7 @@ export function ensureInvestigativeGuides(directory: string) {
 
 ## Register originals
 
-1. Check \`sources/README.md\` and \`originals/\` for unregistered files. Take in files dropped in \`originals/\` or attached in chat. Reuse the existing registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`originals/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](${INVESTIGATIVE_GUIDE_FILENAME}#source-replacement).
+1. Check \`sources/README.md\` for existing registrations and take in unregistered originals added to \`sda/data/\` or attached in chat. If an older project has an \`originals/\` folder, check it for unregistered files too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](${INVESTIGATIVE_GUIDE_FILENAME}#source-replacement).
 2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to \`sources/README.md\` with its ID, a short description, links to the original and its source folder, and review status.
 3. Spawn one sub-agent per original file, with the capabilities to inspect that file. Run reviews in parallel as slots become available. Give each sub-agent its assigned original, relevant reporter context, and the review instructions below. If delegation is unavailable, review the file directly when you have the required capabilities. The main agent checks each review for coverage and usable citations, then writes the database, source Markdown, and index. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
 4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
@@ -70,7 +70,7 @@ If no embedding model is configured at first intake, ask the reporter whether th
   ensureManagedSection({
     path: join(directory, INVESTIGATIVE_GUIDE_PATH),
     name: GUIDE_SECTION,
-    content: `Use the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}) to register and review new originals. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it.
+    content: `Search the evidence database to answer the reporter’s questions. Use the source index to find originals and source notes. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new originals, follow the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}).
 
 ## Search and confirm identities
 

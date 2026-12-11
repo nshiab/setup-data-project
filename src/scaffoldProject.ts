@@ -48,7 +48,6 @@ export function scaffoldProject(
   ensureAgents(runtime, libraries, { directory, investigative });
 
   if (investigative) {
-    mkdirSync(join(directory, "originals"), { recursive: true });
     const sources = join(directory, "sources");
     mkdirSync(sources, { recursive: true });
     const index = join(sources, "README.md");
@@ -57,7 +56,7 @@ export function scaffoldProject(
         index,
         `# Source index
 
-Record each source ID, its original in \`originals/\`, its source notes, and its review status here.
+Record each source ID and review status, with links to its original file in \`sda/data/\` and its source notes.
 
 See the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}) to register and review new sources.
 `,

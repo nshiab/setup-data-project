@@ -11,6 +11,7 @@ export const GITIGNORE_ENTRIES = [
 ];
 
 export const INVESTIGATIVE_GITIGNORE_ENTRIES = [
+  // Older investigations may still have registered originals here.
   "/originals/",
   "/evidence.duckdb",
   "/evidence.duckdb.wal",

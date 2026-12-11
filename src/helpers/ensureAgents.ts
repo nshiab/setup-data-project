@@ -41,12 +41,12 @@ function projectInstructions(run: string, installedPackages: string[], investiga
     return `- \`${pkg.value}\` — \`docs/${name}/llms.txt\``;
   });
   const sourceGuidance = investigative
-    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for evidence search, citations, corrections, and replacement.`
+    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) to search reviewed evidence and answer questions with citations.`
     : `Keep source data in \`sda/data/\`. Before using data or supporting documentation shared in chat, copy attachments into that folder and save pasted content there. For pasted content, choose a format that fits the material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain your choice of format for pasted content.`;
   const stages = [
     ...(investigative
       ? [
-          `[Evidence intake](${EVIDENCE_INTAKE_GUIDE_PATH}). Before using original files shared in chat or dropped into \`originals/\`, register and review them. This includes PDFs, images, recordings, and CSVs.`,
+          `[Evidence intake](${EVIDENCE_INTAKE_GUIDE_PATH}). Register and review original files shared in chat or added to \`sda/data/\`. Save the reviewed evidence in the database and update the source index.`,
         ]
       : []),
     `[Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Gather source context, agree on research questions, and plan how to answer them.`,

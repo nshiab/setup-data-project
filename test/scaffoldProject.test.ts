@@ -36,8 +36,9 @@ test("a host can scaffold an investigation at its destination with its own depen
     'import { SimpleDB } from "@nshiab/simple-data-analysis";',
   );
   expect(readFileSync(join(destination, "sources/README.md"), "utf8")).toContain("# Source index");
+  expect(existsSync(join(destination, "originals"))).toBe(false);
   for (const path of [
-    "originals",
+    "sda/data",
     ".git",
     "tsconfig.json",
     ".oxfmtrc.json",

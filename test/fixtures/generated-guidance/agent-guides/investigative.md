@@ -2,7 +2,7 @@
 
 <!-- setup-data-project:guide-investigative:start / Safe to remove if you don't want this generated section. -->
 
-Use the [Evidence intake guide](evidence-intake.md) to register and review new originals. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it.
+Search the evidence database to answer the reporter’s questions. Use the source index to find originals and source notes. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new originals, follow the [Evidence intake guide](evidence-intake.md).
 
 ## Search and confirm identities
 

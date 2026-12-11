@@ -106,8 +106,8 @@ npx @nshiab/setup-data-project --investigative
 
 This selects full Simple Data Analysis without prompts and initializes a local
 Git repository if the folder has no Git metadata. Keep original evidence in
-`originals/` and record it in `sources/README.md`. Setup adds Git ignore rules
-for `originals/`, the persistent evidence store `evidence.duckdb` and its WAL
+`sda/data/` and record it in `sources/README.md`. Setup adds Git ignore rules
+for `sda/data/`, the persistent evidence store `evidence.duckdb` and its WAL
 file, the usual caches, `.env`, and variants such as `.env.local`. You can
 track `.env.example`, source notes, methodology, and analysis code in Git.
 Rerunning `--investigative` keeps your original evidence, source index, and
@@ -137,8 +137,8 @@ Remove a generated section or its markers to stop updates to that file.
 
 The generated `AGENTS.md` gives the AI agent general rules and links to guides it
 reads as it works through Methodology, Data processing, and Presentation. Projects
-with SDA also link to the SDA tips guide. Investigative projects link to separate
-guides for evidence intake and for working with reviewed sources.
+with SDA also link to the SDA tips guide. Investigative projects start with
+Evidence intake and include guidance on searching and citing reviewed evidence.
 
 The agent asks questions and offers choices in chat, handles straightforward file
 processing directly, and records research methods and findings in
