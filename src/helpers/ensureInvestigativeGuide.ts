@@ -31,7 +31,7 @@ export function ensureInvestigativeGuides(directory: string) {
   ensureManagedSection({
     path: join(directory, SOURCES_GUIDE_PATH),
     name: SOURCES_SECTION,
-    content: `**Goal:** Get the sources ready for the investigation and document what each source can support.
+    content: `**Goal:** Prepare the sources, agree with the reporter on what each one contains and covers, and document what it can support.
 
 ## Collect and review sources
 

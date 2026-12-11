@@ -2,7 +2,7 @@
 
 <!-- setup-data-project:guide-sources:start / Safe to remove if you don't want this generated section. -->
 
-**Goal:** Get the sources ready for the investigation and document what each source can support.
+**Goal:** Prepare the sources, agree with the reporter on what each one contains and covers, and document what it can support.
 
 ## Collect and review sources
 
