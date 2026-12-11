@@ -138,9 +138,9 @@ Flag any fields you couldn’t inspect and any limits on what the profile covers
 
 ## Save source notes
 
-Add the profile to \`sources/<source-id>/summary.md\` using the ID supplied by the main agent in [Sources](sources.md). Keep the recorded source context and add the path to the saved file and any supporting documentation you used.
+Write the profile directly in \`sources/<source-id>/summary.md\` using the assigned source ID. Keep the recorded source context and add the path to the saved file and any supporting documentation you used.
 
-Return the summary path and any missing material, new source links, or follow-up questions to the main agent. Data intake is complete when the profile and its gaps are recorded and the main agent has the summary path.`
+If you’re a sub-agent, send the summary path to the main agent and flag any missing material, new source links, or follow-up questions. Data intake is complete when the profile and its gaps are recorded and the main agent has reviewed the summary.`
     : `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
 ## Collect inputs
