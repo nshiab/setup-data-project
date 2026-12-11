@@ -12,14 +12,16 @@ Save datasets in `sda/data/`. Copy dataset attachments there and choose a format
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Follow the same process described in this guide for any new material the user shares or a sub-agent finds.
 
-Ask the user any remaining questions about each source.
+Check the source index at `sources/README.md` and its linked notes. For a dataset, reuse its existing source ID or reserve a unique ID in the index. For other files, use [Register originals](evidence-intake.md#register-originals) to identify the source ID.
+
+Check the source material, existing notes, and the user’s earlier messages for answers to these questions. Ask the user to fill any gaps.
 
 - How did you get this copy?
 - Who created, collected, or published it?
 - Can you share a link to the original source?
 - Is there anything else I should know about how it was created or what it covers?
 
-Check the source index at `sources/README.md` before delegating a dataset. Reuse its source ID if it already has an entry. Otherwise, reserve a unique ID in the index.
+Record the answers and any gaps in `sources/<source-id>/summary.md` before delegating intake.
 
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 

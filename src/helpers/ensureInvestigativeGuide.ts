@@ -41,14 +41,16 @@ Save datasets in \`sda/data/\`. Copy dataset attachments there and choose a form
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Follow the same process described in this guide for any new material the user shares or a sub-agent finds.
 
-Ask the user any remaining questions about each source.
+Check the source index at \`sources/README.md\` and its linked notes. For a dataset, reuse its existing source ID or reserve a unique ID in the index. For other files, use [Register originals](${EVIDENCE_INTAKE_GUIDE_FILENAME}#register-originals) to identify the source ID.
+
+Check the source material, existing notes, and the user’s earlier messages for answers to these questions. Ask the user to fill any gaps.
 
 - How did you get this copy?
 - Who created, collected, or published it?
 - Can you share a link to the original source?
 - Is there anything else I should know about how it was created or what it covers?
 
-Check the source index at \`sources/README.md\` before delegating a dataset. Reuse its source ID if it already has an entry. Otherwise, reserve a unique ID in the index.
+Record the answers and any gaps in \`sources/<source-id>/summary.md\` before delegating intake.
 
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
@@ -79,7 +81,7 @@ Setup creates the shared source index at \`sources/README.md\`. The index lists 
 The main agent gathers source context in [Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources), registers originals, and handles questions and approvals with the user. If you’re a sub-agent, follow [Review and cite originals](#review-and-cite-originals) and return your findings and follow-up questions to the main agent.
 
 1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check \`originals/\` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
-2. Record the context gathered in Sources, including who created or supplied the file, how the user obtained it, and any source links. Mark unknown context or provenance and label user notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
+2. Check that \`sources/<source-id>/summary.md\` contains the answers gathered in Sources, including who created or supplied the file, how the user obtained it, and any source links. Mark unknown context or provenance and label user notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
 3. The main agent follows the [review assignment in Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources) for each original, using the review instructions below. Tell the user which files are still under review. Wait for active reviews to finish or for the user to set the affected files aside before giving substantive answers.
 4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. The main agent asks the user whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
 
@@ -106,7 +108,7 @@ The main agent checks the reviews before updating the database, source notes, an
 
 Use \`source_id\`, \`evidence_id\`, and \`mention_id\` as the keys for their respective tables. Keep one identity decision per pair of mentions. Record what each date means, such as an event date, a document date, or a deadline. Preserve the precision supported by the original. Expose \`people\`, \`companies\`, and \`dates\` as named views of the corresponding mentions with their source IDs and original locators. Use these views to reuse reviewed evidence in timelines, charts, and analysis.
 
-Write \`sources/<source-id>/summary.md\` with the source description, context, summary, cited evidence, and review limits. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
+Add the source description, summary, cited evidence, and review limits to \`sources/<source-id>/summary.md\` alongside the recorded context. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
 
 Before staging evidence-related changes, verify each private path with \`git check-ignore -- <path>\`, including database spill files under \`evidence.duckdb.tmp/\`. Stage the intended files by name and flag any private path that Git does not report as ignored.
 
