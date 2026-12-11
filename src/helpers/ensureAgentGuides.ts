@@ -116,9 +116,9 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
   const exploreDataset = sdaDocs
-    ? `Read ${libraryGuideLink} to understand how the library works and how to use it to explore the dataset. Review the supporting documentation alongside the data.
+    ? `Read ${libraryGuideLink} to understand how the library works and how to use it to explore the dataset. Use terminal commands for quick checks. For the full profile, write and run a short TypeScript script in \`.sda-cache/intake/<source-id>/\`.
 
-Use terminal commands for quick checks. For the full profile, write a short SDA script in \`.sda-cache/intake/<source-id>/\`. Run it from that directory with ${runtime === "bun" ? "Bun" : "Node.js"} and pass the absolute path to the saved dataset. Use an in-memory \`SimpleDB\` and close it after profiling. \`${run} sda:clean\` clears the scratch directory.`
+Review the supporting documentation alongside the data.`
     : `Explore the dataset and its supporting documentation. If you need code to inspect the dataset, read ${libraryGuideLink}.`;
   const inspectDataset = sdaDocs
     ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).`
