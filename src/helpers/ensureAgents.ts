@@ -6,7 +6,6 @@ import {
   INVESTIGATIVE_GUIDE_PATH,
 } from "./ensureInvestigativeGuide.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
-import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import type { Runtime } from "./getRuntime.ts";
 export function ensureAgents(
   runtime: Runtime,
@@ -14,12 +13,7 @@ export function ensureAgents(
   { directory = ".", investigative = false }: { directory?: string; investigative?: boolean } = {},
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";
-  const analysisPackage = [
-    "@nshiab/simple-data-analysis",
-    "@nshiab/simple-data-analysis-core",
-  ].find((pkg) => installedPackages.includes(pkg));
-  const hasPlot = installedPackages.includes("@observablehq/plot");
-  const prepareGuides = () => ensureAgentGuides(runtime, analysisPackage, hasPlot, directory);
+  const prepareGuides = () => ensureAgentGuides(runtime, installedPackages, directory);
   if (investigative) {
     prepareGuides();
     ensureInvestigativeGuides(directory);
@@ -30,16 +24,11 @@ export function ensureAgents(
     name: "agents",
     prepare: investigative ? undefined : prepareGuides,
     createContent: (section) => `# Project instructions\n\n${section}`,
-    content: projectInstructions(run, installedPackages, investigative),
+    content: projectInstructions(run, investigative),
   });
 }
 
-function projectInstructions(run: string, installedPackages: string[], investigative: boolean) {
-  const links = getInstalledPackageConfigs(installedPackages).map((pkg) => {
-    const name =
-      pkg.value === "@observablehq/plot" ? "observable-plot" : pkg.value.slice("@nshiab/".length);
-    return `- \`${pkg.value}\` — \`docs/${name}/llms.txt\``;
-  });
+function projectInstructions(run: string, investigative: boolean) {
   const sourceGuidance = investigative
     ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) to search reviewed evidence and answer questions with citations.`
     : `Keep source data in \`sda/data/\`. Before using data or supporting documentation shared in chat, copy attachments into that folder and save pasted content there. For pasted content, choose a format that fits the material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain your choice of format for pasted content.`;
@@ -61,9 +50,9 @@ Read README.md for project guidance and package.json for the installed libraries
 
 When sub-agents are available, use them to execute independent tasks in parallel. Give each sub-agent one focused assignment, the relevant guide and context, and a clear deliverable. Ask for concise results with supporting evidence and any unresolved questions. As the main agent, coordinate the work, check the returned results against the assignment and evidence, and integrate them before reporting to the user.
 
-Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
+Ask the user before adding a dependency.
 
-${links.length ? `Local library documentation:\n\n${links.join("\n")}\n\n` : ""}When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
+When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
 
 Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request.
 

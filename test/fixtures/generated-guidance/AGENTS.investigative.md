@@ -10,12 +10,7 @@ Read README.md for project guidance and package.json for the installed libraries
 
 When sub-agents are available, use them to execute independent tasks in parallel. Give each sub-agent one focused assignment, the relevant guide and context, and a clear deliverable. Ask for concise results with supporting evidence and any unresolved questions. As the main agent, coordinate the work, check the returned results against the assignment and evidence, and integrate them before reporting to the user.
 
-Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
-
-Local library documentation:
-
-- `@nshiab/simple-data-analysis` — `docs/simple-data-analysis/llms.txt`
-- `@observablehq/plot` — `docs/observable-plot/llms.txt`
+Ask the user before adding a dependency.
 
 When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
 

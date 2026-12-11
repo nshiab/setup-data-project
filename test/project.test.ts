@@ -116,11 +116,13 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
 
     const instructions = readFileSync("AGENTS.md", "utf8");
     expect(instructions).not.toContain("agent-guides/sda-tips.md");
-    expect(instructions).toContain(`\`docs/${library}/llms.txt\``);
+    expect(instructions).not.toContain("llms.txt");
     expect(instructions).not.toContain("`await table.getRowCount()`");
     const localDocs = readFileSync("agent-guides/sda-tips.md", "utf8");
     const classes = `docs/${library}/docs/classes`;
     expect(localDocs).toContain("# SDA tips");
+    expect(localDocs).toContain("## Library documentation");
+    expect(localDocs).toContain(`[@nshiab/${library}](../docs/${library}/llms.txt)`);
     expect(localDocs).toContain(`\`../${classes}/\``);
     expect(localDocs).toContain("`SimpleDB/` or `SimpleTable/`");
     expect(localDocs).toContain(`[getRowCount()](../${classes}/SimpleTable/getRowCount.md)`);
@@ -167,6 +169,22 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
     expect(presentation).toContain(`[log()](../${classes}/SimpleTable/log.md)`);
   },
 );
+
+test("projects with other documented libraries link to them from Data processing", () => {
+  ensureAgents("node", ["@nshiab/journalism-format", "@observablehq/plot"]);
+
+  expect(existsSync("agent-guides/sda-tips.md")).toBe(false);
+  expect(readFileSync("AGENTS.md", "utf8")).not.toContain("llms.txt");
+  const processing = readFileSync("agent-guides/data-processing.md", "utf8");
+  expect(processing).toContain("## Library documentation");
+  expect(processing).toContain("[@nshiab/journalism-format](../docs/journalism-format/llms.txt)");
+  expect(processing).toContain("[@observablehq/plot](../docs/observable-plot/llms.txt)");
+  for (const guide of ["methodology", "website"]) {
+    expect(readFileSync(`agent-guides/${guide}.md`, "utf8")).toContain(
+      "[Library documentation](data-processing.md#library-documentation)",
+    );
+  }
+});
 
 test("SDA and investigative projects share general rules and use their own workflow stages", () => {
   const libraries = ["@nshiab/simple-data-analysis", "@observablehq/plot"];
@@ -288,8 +306,9 @@ test("reruns preserve source, .env and unmanaged documentation while updating ma
   expect(processing).toContain("Prefer the runtime's built-in test runner.");
   expect(processing).not.toContain("vite-plus/test");
   expect(readFileSync(methodologyPath, "utf8")).toBe("Entirely custom methodology guide");
-  expect(readFileSync("AGENTS.md", "utf8")).toContain("docs/simple-data-analysis-core/llms.txt");
-  expect(readFileSync("AGENTS.md", "utf8")).toContain("docs/observable-plot/llms.txt");
+  const localDocs = readFileSync("agent-guides/sda-tips.md", "utf8");
+  expect(localDocs).toContain("../docs/simple-data-analysis-core/llms.txt");
+  expect(localDocs).toContain("../docs/observable-plot/llms.txt");
   expect(readFileSync(".gitignore", "utf8")).toContain("docs/");
   expect(readFileSync(".env", "utf8")).toBe("SECRET=preserved");
   expect(readFileSync("sda/main.ts", "utf8")).toBe("// custom analysis");

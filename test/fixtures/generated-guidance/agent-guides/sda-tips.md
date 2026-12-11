@@ -2,6 +2,15 @@
 
 <!-- setup-data-project:guide-sda-tips:start / Safe to remove if you don't want this generated section. -->
 
+## Library documentation
+
+Before writing or changing code, search the documentation for relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library’s repository.
+
+- [@nshiab/simple-data-analysis](../docs/simple-data-analysis/llms.txt)
+- [@observablehq/plot](../docs/observable-plot/llms.txt)
+
+## SDA methods
+
 Look up methods by what they do. For example, [getRowCount()](../docs/simple-data-analysis/docs/classes/SimpleTable/getRowCount.md) returns the number of rows (`await table.getRowCount()`). Check each method’s signature, options, and return type on its Markdown page in `SimpleDB/` or `SimpleTable/` under `../docs/simple-data-analysis/docs/classes/`.
 
 - **Preview rows in the terminal.** [log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md) shows the first 10 rows by default (`await table.log()`). Pass a number to show fewer or more, as in `await table.log(3)`.

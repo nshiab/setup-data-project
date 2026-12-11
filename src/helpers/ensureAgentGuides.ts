@@ -2,27 +2,41 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import type { Runtime } from "./getRuntime.ts";
+import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import { sdaDocumentation } from "./sdaDocumentation.ts";
 
 export const AGENT_GUIDE_DIRECTORY = "agent-guides";
 const SDA_TIPS_GUIDE = "sda-tips";
 export const SDA_TIPS_FILENAME = `${SDA_TIPS_GUIDE}.md`;
 
-export function ensureAgentGuides(
-  runtime: Runtime,
-  analysisPackage: string | undefined,
-  hasPlot: boolean,
-  directory = ".",
-) {
+export function ensureAgentGuides(runtime: Runtime, installedPackages: string[], directory = ".") {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const setup = `${runtime === "bun" ? "bunx --bun" : "npx"} @nshiab/setup-data-project`;
   const maplibreVersionCommand =
     runtime === "bun"
       ? "bun info maplibre-gl@latest version"
       : "npm view maplibre-gl@latest version";
+  const libraries = getInstalledPackageConfigs(installedPackages);
+  const analysisPackage = libraries.find((pkg) => pkg.type === "sda")?.value;
+  const hasPlot = installedPackages.includes("@observablehq/plot");
   const sdaDocs = analysisPackage && sdaDocumentation(analysisPackage, "../");
+  const libraryLinks = libraries.map(({ value }) => {
+    const name =
+      value === "@observablehq/plot" ? "observable-plot" : value.slice("@nshiab/".length);
+    return `- [${value}](../docs/${name}/llms.txt)`;
+  });
+  const libraryGuidance = `## Library documentation
+
+Before writing or changing code, search the documentation for relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library’s repository.${libraryLinks.length ? `\n\n${libraryLinks.join("\n")}` : ""}`;
+  const libraryGuideLink = sdaDocs
+    ? `[SDA tips](${SDA_TIPS_FILENAME})`
+    : "[Library documentation](data-processing.md#library-documentation)";
   const sdaTips = sdaDocs
-    ? `Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} returns the number of rows (\`await table.getRowCount()\`). Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`${sdaDocs.directory}\`.
+    ? `${libraryGuidance}
+
+## SDA methods
+
+Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} returns the number of rows (\`await table.getRowCount()\`). Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`${sdaDocs.directory}\`.
 
 - **Preview rows in the terminal.** ${sdaDocs.method("log")} shows the first 10 rows by default (\`await table.log()\`). Pass a number to show fewer or more, as in \`await table.log(3)\`.
 - **Retrieve rows in JavaScript.** Set a limit for small reads with ${sdaDocs.method("getData")}, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
@@ -30,14 +44,18 @@ export function ensureAgentGuides(
 - **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.`
     : undefined;
   const analysisGuidance = sdaDocs
-    ? `Read [SDA tips](${SDA_TIPS_FILENAME}) before preparing or analyzing data. Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
+    ? `Read ${libraryGuideLink} before preparing or analyzing data. Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
 
 A \`cache()\` hit reuses the earlier result without rereading the source file or fetching the URL again. When the user asks for fresh data or supplies updated files, run \`${run} sda:clean\` before rerunning the analysis.
 
 For scripts using the default in-memory \`SimpleDB\`, let unexpected errors stop the run so the script can be rerun. Call ${sdaDocs.method("close", "SimpleDB")} at the end of the normal execution path (\`await sdb.close()\`). Calling it from \`catch\` or \`finally\` after a failure can remove cached results for steps the script never reached. Add error handling when the code or the user requires it.
 
 Use the database’s temporary directory (\`.tmp/\` by default for in-memory databases) only for scratch files. \`SimpleDB.close()\` deletes the entire directory, even with \`pruneCache: false\`.`
-    : `If the task needs data processing or transformation, suggest \`${setup} --sda\` to install Simple Data Analysis${hasPlot ? "" : " with Observable Plot"} and download versioned documentation.`;
+    : `${libraryGuidance}
+
+## Analysis
+
+If the task needs data processing or transformation, suggest \`${setup} --sda\` to install Simple Data Analysis${hasPlot ? "" : " with Observable Plot"} and download versioned documentation.`;
   const chartGuidance = hasPlot
     ? `For charts, use the installed Observable Plot or its D3 dependency unless the user explicitly requests a different library.
 
@@ -79,7 +97,7 @@ Start by gathering the datasets and source context. Introduce the source questio
 
 Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.
 
-Then inspect the available datasets and documentation.${sdaDocs ? ` Read [SDA tips](${SDA_TIPS_FILENAME}) for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ""} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
+Then inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
 
 ## Data checks
 
@@ -188,6 +206,8 @@ Give each data table its own collapsible panel. Use a descriptive table title as
 Write concise, accurate copy in plain language for a general audience, including chart labels and captions. Explain unfamiliar terms. Keep the website simple and include only the components needed to fulfill the user’s request.
 
 ## Build and preview
+
+Read ${libraryGuideLink} before writing or changing site code.
 
 After the user approves the layout, use \`src/site/\` and create an initial \`index.html\` at its root. Keep required assets in the site folder and use relative URLs. Use HTML, CSS, and vanilla JavaScript with classic script tags unless the user specifies a different stack. Put authored JavaScript in separate files so the site checks can lint and type-check it.
 
