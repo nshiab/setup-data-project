@@ -27,7 +27,7 @@ When uncertainty could affect the work, check the available evidence. If uncerta
 
 When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Evidence intake:**, **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
 > **Data processing:** How should we count rows with no region in the regional totals?
 >
@@ -44,13 +44,14 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 ## Workflow
 
-Read the [Evidence intake guide](agent-guides/evidence-intake.md) before using original files shared in chat or dropped into `originals/`, including PDFs, images, recordings, and CSVs. Read the [Investigative guide](agent-guides/investigative.md) for evidence search, citations, corrections, and replacement.
+Read the [Investigative guide](agent-guides/investigative.md) for evidence search, citations, corrections, and replacement.
 
-When starting a new investigation, acknowledge the user’s goal and briefly outline the three stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
+When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
-1. [Methodology](agent-guides/methodology.md). Gather source context, agree on research questions, and plan how to answer them.
-2. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
-3. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
+1. [Evidence intake](agent-guides/evidence-intake.md). Before using original files shared in chat or dropped into `originals/`, register and review them. This includes PDFs, images, recordings, and CSVs.
+2. [Methodology](agent-guides/methodology.md). Gather source context, agree on research questions, and plan how to answer them.
+3. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
+4. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
 
 For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
 

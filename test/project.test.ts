@@ -168,7 +168,7 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
   },
 );
 
-test("SDA and investigative projects share general rules and route intake through their own workflow", () => {
+test("SDA and investigative projects share general rules and use their own workflow stages", () => {
   const libraries = ["@nshiab/simple-data-analysis", "@observablehq/plot"];
   mkdirSync("standard");
   mkdirSync("investigation");
@@ -177,13 +177,18 @@ test("SDA and investigative projects share general rules and route intake throug
 
   const standard = readFileSync("standard/AGENTS.md", "utf8");
   const investigation = readFileSync("investigation/AGENTS.md", "utf8");
-  expect(standard.split("\n## Workflow\n")[0]).toBe(investigation.split("\n## Workflow\n")[0]);
+  const standardRules = standard.split("\n## Workflow\n")[0];
+  const investigativeRules = investigation.split("\n## Workflow\n")[0];
+  expect(investigativeRules).toContain(
+    "Use **Evidence intake:**, **Methodology:**, **Data processing:**, or **Presentation:**.",
+  );
+  expect(investigativeRules.replace("**Evidence intake:**, ", "")).toBe(standardRules);
   expect(standard).toContain("Keep source data in `sda/data/`");
   expect(standard).not.toContain("](agent-guides/investigative.md)");
   expect(standard).not.toContain("](agent-guides/evidence-intake.md)");
   expect(existsSync("standard/agent-guides/evidence-intake.md")).toBe(false);
   expect(investigation).toContain("](agent-guides/investigative.md)");
-  expect(investigation).toContain("](agent-guides/evidence-intake.md)");
+  expect(investigation).toContain("1. [Evidence intake](agent-guides/evidence-intake.md)");
   expect(investigation).not.toContain("Keep source data in `sda/data/`");
   expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).toBe(
     readFileSync("investigation/agent-guides/sda-tips.md", "utf8"),

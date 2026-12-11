@@ -40,9 +40,19 @@ function projectInstructions(run: string, installedPackages: string[], investiga
       pkg.value === "@observablehq/plot" ? "observable-plot" : pkg.value.slice("@nshiab/".length);
     return `- \`${pkg.value}\` — \`docs/${name}/llms.txt\``;
   });
-  const intake = investigative
-    ? `Read the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_PATH}) before using original files shared in chat or dropped into \`originals/\`, including PDFs, images, recordings, and CSVs. Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for evidence search, citations, corrections, and replacement.`
+  const sourceGuidance = investigative
+    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) for evidence search, citations, corrections, and replacement.`
     : `Keep source data in \`sda/data/\`. Before using data or supporting documentation shared in chat, copy attachments into that folder and save pasted content there. For pasted content, choose a format that fits the material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain your choice of format for pasted content.`;
+  const stages = [
+    ...(investigative
+      ? [
+          `[Evidence intake](${EVIDENCE_INTAKE_GUIDE_PATH}). Before using original files shared in chat or dropped into \`originals/\`, register and review them. This includes PDFs, images, recordings, and CSVs.`,
+        ]
+      : []),
+    `[Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Gather source context, agree on research questions, and plan how to answer them.`,
+    `[Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md). Prepare data, run the analysis, and verify the findings.`,
+    `[Presentation](${AGENT_GUIDE_DIRECTORY}/presentation.md). Agree on the output format, build it, and verify it against the findings.`,
+  ];
   return `## General rules
 
 Keep chat replies and progress updates concise and easy to scan. Use short, direct sentences and paragraphs. Prefer short bullets for distinct points and compact tables for comparisons.
@@ -63,7 +73,7 @@ When uncertainty could affect the work, check the available evidence. If uncerta
 
 When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use ${investigative ? "**Evidence intake:**, " : ""}**Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
 > **Data processing:** How should we count rows with no region in the regional totals?
 >
@@ -80,13 +90,11 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 ## Workflow
 
-${intake}
+${sourceGuidance}
 
-When starting a new investigation, acknowledge the user’s goal and briefly outline the three stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
+When starting a new investigation, acknowledge the user’s goal and briefly outline the ${investigative ? "four" : "three"} stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
-1. [Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Gather source context, agree on research questions, and plan how to answer them.
-2. [Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md). Prepare data, run the analysis, and verify the findings.
-3. [Presentation](${AGENT_GUIDE_DIRECTORY}/presentation.md). Agree on the output format, build it, and verify it against the findings.
+${stages.map((stage, index) => `${index + 1}. ${stage}`).join("\n")}
 
 For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`;
 }
