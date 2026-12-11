@@ -90,11 +90,24 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
-  const standardIntakeNotes = `Keep a **Sources** section near the top of \`methodology/methodology.md\`. As the user provides or confirms source details, record who collected or supplied each dataset, how it was obtained, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps that affect the work.
+  const collectDatasetContext = investigative
+    ? `The main agent gathers the reporter’s answers in [Sources](sources.md#collect-and-review-sources) before assigning the review.
+
+Check for supporting documentation, such as a data dictionary, codebook, or methodology PDF. Open source links the user provides and follow relevant links for context. As a sub-agent, report missing materials, new sources, and follow-up questions to the main agent.
+
+The main agent asks the user for missing material, explains what it finds and why it could help, and asks permission before downloading copies to \`sda/data/\`. When the user shares more material or the review finds a new source, the main agent returns to [Sources](sources.md) to route each new input through its intake guide.`
+    : `Keep a **Sources** section near the top of \`methodology/methodology.md\`. As the user provides or confirms source details, record who collected or supplied each dataset, how it was obtained, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps that affect the work.
 
 For a standalone file task, resolve any uncertainty about the inputs that affects the request. Once the inputs are saved and the relevant source details are recorded in the methodology, continue to the [Data processing guide](data-processing.md).
 
-Ask the source questions that matter for the task and that the user hasn’t already answered.`;
+Ask the source questions that matter for the task and that the user hasn’t already answered.
+
+- How did you get this copy of the data?
+- Who collected or published it?
+- Can you share a link to the source?
+- Is there anything else I should know about how the data was collected or what it covers?
+
+Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.`;
   const finishDataIntake = investigative
     ? `## Save source notes
 
@@ -104,31 +117,22 @@ In the summary, record who collected or supplied the dataset, how the reporter o
 
 Data intake is complete when the inputs are saved, the reporter has confirmed what each dataset represents or agreed to proceed with gaps, and the index and source notes are up to date. Return to [Sources](sources.md) for the stage completion check.`
     : `Data intake is complete when the inputs are saved, the user has confirmed what each dataset represents or agreed to proceed with gaps, and the source details and any gaps are recorded in \`methodology/methodology.md\`. Then open the [Methodology guide](methodology.md).`;
-  const newSourceHandoff = investigative
-    ? `
-
-When the user shares more material or you find another relevant source, send the material or links to the main agent if you’re a sub-agent. The main agent explains what it found and why it could help, and asks the user’s permission before downloading copies to \`sda/data/\`. The main agent returns to [Sources](sources.md) to route each new input through its intake guide.`
-    : ` If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.`;
+  const intakeFileFeedback = investigative
+    ? "The main agent tells the user where each file was saved, explains the format chosen for pasted content, and asks for a usable copy if a file is inaccessible."
+    : "Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.";
   const dataIntake = `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
 ## Collect inputs
 
-Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
+Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. ${intakeFileFeedback}
 
-${investigative ? "Ask the user the following questions about each dataset. Skip any they’ve already answered." : standardIntakeNotes}
-
-- How did you get this copy of the data?
-- Who collected or published it?
-- Can you share a link to the source?
-- Is there anything else I should know about how the data was collected or what it covers?
-
-Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data.${newSourceHandoff}
+${collectDatasetContext}
 
 ## Confirm what the data contains
 
-${investigative ? "The main agent follows the [review assignment in Sources](sources.md#collect-and-review-sources) for dataset inspection.\n\n" : ""}Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
+Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
 
-Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
+${investigative ? "Prepare" : "Give the user"} a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. ${investigative ? "If you’re a sub-agent, return the overview to the main agent. The main agent shares it with the user and asks them to confirm or correct it." : "Ask the user to confirm or correct the overview."}
 
 ${finishDataIntake}`;
   const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.

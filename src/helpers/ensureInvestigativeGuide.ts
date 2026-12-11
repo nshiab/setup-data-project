@@ -37,7 +37,14 @@ export function ensureInvestigativeGuides(directory: string) {
 
 Start with material shared by the reporter.
 
-Use one intake guide per file. When sub-agents are available, assign one per file and give each the relevant intake guide.
+The main agent asks the reporter about each source before assigning a review. Skip questions the reporter has already answered.
+
+- How did you get this copy?
+- Who created, collected, or published it?
+- Can you share a link to the original source?
+- Is there anything else I should know about how it was created or what it covers?
+
+Use one intake guide per file. When sub-agents are available, assign one per file and give each the relevant guide and the reporter’s answers. Reviewers return findings and follow-up questions to the main agent.
 
 - Read [Data intake](data-intake.md) for datasets.
 - Read [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.
@@ -59,10 +66,12 @@ The Sources stage is complete when the available inputs have been reviewed, the 
 
 Setup creates the shared source index at \`sources/README.md\`. The index lists each source’s ID and review status, with links to the original file and its source notes. Evidence intake adds entries for originals, and Data intake adds entries for datasets.
 
+The main agent gathers source context in [Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources), registers originals, and handles questions and approvals with the reporter. If you’re a sub-agent, follow [Review and cite originals](#review-and-cite-originals) and return your findings and follow-up questions to the main agent.
+
 1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check \`originals/\` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
-2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
+2. Record the context gathered in Sources, including who created or supplied the file, how the reporter obtained it, and any source links. Mark unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
 3. The main agent follows the [review assignment in Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources) for each original, using the review instructions below. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
-4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
+4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. The main agent asks the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
 
 ## Review and cite originals
 
