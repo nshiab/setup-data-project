@@ -4,19 +4,15 @@
 
 **Goal:** Resolve the file conflict with the user and keep the source records current.
 
-Show the user the conflicting path and wait for their choice before changing either file.
+Show the user the conflicting path and ask which option they want. Wait for their choice before changing either file.
 
-When the path matches an entry in the index, ask the user which option they want.
+- **Skip the import.** If the user confirms it’s the same copy, leave the files and source records as they are.
+- **Replace the old file.** Save the incoming file in place of the old one. If the old file was indexed, remove its entry, source notes, evidence records, and search data from the active investigation. After intake, recheck any findings and outputs that used the old file and update `methodology/methodology.md`.
+- **Keep both files.** Keep the old file and agree on an unused name for the incoming file. Save the incoming file under that name.
 
-- **Skip the import.** If the user confirms it’s the same copy, keep the existing source ID and update its recorded paths if it moved.
-- **Rename the old file as a dated version.** Rename the old file to an unused dated filename agreed with the user. Keep its source ID and update its path in the index and other records. Save the incoming file under its original name.
-- **Rename the incoming file.** Agree on an unused filename with the user and save the incoming file under that name. Keep the existing file and its source ID.
+If the old file was already overwritten and the user wants to keep both, ask for the earlier copy before proceeding.
 
-If a different file occupies the path without an index entry, ask whether to replace it or skip the import.
-
-If the indexed file was already overwritten and the user wants to keep both versions, ask for the earlier copy before proceeding.
-
-Give any newly imported file a new source ID and process it using the intake steps in [Sources](sources.md).
+For either option that imports the incoming file, give it a new source ID and process it using the intake steps in [Sources](sources.md).
 
 The conflict is resolved when the user’s choice has been carried out and the index and any affected records reflect it.
 
