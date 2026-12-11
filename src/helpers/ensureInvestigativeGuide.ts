@@ -45,7 +45,7 @@ Start with material shared by the user.
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
 
-Check each file against the source index at \`sources/README.md\` using its path relative to \`sda/data/\`, such as \`permits/2024.csv\`. A source ID is a stable, unique label such as \`S001\` that identifies the source in its notes and citations. If you find a match, confirm with the user that it’s the same copy and reuse its ID. If the same file moves, keep its ID and update its path wherever it’s recorded.
+Check each file against the source index at \`sources/README.md\` using its path relative to \`sda/data/\`. A source ID is a stable, unique label such as \`S001\` that identifies the source in its notes and citations. If you find a match, confirm with the user that it’s the same copy and reuse its ID. If the same file moves, keep its ID and update its path wherever it’s recorded.
 
 If the intended save path already contains a different file, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}) before importing it.
 
