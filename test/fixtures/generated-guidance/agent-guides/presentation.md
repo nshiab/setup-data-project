@@ -19,11 +19,11 @@ If work on the presentation calls for a change to a research question, indicator
 
 ## Verification
 
-Before handing off any presentation output, run `npm run sda:test`. If you changed the analysis code, rerun it with `npm run sda` and confirm the results still match the verified findings. If the results differ, return to [Data processing](data-processing.md) to find the cause.
+Before handing off any presentation output, run `npm run sda:test`. If you changed the analysis code, rerun it with `npm run sda` and confirm the results still match the verified findings. If the results differ, return to [Data processing](data-processing.md) to find the cause. Check that the findings, labels, figures, and links match the verified results and supporting materials.
 
 Update **Output** in `methodology/methodology.md` with links, paths, or commands the user can use to access the verified deliverables.
 
-Presentation is complete when the agreed output has been built and checked in its delivery format, any findings, labels, figures, and links match the verified results and supporting materials, and the user is satisfied with the output.
+Presentation is complete when the agreed output has been built and checked in its delivery format, the user is satisfied with it, and the final deliverables are recorded under **Output** in `methodology/methodology.md`.
 
 ## Terminal output
 

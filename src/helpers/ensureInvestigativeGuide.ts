@@ -69,7 +69,7 @@ If no embedding model is configured at first intake, ask the reporter whether th
 
 ## Continue to Methodology
 
-For a new investigation, open the [Methodology guide](methodology.md) when the required sources are ready or the reporter has agreed to proceed with documented gaps.`,
+Evidence intake is complete when the required sources are ready (or the reporter has agreed to proceed with gaps) and the source context and review limits are recorded in \`methodology/methodology.md\`. For a new investigation, continue to the [Methodology guide](methodology.md).`,
     createContent: (section) => `# Evidence intake guide\n\n${section}`,
   });
 

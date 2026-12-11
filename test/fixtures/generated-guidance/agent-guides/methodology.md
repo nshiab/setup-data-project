@@ -40,6 +40,6 @@ Write `methodology/methodology.md` as a standalone report in concise, accurate, 
 
 When the user asks a question about the methodology, check `methodology/methodology.md`, the analysis code, relevant documentation, and any project outputs related to the question. Answer the question directly using what you verified in those sources. If the sources disagree, explain where they differ and what you can confirm. When making an agreed correction, update the affected code, methodology notes, and outputs together. Rerun the analysis if the correction affects the results.
 
-Methodology is complete when the sources and their context are documented, the user has agreed on the research questions and any indicators, and the user knows the planned methods and their limitations. Then open the [Data processing guide](data-processing.md).
+Methodology is complete when the user has agreed to the plan and the research questions, any indicators, methods, and limitations are recorded in `methodology/methodology.md`. Then open the [Data processing guide](data-processing.md).
 
 <!-- setup-data-project:guide-methodology:end / End of generated section. -->

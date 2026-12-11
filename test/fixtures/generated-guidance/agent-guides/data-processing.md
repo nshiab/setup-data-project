@@ -34,6 +34,6 @@ Update the affected sections of `methodology/methodology.md` as you work. Record
 
 In `methodology/methodology.md`, add a **Findings** subsection under each research question. Answer the question directly and summarize the supporting evidence, including what any indicators show. Use concise, plain language and short paragraphs. If the data supports only a partial answer, say what it can and can’t establish. If there is more than one research question, add or update a **Summary of findings** section near the top of the file. Use a few short bullets in plain language, each stating one main finding. Include a key number or qualification when it matters.
 
-Data processing is complete when the relevant checks pass, the analysis has run successfully, and you have verified and recorded the results. Make sure the user has reviewed the findings and knows about any limitations identified during processing. Open the [Presentation guide](presentation.md) once Methodology and Data processing are complete.
+Data processing is complete when the relevant checks pass, the analysis has run successfully, and the verified results and any material limitations are recorded in `methodology/methodology.md`. Make sure the user has reviewed the findings and knows about any limitations identified during processing. Open the [Presentation guide](presentation.md) once Methodology and Data processing are complete.
 
 <!-- setup-data-project:guide-data-processing:end / End of generated section. -->
