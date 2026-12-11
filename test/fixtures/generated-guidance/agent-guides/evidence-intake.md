@@ -2,7 +2,7 @@
 
 <!-- setup-data-project:guide-evidence-intake:start / Safe to remove if you don't want this generated section. -->
 
-Register, review, and save each new original before using it as evidence.
+**Goal:** Register, review, and save each new original before using it as evidence.
 
 ## Register originals
 

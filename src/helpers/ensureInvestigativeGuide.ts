@@ -24,7 +24,7 @@ export function ensureInvestigativeGuides(directory: string) {
   ensureManagedSection({
     path: join(directory, EVIDENCE_INTAKE_GUIDE_PATH),
     name: INTAKE_SECTION,
-    content: `Register, review, and save each new original before using it as evidence.
+    content: `**Goal:** Register, review, and save each new original before using it as evidence.
 
 ## Register originals
 

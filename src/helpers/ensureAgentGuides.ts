@@ -90,7 +90,7 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
-  const dataIntake = `Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
+  const dataIntake = `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
 ## Collect inputs
 

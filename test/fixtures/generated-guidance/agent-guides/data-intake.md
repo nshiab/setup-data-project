@@ -2,7 +2,7 @@
 
 <!-- setup-data-project:guide-data-intake:start / Safe to remove if you don't want this generated section. -->
 
-Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
+**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
 ## Collect inputs
 
