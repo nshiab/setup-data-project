@@ -96,7 +96,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(existsSync(join(directory, "agent-guides/sda-tips.md"))).toBe(true);
   const sources = readFileSync(join(directory, "agent-guides/sources.md"), "utf8");
   const analysis = readFileSync(join(directory, "agent-guides/analysis.md"), "utf8");
-  for (const path of ["data-intake.md", "evidence-intake.md"]) {
+  for (const path of ["data-intake.md", "evidence-intake.md", "source-replacement.md"]) {
     expect(sources).toContain(`](${path})`);
     expect(existsSync(join(directory, "agent-guides", path)), path).toBe(true);
   }
@@ -107,7 +107,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   const guide = readFileSync(join(directory, "agent-guides/investigative.md"), "utf8");
   const intake = readFileSync(join(directory, "agent-guides/evidence-intake.md"), "utf8");
   expect(intake).toContain("`evidence.duckdb`");
-  expect(intake).toContain("## Source replacement");
+  expect(intake).toContain("](source-replacement.md)");
   expect(intake).toContain("## Confirm corrections");
   expect(intake).toContain("git check-ignore -- <path>");
   expect(guide).toContain("contains(lower(text), 'city council')");

@@ -8,6 +8,7 @@ import { ensureManagedSection, readManagedSection } from "./ensureManagedSection
 
 const EVIDENCE_INTAKE_GUIDE_FILENAME = "evidence-intake.md";
 const INVESTIGATIVE_GUIDE_FILENAME = "investigative.md";
+const SOURCE_REPLACEMENT_GUIDE_FILENAME = "source-replacement.md";
 const SOURCES_GUIDE_FILENAME = "sources.md";
 export const EVIDENCE_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${EVIDENCE_INTAKE_GUIDE_FILENAME}`;
 export const INVESTIGATIVE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${INVESTIGATIVE_GUIDE_FILENAME}`;
@@ -15,6 +16,7 @@ export const SOURCES_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${SOURCES_GUIDE_FILE
 
 const INTAKE_SECTION = "guide-evidence-intake";
 const GUIDE_SECTION = "guide-investigative";
+const SOURCE_REPLACEMENT_SECTION = "guide-source-replacement";
 const SOURCES_SECTION = "guide-sources";
 
 export function hasInvestigativeGuidance(directory: string): boolean {
@@ -45,7 +47,7 @@ Open source links the user shares and look for supporting documentation such as 
 
 Check each file against the source index at \`sources/README.md\` using its path relative to \`sda/data/\`, such as \`permits/2024.csv\`. A source ID is a stable, unique label such as \`S001\` that identifies the source in its notes and citations. If you find a match, confirm with the user that it’s the same copy and reuse its ID. If the same file moves, keep its ID and update its path wherever it’s recorded.
 
-If the intended save path already contains a different file, tell the user and ask whether to give the new file a different name, replace the existing file, or skip the import. Wait for the user’s choice before changing either file. If the user chooses to replace registered evidence, follow [Source replacement](${EVIDENCE_INTAKE_GUIDE_FILENAME}#source-replacement).
+If the intended save path already contains a different file, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}) before importing it.
 
 For each new file you import, reserve a unique ID in the index and create \`sources/<source-id>/\` for its \`summary.md\`. Save the file directly in \`sda/data/\`, preserving its bytes. If you rename it, record its original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
@@ -91,7 +93,7 @@ If you’re a sub-agent, return the findings and any access gaps to the main age
 
 The main agent checks the reviews and confirms the source context in [Sources](${SOURCES_GUIDE_FILENAME}#record-source-context) before updating the database, source notes, and index. On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
 
-Record the original’s SHA-256 checksum with its source ID. If the bytes of a registered original changed, follow [Source replacement](#source-replacement) before updating its evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
+Record the original’s SHA-256 checksum with its source ID. If the checksum of a registered original changed, tell the main agent. The main agent follows [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}) before updating the evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 
 | Table | Records |
 | --- | --- |
@@ -114,16 +116,25 @@ If no embedding model is configured at first intake, ask the user whether they w
 
 When you find manual evidence edits in source Markdown, use Git diffs and the database to identify the change. Show the user the before and after at the original locator, check them against the original when possible, and ask for confirmation before accepting the edit into active evidence. Apply the confirmed change to the database and Markdown, update affected mentions and search data, and rerun or flag affected findings and outputs. Update the affected sections of \`methodology/methodology.md\`.
 
-## Source replacement
-
-When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new copy its own source ID in [Sources](${SOURCES_GUIDE_FILENAME}) before reviewing it. If the user keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the user and ask for the old copy if they want to retain it.
-
-If the user chooses replacement, remove the old file, source folder, index entry, evidence records, and derived search data from the active investigation using the old ID. Recheck identity decisions and active findings that use the old source. Remove decisions that depend on withdrawn mentions or confirm them again using active evidence. Revise or flag affected findings and rerun affected analyses and outputs. Update the affected sections of \`methodology/methodology.md\`. Preserve earlier Git milestones and chat replies. Use the active source registry to check whether a historical citation is still available before relying on it.
-
 ## Return to Sources
 
 Evidence intake is complete when the required originals are ready (or the user has agreed to proceed with gaps) and the index and source notes reflect the reviews and their limits. Return to [Sources](${SOURCES_GUIDE_FILENAME}) for the stage completion check.`,
     createContent: (section) => `# Evidence intake guide\n\n${section}`,
+  });
+
+  ensureManagedSection({
+    path: join(directory, AGENT_GUIDE_DIRECTORY, SOURCE_REPLACEMENT_GUIDE_FILENAME),
+    name: SOURCE_REPLACEMENT_SECTION,
+    content: `**Goal:** Resolve the file conflict with the user and keep the source records current.
+
+Show the user the conflicting path and ask whether to rename the incoming file, replace the existing file, or skip the import. Wait for their choice before changing either file. If the existing file was already overwritten, tell the user and ask for the earlier copy if they choose to keep it.
+
+- **Rename the incoming file.** Agree on an unused name and return to [Sources](${SOURCES_GUIDE_FILENAME}) to import it with a new source ID.
+- **Replace the existing file.** Save the replacement at the approved path. If the previous file was registered, remove its index entry, source notes, evidence records, and search data from the active investigation using its old ID. Use [Sources](${SOURCES_GUIDE_FILENAME}) to register and review the replacement with a new source ID. Recheck affected identity decisions, findings, analyses, and outputs. Record the changes in \`methodology/methodology.md\`.
+- **Skip the import.** Keep the existing source and continue with [Sources](${SOURCES_GUIDE_FILENAME}).
+
+The conflict is resolved when the user’s choice has been carried out and the index and any affected records reflect it.`,
+    createContent: (section) => `# Source replacement\n\n${section}`,
   });
 
   ensureManagedSection({
@@ -153,7 +164,7 @@ For manual edits, follow [Confirm corrections](${EVIDENCE_INTAKE_GUIDE_FILENAME}
 
 ## Source replacement
 
-For changed originals, follow [Source replacement](${EVIDENCE_INTAKE_GUIDE_FILENAME}#source-replacement).`,
+If a registered original has changed, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}).`,
     createContent: (section) => `# Working with evidence\n\n${section}`,
   });
 }

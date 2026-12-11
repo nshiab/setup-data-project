@@ -12,7 +12,7 @@ Open source links the user shares and look for supporting documentation such as 
 
 Check each file against the source index at `sources/README.md` using its path relative to `sda/data/`, such as `permits/2024.csv`. A source ID is a stable, unique label such as `S001` that identifies the source in its notes and citations. If you find a match, confirm with the user that it’s the same copy and reuse its ID. If the same file moves, keep its ID and update its path wherever it’s recorded.
 
-If the intended save path already contains a different file, tell the user and ask whether to give the new file a different name, replace the existing file, or skip the import. Wait for the user’s choice before changing either file. If the user chooses to replace registered evidence, follow [Source replacement](evidence-intake.md#source-replacement).
+If the intended save path already contains a different file, follow [Source replacement](source-replacement.md) before importing it.
 
 For each new file you import, reserve a unique ID in the index and create `sources/<source-id>/` for its `summary.md`. Save the file directly in `sda/data/`, preserving its bytes. If you rename it, record its original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 

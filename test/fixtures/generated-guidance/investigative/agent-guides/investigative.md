@@ -26,6 +26,6 @@ For manual edits, follow [Confirm corrections](evidence-intake.md#confirm-correc
 
 ## Source replacement
 
-For changed originals, follow [Source replacement](evidence-intake.md#source-replacement).
+If a registered original has changed, follow [Source replacement](source-replacement.md).
 
 <!-- setup-data-project:guide-investigative:end / End of generated section. -->

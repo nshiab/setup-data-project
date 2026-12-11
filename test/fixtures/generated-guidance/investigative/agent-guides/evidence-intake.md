@@ -31,7 +31,7 @@ If you’re a sub-agent, return the findings and any access gaps to the main age
 
 The main agent checks the reviews and confirms the source context in [Sources](sources.md#record-source-context) before updating the database, source notes, and index. On first intake, create `evidence.duckdb` in the project root using the full SDA package and `new SimpleDB({ file: "evidence.duckdb" })`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
 
-Record the original’s SHA-256 checksum with its source ID. If the bytes of a registered original changed, follow [Source replacement](#source-replacement) before updating its evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
+Record the original’s SHA-256 checksum with its source ID. If the checksum of a registered original changed, tell the main agent. The main agent follows [Source replacement](source-replacement.md) before updating the evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 
 | Table | Records |
 | --- | --- |
@@ -53,12 +53,6 @@ If no embedding model is configured at first intake, ask the user whether they w
 ## Confirm corrections
 
 When you find manual evidence edits in source Markdown, use Git diffs and the database to identify the change. Show the user the before and after at the original locator, check them against the original when possible, and ask for confirmation before accepting the edit into active evidence. Apply the confirmed change to the database and Markdown, update affected mentions and search data, and rerun or flag affected findings and outputs. Update the affected sections of `methodology/methodology.md`.
-
-## Source replacement
-
-When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new copy its own source ID in [Sources](sources.md) before reviewing it. If the user keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the user and ask for the old copy if they want to retain it.
-
-If the user chooses replacement, remove the old file, source folder, index entry, evidence records, and derived search data from the active investigation using the old ID. Recheck identity decisions and active findings that use the old source. Remove decisions that depend on withdrawn mentions or confirm them again using active evidence. Revise or flag affected findings and rerun affected analyses and outputs. Update the affected sections of `methodology/methodology.md`. Preserve earlier Git milestones and chat replies. Use the active source registry to check whether a historical citation is still available before relying on it.
 
 ## Return to Sources
 
