@@ -1,0 +1,21 @@
+# SDA tips
+
+<!-- setup-data-project:guide-sda-tips:start / Safe to remove if you don't want this generated section. -->
+
+## Library documentation
+
+Before writing or changing code, search the documentation for relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library’s repository.
+
+- [@nshiab/simple-data-analysis](../docs/simple-data-analysis/llms.txt)
+- [@observablehq/plot](../docs/observable-plot/llms.txt)
+
+## SDA methods
+
+Look up methods by what they do. For example, [getRowCount()](../docs/simple-data-analysis/docs/classes/SimpleTable/getRowCount.md) returns the number of rows (`await table.getRowCount()`). Check each method’s signature, options, and return type on its Markdown page in `SimpleDB/` or `SimpleTable/` under `../docs/simple-data-analysis/docs/classes/`.
+
+- **Preview rows in the terminal.** [log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md) shows the first 10 rows by default (`await table.log()`). Pass a number to show fewer or more, as in `await table.log(3)`.
+- **Retrieve rows in JavaScript.** Set a limit for small reads with [getData()](../docs/simple-data-analysis/docs/classes/SimpleTable/getData.md), as in `await table.getData({ limit: 3 })`. An unbounded read can load the entire table into memory.
+- **Run a chain.** Transformation methods such as [filter()](../docs/simple-data-analysis/docs/classes/SimpleTable/filter.md) queue work synchronously. Await an asynchronous method such as `log()` at the end to run the queued work. For example, `await table.filter(condition).log(3)` filters the table and displays up to three of the remaining rows.
+- **Use custom SQL as a last resort.** To get rows back from [customQuery()](../docs/simple-data-analysis/docs/classes/SimpleDB/customQuery.md), use `await sdb.customQuery(sql, { returnData: true })`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.
+
+<!-- setup-data-project:guide-sda-tips:end / End of generated section. -->

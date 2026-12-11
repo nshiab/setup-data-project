@@ -135,11 +135,12 @@ Existing source files, environment values, scripts, tooling configuration,
 and unmanaged documentation are preserved.
 Remove a generated section or its markers to stop updates to that file.
 
-The generated `AGENTS.md` links to four workflow stages. Standard projects start
-with Data intake, and investigative projects start with Evidence intake. Both
-continue through Methodology, Data processing, and Presentation. Projects with
-SDA also link to the SDA tips guide. Investigative projects include guidance on
-searching and citing reviewed evidence.
+The generated `AGENTS.md` links to four workflow stages. Standard projects use
+Data intake, Methodology, Data processing, and Presentation. Investigative
+projects use Sources, Questions, Analysis, and Presentation. Sources links to
+Data intake and Evidence intake. Questions guides qualitative and quantitative
+planning, and Analysis links to evidence search and reproducible calculations.
+Projects with SDA also link to the SDA tips guide.
 
 The agent asks questions and offers choices in chat, handles straightforward file
 processing directly, and records sources, decisions, and results in

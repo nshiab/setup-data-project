@@ -106,6 +106,7 @@ async function startSdaProjectForUpgrade() {
 
 const investigativeGuide = "agent-guides/investigative.md";
 const evidenceIntakeGuide = "agent-guides/evidence-intake.md";
+const sourcesGuide = "agent-guides/sources.md";
 
 test("the packaged CLI starts a fresh investigation", async () => {
   const setup = await setupCliFixture(join(dirname(runner), "main.mjs"));
@@ -115,7 +116,7 @@ test("the packaged CLI starts a fresh investigation", async () => {
 
   expect(existsSync(join(project, ".git", "HEAD"))).toBe(true);
   expect(existsSync(join(project, "sources/README.md"))).toBe(true);
-  expect(readFileSync(join(project, "AGENTS.md"), "utf8")).toContain(`](${investigativeGuide})`);
+  expect(readFileSync(join(project, "AGENTS.md"), "utf8")).toContain(`](${sourcesGuide})`);
 });
 
 test("an SDA project upgrades in place and keeps its work on an investigative rerun", async () => {
@@ -197,7 +198,7 @@ writeFileSync("sda/output/total.txt", \`\${process.env.SDA_UPGRADE_TEST_DISTRICT
   expect(existsSync("sources/README.md")).toBe(true);
   expect(existsSync(investigativeGuide)).toBe(true);
   const agents = readFileSync("AGENTS.md", "utf8");
-  expect(agents).toContain(`](${investigativeGuide})`);
+  expect(agents).toContain(`](${sourcesGuide})`);
   expect(agents.startsWith(customRules)).toBe(true);
   expect(agents.endsWith(closingNotes)).toBe(true);
   expect(
@@ -246,7 +247,7 @@ test("an investigative upgrade makes its guide discoverable with custom project 
 
   const customIndex = "# Reporter source index\n";
   writeFileSync("sources/README.md", customIndex);
-  expect(upgrade()).toContain(evidenceIntakeGuide);
+  expect(upgrade()).toContain(sourcesGuide);
   expect(readFileSync("sources/README.md", "utf8")).toBe(customIndex);
 }, 15000);
 

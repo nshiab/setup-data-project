@@ -4,11 +4,12 @@ import {
   DATA_INTAKE_GUIDE_PATH,
   ensureAgentGuides,
 } from "./ensureAgentGuides.ts";
+import { ensureInvestigativeGuides, SOURCES_GUIDE_PATH } from "./ensureInvestigativeGuide.ts";
 import {
-  EVIDENCE_INTAKE_GUIDE_PATH,
-  ensureInvestigativeGuides,
-  INVESTIGATIVE_GUIDE_PATH,
-} from "./ensureInvestigativeGuide.ts";
+  ANALYSIS_GUIDE_PATH,
+  ensureInvestigativeWorkflow,
+  QUESTIONS_GUIDE_PATH,
+} from "./ensureInvestigativeWorkflow.ts";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import type { Runtime } from "./getRuntime.ts";
 export function ensureAgents(
@@ -22,6 +23,7 @@ export function ensureAgents(
   if (investigative) {
     prepareGuides();
     ensureInvestigativeGuides(directory);
+    ensureInvestigativeWorkflow(directory);
   }
 
   ensureManagedSection({
@@ -34,18 +36,28 @@ export function ensureAgents(
 }
 
 function projectInstructions(run: string, investigative: boolean) {
-  const intakeStage = investigative ? "Evidence intake" : "Data intake";
-  const evidenceGuidance = investigative
-    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) to search reviewed evidence and answer questions with citations.\n\n`
-    : "";
+  const stagesBeforePresentation = investigative
+    ? [
+        `[Sources](${SOURCES_GUIDE_PATH}). Collect datasets and other original materials, review them, and record their context and coverage.`,
+        `[Questions](${QUESTIONS_GUIDE_PATH}). Agree on what to find out and how to answer each qualitative or quantitative question.`,
+        `[Analysis](${ANALYSIS_GUIDE_PATH}). Search reviewed evidence or run calculations, then verify the answers.`,
+      ]
+    : [
+        `[Data intake](${DATA_INTAKE_GUIDE_PATH}). Save source data and documentation in \`sda/data/\` and confirm what each dataset represents.`,
+        `[Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Agree on research questions and plan how to answer them with the available sources.`,
+        `[Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md). Prepare data, run the analysis, and verify the findings.`,
+      ];
   const stages = [
-    investigative
-      ? `[${intakeStage}](${EVIDENCE_INTAKE_GUIDE_PATH}). Register and review original files shared in chat or added to \`sda/data/\`. Save the reviewed evidence in the database and update the source index.`
-      : `[${intakeStage}](${DATA_INTAKE_GUIDE_PATH}). Save source data and documentation in \`sda/data/\` and confirm what each dataset represents.`,
-    `[Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Agree on research questions and plan how to answer them with the available sources.`,
-    `[Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md). Prepare data, run the analysis, and verify the findings.`,
+    ...stagesBeforePresentation,
     `[Presentation](${AGENT_GUIDE_DIRECTORY}/presentation.md). Agree on the output format, build it, and verify it against the findings.`,
   ];
+  const stageLabels = investigative
+    ? "**Sources:**, **Questions:**, **Analysis:**"
+    : "**Data intake:**, **Methodology:**, **Data processing:**";
+  const analysisStage = investigative ? "Analysis" : "Data processing";
+  const standaloneGuidance = investigative
+    ? "For a focused question or a standalone file task, use Sources for any new inputs, then go directly to Analysis and deliver the requested answer or output."
+    : "For standalone requests such as cleaning, formatting, or converting a file, use Data intake for any new inputs, then go directly to Data processing and deliver the requested output.";
   return `## General rules
 
 Keep chat replies and progress updates concise and easy to scan. Use short, direct sentences and paragraphs. Prefer short bullets for distinct points and compact tables for comparisons.
@@ -68,9 +80,9 @@ When uncertainty could affect the work, check the available evidence. If uncerta
 
 When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **${intakeStage}:**, **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use ${stageLabels}, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
-> **Data processing:** How should we count rows with no region in the regional totals?
+> **${analysisStage}:** How should we count rows with no region in the regional totals?
 >
 > A [Recommended] - Count them in an “Unknown” group.\\
 > B - Exclude them from the regional totals and report how many were excluded.
@@ -85,9 +97,9 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 ## Workflow
 
-${evidenceGuidance}When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
+When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
 ${stages.map((stage, index) => `${index + 1}. ${stage}`).join("\n")}
 
-For standalone requests such as cleaning, formatting, or converting a file, ${investigative ? "start with Data processing" : "use Data intake for any new inputs, then go directly to Data processing"} and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`;
+${standaloneGuidance} Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`;
 }

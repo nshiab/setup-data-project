@@ -24,9 +24,9 @@ When uncertainty could affect the work, check the available evidence. If uncerta
 
 When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Evidence intake:**, **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Sources:**, **Questions:**, **Analysis:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
-> **Data processing:** How should we count rows with no region in the regional totals?
+> **Analysis:** How should we count rows with no region in the regional totals?
 >
 > A [Recommended] - Count them in an “Unknown” group.\
 > B - Exclude them from the regional totals and report how many were excluded.
@@ -41,15 +41,13 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 ## Workflow
 
-Read the [Investigative guide](agent-guides/investigative.md) to search reviewed evidence and answer questions with citations.
-
 When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
-1. [Evidence intake](agent-guides/evidence-intake.md). Register and review original files shared in chat or added to `sda/data/`. Save the reviewed evidence in the database and update the source index.
-2. [Methodology](agent-guides/methodology.md). Agree on research questions and plan how to answer them with the available sources.
-3. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
+1. [Sources](agent-guides/sources.md). Collect datasets and other original materials, review them, and record their context and coverage.
+2. [Questions](agent-guides/questions.md). Agree on what to find out and how to answer each qualitative or quantitative question.
+3. [Analysis](agent-guides/analysis.md). Search reviewed evidence or run calculations, then verify the answers.
 4. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
 
-For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
+For a focused question or a standalone file task, use Sources for any new inputs, then go directly to Analysis and deliver the requested answer or output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
 
 <!-- setup-data-project:agents:end / End of generated section. -->

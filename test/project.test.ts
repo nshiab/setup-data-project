@@ -200,25 +200,31 @@ test("SDA and investigative projects share general rules and use their own workf
   const standardRules = standard.split("\n## Workflow\n")[0];
   const investigativeRules = investigation.split("\n## Workflow\n")[0];
   expect(investigativeRules).toContain(
-    "Use **Evidence intake:**, **Methodology:**, **Data processing:**, or **Presentation:**.",
+    "Use **Sources:**, **Questions:**, **Analysis:**, or **Presentation:**.",
   );
-  expect(investigativeRules.replace("**Evidence intake:**", "**Data intake:**")).toBe(
-    standardRules,
-  );
+  expect(
+    investigativeRules
+      .replace("**Sources:**", "**Data intake:**")
+      .replace("**Questions:**", "**Methodology:**")
+      .replaceAll("**Analysis:**", "**Data processing:**"),
+  ).toBe(standardRules);
   expect(standard).toContain("1. [Data intake](agent-guides/data-intake.md)");
   expect(existsSync("standard/agent-guides/data-intake.md")).toBe(true);
   expect(standard).not.toContain("](agent-guides/investigative.md)");
   expect(standard).not.toContain("](agent-guides/evidence-intake.md)");
   expect(existsSync("standard/agent-guides/evidence-intake.md")).toBe(false);
-  expect(investigation).toContain("](agent-guides/investigative.md)");
-  expect(investigation).toContain("1. [Evidence intake](agent-guides/evidence-intake.md)");
+  expect(existsSync("standard/agent-guides/sources.md")).toBe(false);
+  expect(investigation).toContain("1. [Sources](agent-guides/sources.md)");
+  expect(investigation).toContain("2. [Questions](agent-guides/questions.md)");
+  expect(investigation).toContain("3. [Analysis](agent-guides/analysis.md)");
+  expect(investigation).toContain("4. [Presentation](agent-guides/presentation.md)");
+  expect(investigation).not.toContain("](agent-guides/investigative.md)");
+  expect(investigation).not.toContain("](agent-guides/evidence-intake.md)");
   expect(investigation).not.toContain("](agent-guides/data-intake.md)");
-  expect(existsSync("investigation/agent-guides/data-intake.md")).toBe(false);
+  expect(existsSync("investigation/agent-guides/data-intake.md")).toBe(true);
+  expect(existsSync("investigation/agent-guides/methodology.md")).toBe(false);
   expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).toBe(
     readFileSync("investigation/agent-guides/sda-tips.md", "utf8"),
-  );
-  expect(readFileSync("investigation/agent-guides/investigative.md", "utf8")).toContain(
-    "](sda-tips.md)",
   );
 });
 
