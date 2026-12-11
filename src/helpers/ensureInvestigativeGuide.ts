@@ -44,7 +44,7 @@ Use one intake guide per file. When sub-agents are available, assign one per fil
 
 ## Record source context
 
-Use the source index at \`sources/README.md\` and the linked source notes to keep track of available datasets and other originals. Add sources to \`methodology/methodology.md\` when they are selected to answer a question.
+Track all available sources in the source index at \`sources/README.md\` and its linked notes. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
 
 The Sources stage is complete when the available inputs have been reviewed, the reporter has agreed to proceed with any remaining gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
     createContent: (section) => `# Sources\n\n${section}`,
