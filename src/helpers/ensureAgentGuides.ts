@@ -180,7 +180,7 @@ You can suggest these outputs to the user:
 
 - **Terminal output.** Answers and tables in the terminal, with optional static charts or maps.
 - **Markdown document.** Findings in \`methodology/methodology.md\` with supporting static charts or tables.
-- **Website.** A web page, dashboard, or interactive visualization. If the user chooses this format, open the [Website guide](website.md).
+- **Website.** A web page, dashboard, or interactive visualization.
 - **Other.** Another format that suits the user’s needs.
 
 Create charts when they help explain the data, a calculation, or a finding. Save static charts as \`.png\` files unless the user requests another format.
@@ -201,7 +201,11 @@ Have the analysis script print a block for each question. Start with a heading s
 
 ## Markdown document
 
-Use \`methodology/methodology.md\` as the deliverable. Keep its existing content and add charts or tables to each question’s **Findings** subsection where helpful. Have the analysis script save any embedded figures to \`methodology/figures/\`. Start relative image paths with \`figures/\`, as in \`![Chart description](figures/chart.png)\`.`;
+Use \`methodology/methodology.md\` as the deliverable. Keep its existing content and add charts or tables to each question’s **Findings** subsection where helpful. Have the analysis script save any embedded figures to \`methodology/figures/\`. Start relative image paths with \`figures/\`, as in \`![Chart description](figures/chart.png)\`.
+
+## Website
+
+If the user chooses this format, open the [Website guide](website.md).`;
   const website = `Base the website’s copy on the content of \`methodology/methodology.md\`. If the website needs an indicator, calculation, or finding the document doesn’t cover, discuss it with the user and follow the [Presentation guide](presentation.md) for revisiting Methodology or Data processing.
 
 ## Layout and approval
