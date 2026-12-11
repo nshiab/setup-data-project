@@ -23,6 +23,8 @@ Return to [Sources](sources.md) to review new or revised material. Return to [Qu
 
 In `methodology/methodology.md`, record each answer under its question’s **Findings**. Include supporting citations, verification results, and limitations that affect the answer. For a focused lookup or standalone file task, add a short note with the result, how you checked it, and any relevant citation.
 
+Update **Sources** and the relevant **Method** if the inputs used to answer a question differ from the plan. For a focused question, add the sources used in the answer and link to their notes.
+
 This stage is complete when each question has a verified answer or a recorded reason it remains open, and the findings, citations, and limitations are in `methodology/methodology.md`. For a planned deliverable, continue to [Presentation](presentation.md).
 
 <!-- setup-data-project:guide-analysis:end / End of generated section. -->

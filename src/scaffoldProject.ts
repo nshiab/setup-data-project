@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { lstatSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createFolderStructure } from "./helpers/createFolderStructure.ts";
+import { DATA_INTAKE_GUIDE_PATH } from "./helpers/ensureAgentGuides.ts";
 import { ensureAgents } from "./helpers/ensureAgents.ts";
 import { ensureEnvFile } from "./helpers/ensureEnvFile.ts";
 import { ensureGitignore } from "./helpers/ensureGitignore.ts";
@@ -56,9 +57,9 @@ export function scaffoldProject(
         index,
         `# Source index
 
-Record each source ID and review status, with links to its original file in \`sda/data/\` and its source notes.
+Record each dataset or other original here with its source ID, review status, and links to its file in \`sda/data/\` and its source notes.
 
-See the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}) to register and review new sources.
+For datasets, follow the [Data intake guide](../${DATA_INTAKE_GUIDE_PATH}). For other originals, follow the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}).
 `,
         { flag: "wx" },
       );

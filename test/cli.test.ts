@@ -75,6 +75,8 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   const sourceIndex = readFileSync(join(directory, "sources/README.md"), "utf8");
   expect(sourceIndex).toContain("# Source index");
   expect(sourceIndex).toContain("`sda/data/`");
+  expect(sourceIndex).toContain("[Data intake guide](../agent-guides/data-intake.md)");
+  expect(sourceIndex).toContain("[Evidence intake guide](../agent-guides/evidence-intake.md)");
   expect(existsSync(join(directory, "sda/data"))).toBe(true);
   expect(existsSync(join(directory, "originals"))).toBe(false);
   expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);

@@ -15,8 +15,8 @@ Use one intake guide per file.
 
 ## Record source context
 
-Update **Sources** in `methodology/methodology.md` with confirmed provenance and scope, local paths, supporting documentation, and any gaps the reporter agreed to work with.
+Use the source index at `sources/README.md` and the linked source notes to keep track of available datasets and other originals. Add sources to `methodology/methodology.md` when they are selected to answer a question.
 
-The Sources stage is complete when the available inputs have been reviewed for their intended use, the reporter has agreed to proceed with any remaining gaps, and the source context and gaps are recorded in `methodology/methodology.md`. For a new investigation, continue to [Questions](questions.md). For a focused question or standalone file task, continue to [Analysis](analysis.md).
+The Sources stage is complete when the available inputs have been reviewed, the reporter has agreed to proceed with any remaining gaps, and the index and source notes are up to date. For a new investigation, continue to [Questions](questions.md). For a focused question or standalone file task, continue to [Analysis](analysis.md).
 
 <!-- setup-data-project:guide-sources:end / End of generated section. -->

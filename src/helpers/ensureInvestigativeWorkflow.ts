@@ -13,7 +13,7 @@ export function ensureInvestigativeWorkflow(directory: string) {
 
 ## Agree on the questions
 
-Build on what the reporter wants to find out and the source context recorded in \`methodology/methodology.md\`. Agree on the people, places, periods, or events each question covers. Break a broad question into parts when each part needs a different check. Plan each question separately and use both approaches below when the answer needs both interpretation and measurement.
+Build on what the reporter wants to find out. Use the index at \`sources/README.md\` and its linked notes to see what material is available. Agree on the people, places, periods, or events each question covers. Break a broad question into parts when each part needs a different check. Plan each question separately and use both approaches below when the answer needs both interpretation and measurement.
 
 ## Qualitative questions
 
@@ -29,7 +29,9 @@ If a gap limits the answer, explain what the available sources can support and a
 
 In \`methodology/methodology.md\`, give each question its own numbered heading, such as \`Question 1\`. Keep its wording consistent across outputs. Under **Method**, record the relevant sources and fields, the approach, and how you will verify the answer. Use **Indicators** for agreed measures and **Limitations** for gaps, uncertainties, and their effects on the answer.
 
-This stage is complete when the reporter has agreed to each question and its approach and the plan and limitations are recorded in \`methodology/methodology.md\`. Continue to [Analysis](analysis.md).`,
+In the methodology’s **Sources** section, list only the sources selected for an agreed question. Link to their source notes for provenance, coverage, and other details.
+
+This stage is complete when the reporter has agreed to each question and its approach, and the plan, selected sources, and limitations are recorded in \`methodology/methodology.md\`. Continue to [Analysis](analysis.md).`,
     createContent: (section) => `# Questions\n\n${section}`,
   });
 
@@ -56,6 +58,8 @@ Return to [Sources](sources.md) to review new or revised material. Return to [Qu
 ## Record the findings
 
 In \`methodology/methodology.md\`, record each answer under its question’s **Findings**. Include supporting citations, verification results, and limitations that affect the answer. For a focused lookup or standalone file task, add a short note with the result, how you checked it, and any relevant citation.
+
+Update **Sources** and the relevant **Method** if the inputs used to answer a question differ from the plan. For a focused question, add the sources used in the answer and link to their notes.
 
 This stage is complete when each question has a verified answer or a recorded reason it remains open, and the findings, citations, and limitations are in \`methodology/methodology.md\`. For a planned deliverable, continue to [Presentation](presentation.md).`,
     createContent: (section) => `# Analysis\n\n${section}`,

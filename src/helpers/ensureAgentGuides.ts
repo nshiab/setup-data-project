@@ -90,17 +90,27 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
+  const standardIntakeNotes = `Keep a **Sources** section near the top of \`methodology/methodology.md\`. As the user provides or confirms source details, record who collected or supplied each dataset, how it was obtained, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps that affect the work.
+
+For a standalone file task, resolve any uncertainty about the inputs that affects the request. Once the inputs are saved and the relevant source details are recorded in the methodology, continue to the [Data processing guide](data-processing.md).
+
+`;
+  const finishDataIntake = investigative
+    ? `## Save source notes
+
+Check the source index at \`sources/README.md\` for the dataset. Reuse its source ID if it already has an entry. Otherwise, assign an ID unique across the index. Give the dataset a short description and review status in the index, with links to the saved file and \`sources/<source-id>/summary.md\`.
+
+In the summary, record who collected or supplied the dataset, how the reporter obtained it, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps or limits. Update the notes as the reporter provides or confirms source details.
+
+Data intake is complete when the inputs are saved, the reporter has confirmed what each dataset represents or agreed to proceed with gaps, and the index and source notes are up to date. Return to [Sources](sources.md) for the stage completion check.`
+    : `Data intake is complete when the inputs are saved, the user has confirmed what each dataset represents or agreed to proceed with gaps, and the source details and any gaps are recorded in \`methodology/methodology.md\`. Then open the [Methodology guide](methodology.md).`;
   const dataIntake = `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
 ## Collect inputs
 
 Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
 
-Keep a **Sources** section near the top of \`methodology/methodology.md\`. As the user provides or confirms source details, record who collected or supplied each dataset, how it was obtained, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps that affect the work.
-
-For a standalone file task, resolve any uncertainty about the inputs that affects the request. Once the inputs are saved and the relevant source details are recorded in the methodology, continue to ${investigative ? "[Sources](sources.md)" : "the [Data processing guide](data-processing.md)"}.
-
-Ask the source questions that matter for the task and that the user hasn’t already answered.
+${investigative ? "" : standardIntakeNotes}Ask the source questions that matter for the task and that the user hasn’t already answered.
 
 - How did you get this copy of the data?
 - Who collected or published it?
@@ -115,7 +125,7 @@ Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGui
 
 Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
 
-Data intake is complete when the inputs are saved, the user has confirmed what each dataset represents or agreed to proceed with gaps, and the source details and any gaps are recorded in \`methodology/methodology.md\`. ${investigative ? "Return to [Sources](sources.md) for the stage completion check." : "Then open the [Methodology guide](methodology.md)."}`;
+${finishDataIntake}`;
   const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
 
 Start with the source context recorded during intake in \`methodology/methodology.md\`. If you need new material, follow the intake guide linked in \`AGENTS.md\`.

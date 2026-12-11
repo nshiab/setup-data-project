@@ -6,7 +6,7 @@
 
 ## Register originals
 
-Setup creates the source index at `sources/README.md`. It lists each registered original’s source ID and review status, with links to the original file and its source notes.
+Setup creates the shared source index at `sources/README.md`. The index lists each source’s ID and review status, with links to the original file and its source notes. Evidence intake adds entries for originals, and Data intake adds entries for datasets.
 
 1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check `originals/` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to `sda/data/<source-id>/<filename>`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
@@ -38,8 +38,6 @@ Use `source_id`, `evidence_id`, and `mention_id` as the keys for their respectiv
 
 Write `sources/<source-id>/summary.md` with the source description, context, summary, cited evidence, and review limits. Add `transcript.md` and `timeline.md` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
 
-In the **Sources** section near the top of `methodology/methodology.md`, summarize the source context confirmed with the reporter, the evidence coverage, and gaps or review limits that affect the investigation. Link to `sources/README.md` for the source records and update the summary as sources are reviewed.
-
 Before staging evidence-related changes, verify each private path with `git check-ignore -- <path>`, including database spill files under `evidence.duckdb.tmp/`. Stage the intended files by name and flag any private path that Git does not report as ignored.
 
 ## Configure embeddings
@@ -58,6 +56,6 @@ If the reporter chooses replacement, remove the old file, source folder, index e
 
 ## Return to Sources
 
-Evidence intake is complete when the required originals are ready (or the reporter has agreed to proceed with gaps) and the source context and review limits are recorded in `methodology/methodology.md`. Return to [Sources](sources.md) for the stage completion check.
+Evidence intake is complete when the required originals are ready (or the reporter has agreed to proceed with gaps) and the index and source notes reflect the reviews and their limits. Return to [Sources](sources.md) for the stage completion check.
 
 <!-- setup-data-project:guide-evidence-intake:end / End of generated section. -->
