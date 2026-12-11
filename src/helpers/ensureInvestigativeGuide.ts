@@ -35,24 +35,18 @@ export function ensureInvestigativeGuides(directory: string) {
 
 ## Collect and review sources
 
-Start with material shared by the reporter and files in \`sda/data/\`. Ask the reporter for missing material or context that affects the work.
+Start with material shared by the reporter.
 
-Use one intake guide per file.
+Use one intake guide per file. When sub-agents are available, assign one per file and give each the relevant intake guide.
 
 - Read [Data intake](data-intake.md) for datasets.
 - Read [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.
-
-## Assign reviews
-
-When sub-agents are available, assign one to each source, whether it’s a dataset or another original. Reuse any reviewer already assigned to that source. Run reviews in parallel as slots open. Give each reviewer the source, relevant reporter context, and the inspection instructions from the matching intake guide. Ask for findings, citations or record identifiers where applicable, and any review limits. If delegation is unavailable, review the source directly when you can inspect it.
-
-The main agent checks the reviews for coverage and usable citations, then writes the source notes, index, and any evidence database updates.
 
 ## Record source context
 
 Use the source index at \`sources/README.md\` and the linked source notes to keep track of available datasets and other originals. Add sources to \`methodology/methodology.md\` when they are selected to answer a question.
 
-The Sources stage is complete when the available inputs have been reviewed, the reporter has agreed to proceed with any remaining gaps, and the index and source notes are up to date. For a new investigation, continue to [Questions](questions.md). For a focused question or standalone file task, continue to [Analysis](analysis.md).`,
+The Sources stage is complete when the available inputs have been reviewed, the reporter has agreed to proceed with any remaining gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
     createContent: (section) => `# Sources\n\n${section}`,
   });
 
@@ -67,7 +61,7 @@ Setup creates the shared source index at \`sources/README.md\`. The index lists 
 
 1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check \`originals/\` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
-3. The main agent follows [Assign reviews](${SOURCES_GUIDE_FILENAME}#assign-reviews) for each original, using the review instructions below. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
+3. The main agent follows the [review assignment in Sources](${SOURCES_GUIDE_FILENAME}#collect-and-review-sources) for each original, using the review instructions below. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
 4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
 
 ## Review and cite originals
@@ -82,7 +76,7 @@ Split long text into passages at paragraphs, sentences, or speaker turns. Aim fo
 
 ## Save the review
 
-On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+The main agent checks the reviews before updating the database, source notes, and index. On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
 
 | Table | Records |
 | --- | --- |

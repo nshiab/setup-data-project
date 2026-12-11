@@ -48,6 +48,6 @@ When starting a new investigation, acknowledge the user’s goal and briefly out
 3. [Analysis](agent-guides/analysis.md). Search reviewed evidence or run calculations, then verify the answers.
 4. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
 
-For a focused question or a standalone file task, use Sources for any new inputs, then go directly to Analysis and deliver the requested answer or output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
+For a focused question or standalone file task, use Sources for any new inputs. Use Questions to record a brief plan in `methodology/methodology.md` before starting Analysis. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
 
 <!-- setup-data-project:agents:end / End of generated section. -->

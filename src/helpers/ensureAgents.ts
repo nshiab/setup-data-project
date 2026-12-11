@@ -56,7 +56,7 @@ function projectInstructions(run: string, investigative: boolean) {
     : "**Data intake:**, **Methodology:**, **Data processing:**";
   const analysisStage = investigative ? "Analysis" : "Data processing";
   const standaloneGuidance = investigative
-    ? "For a focused question or a standalone file task, use Sources for any new inputs, then go directly to Analysis and deliver the requested answer or output."
+    ? "For a focused question or standalone file task, use Sources for any new inputs. Use Questions to record a brief plan in `methodology/methodology.md` before starting Analysis."
     : "For standalone requests such as cleaning, formatting, or converting a file, use Data intake for any new inputs, then go directly to Data processing and deliver the requested output.";
   return `## General rules
 

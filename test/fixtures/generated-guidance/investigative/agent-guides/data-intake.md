@@ -19,7 +19,7 @@ Ask for any missing datasets the user mentioned or supporting documentation they
 
 ## Confirm what the data contains
 
-The main agent follows [Assign reviews](sources.md#assign-reviews) for dataset inspection.
+The main agent follows the [review assignment in Sources](sources.md#collect-and-review-sources) for dataset inspection.
 
 Inspect the available datasets and documentation. Read [SDA tips](sda-tips.md) for guidance on using the library. Load tabular files ([loadData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadData.md)) or geospatial files ([loadGeoData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadGeoData.md)) and preview a few rows ([log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md)).
 
@@ -29,7 +29,7 @@ Give the user a brief, plain-language overview of each dataset. Describe what a 
 
 ## Save source notes
 
-Check the source index at `sources/README.md` for the dataset. Reuse its source ID if it already has an entry. Otherwise, assign an ID unique across the index. Give the dataset a short description and review status in the index, with links to the saved file and `sources/<source-id>/summary.md`.
+As the main agent, check the source index at `sources/README.md` for the dataset. Reuse its source ID if it already has an entry. Otherwise, assign an ID unique across the index. Give the dataset a short description and review status in the index, with links to the saved file and `sources/<source-id>/summary.md`.
 
 In the summary, record who collected or supplied the dataset, how the reporter obtained it, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps or limits. Update the notes as the reporter provides or confirms source details.
 

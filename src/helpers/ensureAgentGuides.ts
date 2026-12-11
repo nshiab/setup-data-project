@@ -98,7 +98,7 @@ For a standalone file task, resolve any uncertainty about the inputs that affect
   const finishDataIntake = investigative
     ? `## Save source notes
 
-Check the source index at \`sources/README.md\` for the dataset. Reuse its source ID if it already has an entry. Otherwise, assign an ID unique across the index. Give the dataset a short description and review status in the index, with links to the saved file and \`sources/<source-id>/summary.md\`.
+As the main agent, check the source index at \`sources/README.md\` for the dataset. Reuse its source ID if it already has an entry. Otherwise, assign an ID unique across the index. Give the dataset a short description and review status in the index, with links to the saved file and \`sources/<source-id>/summary.md\`.
 
 In the summary, record who collected or supplied the dataset, how the reporter obtained it, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps or limits. Update the notes as the reporter provides or confirms source details.
 
@@ -121,7 +121,7 @@ Ask for any missing datasets the user mentioned or supporting documentation they
 
 ## Confirm what the data contains
 
-${investigative ? "The main agent follows [Assign reviews](sources.md#assign-reviews) for dataset inspection.\n\n" : ""}Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
+${investigative ? "The main agent follows the [review assignment in Sources](sources.md#collect-and-review-sources) for dataset inspection.\n\n" : ""}Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
 
 Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
 

@@ -10,7 +10,7 @@ Setup creates the shared source index at `sources/README.md`. The index lists ea
 
 1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check `originals/` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to `sda/data/<source-id>/<filename>`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
-3. The main agent follows [Assign reviews](sources.md#assign-reviews) for each original, using the review instructions below. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
+3. The main agent follows the [review assignment in Sources](sources.md#collect-and-review-sources) for each original, using the review instructions below. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
 4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
 
 ## Review and cite originals
@@ -25,7 +25,7 @@ Split long text into passages at paragraphs, sentences, or speaker turns. Aim fo
 
 ## Save the review
 
-On first intake, create `evidence.duckdb` in the project root using the full SDA package and `new SimpleDB({ file: "evidence.duckdb" })`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+The main agent checks the reviews before updating the database, source notes, and index. On first intake, create `evidence.duckdb` in the project root using the full SDA package and `new SimpleDB({ file: "evidence.duckdb" })`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
 
 | Table | Records |
 | --- | --- |

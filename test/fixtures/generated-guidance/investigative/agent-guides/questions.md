@@ -8,6 +8,8 @@
 
 Build on what the reporter wants to find out. Use the index at `sources/README.md` and its linked notes to see what material is available. Agree on the people, places, periods, or events each question covers. Break a broad question into parts when each part needs a different check. Plan each question separately and use both approaches below when the answer needs both interpretation and measurement.
 
+For a focused question or standalone file task, a short plan is enough. Use the reporter’s request as the agreed scope when it’s clear. Record the question or requested result, the relevant sources, and how you’ll verify it in `methodology/methodology.md` before starting Analysis.
+
 ## Qualitative questions
 
 Identify the sources or passages to review and what would support or weaken each claim. Decide which claims need independent corroboration. If accounts disagree, plan how to compare them against the originals and explain any disagreement the sources leave unresolved.

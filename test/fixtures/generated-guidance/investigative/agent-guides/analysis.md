@@ -6,7 +6,7 @@
 
 ## Find answers
 
-Use the agreed plan in `methodology/methodology.md` when there is one. For a focused question or standalone file task, use the requested outcome to choose the approach and checks.
+Use the agreed plan in `methodology/methodology.md` to choose the approach and checks.
 
 - **Evidence search.** Open [Working with evidence](investigative.md) to search reviewed sources, check whether mentions refer to the same entity, or verify and cite a claim against its original.
 - **Calculations.** Open [Data processing](data-processing.md) to clean, join, or calculate from files in `sda/data/`, tables in `evidence.duckdb`, or both. Use reproducible code for calculations.
