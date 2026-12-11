@@ -56,7 +56,7 @@ Use ${sdaDocs.method("loadData")} for tabular files and ${sdaDocs.method("loadGe
 
 Start with ${sdaDocs.method("logDescription")} (\`await table.logDescription()\`) for the table size, column types, and missing and distinct value counts. Use ${sdaDocs.method("summarize")} with \`await table.summarize({ columns: "all", outputTable: true }).log("all")\` to see each column’s available statistics and ranges while keeping the original table available.
 
-Check the data dictionary for units, allowed category codes and their meanings, and any codes for missing or suppressed values. Use ${sdaDocs.method("getRowCount")} with \`conditions\` to count rows that break documented rules, such as dates outside the reporting period.
+Check the data dictionary for units, allowed category codes and their meanings, and any codes for missing or suppressed values.
 
 - **Duplicates and keys.** Compare the original row count with the count after ${sdaDocs.method("removeDuplicates")} on a scratch table. If one or more columns should identify each record, group by those columns with \`summarize({ by: key })\` and check for groups with more than one row.
 - **Distributions.** Preview categorical values with a limited ${sdaDocs.method("logUniques")} call, such as \`await table.logUniques("columnA", 10)\`. Use \`summarize({ by: column })\` for category counts. For numeric columns, check percentiles with ${sdaDocs.method("getQuantile")} or use ${sdaDocs.method("bins")} and summarize the counts by interval.
@@ -139,7 +139,7 @@ Record these details in the initial profile.
 - Numeric and date ranges, representative values for categorical columns, and missing-value counts for each column. Note documented codes for missing or suppressed values.
 - Numeric distributions and category counts.
 - Counts of exact duplicate rows and repeated keys where each key should be unique.
-- Coverage gaps, concentrations of missing values, and counts of records that break documented rules.
+- Coverage gaps and concentrations of missing values.
 
 Flag any fields you couldn’t inspect and any limits on what the profile covers.
 

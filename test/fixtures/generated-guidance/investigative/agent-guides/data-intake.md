@@ -26,7 +26,7 @@ Record these details in the initial profile.
 - Numeric and date ranges, representative values for categorical columns, and missing-value counts for each column. Note documented codes for missing or suppressed values.
 - Numeric distributions and category counts.
 - Counts of exact duplicate rows and repeated keys where each key should be unique.
-- Coverage gaps, concentrations of missing values, and counts of records that break documented rules.
+- Coverage gaps and concentrations of missing values.
 
 Flag any fields you couldn’t inspect and any limits on what the profile covers.
 
