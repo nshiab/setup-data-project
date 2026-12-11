@@ -18,5 +18,7 @@ export function getProjectTasks(runtime: Runtime = getRuntime()) {
     "sda:fix": `${fmt} --write sda && ${lint} --fix --format default sda`,
     "sda:docs": `${prefix}setup-data-project --docs`,
     "sda:preview": `${prefix}sda-preview`,
+    "sda:site:check": `${prefix}sda-site`,
+    "sda:site:fix": `${prefix}sda-site --fix`,
   };
 }

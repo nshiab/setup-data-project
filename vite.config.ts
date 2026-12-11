@@ -22,7 +22,7 @@ export default defineConfig({
   },
   test: { pool: "forks", fileParallelism: false },
   pack: {
-    entry: ["src/main.ts", "src/sda.ts", "src/preview.ts", "src/scaffoldProject.ts"],
+    entry: ["src/main.ts", "src/sda.ts", "src/preview.ts", "src/site.ts", "src/scaffoldProject.ts"],
     dts: { generator: "oxc", sourcemap: true },
     sourcemap: true,
   },

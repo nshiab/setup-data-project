@@ -26,6 +26,10 @@ Use \`sda/main.ts\` to process source data from \`sda/data/\` and write results 
 - \`${run} sda:test:watch\`: rerun checks and tests when analysis files or project settings change, excluding sda/output/.
 - \`${run} sda:clean\`: delete cached results and temporary files in .sda-cache/, .journalism-cache/, and .tmp/.
 
+## Websites
+
+Run \`${run} sda:preview\` to preview a site in \`src/site/\`. Before sharing it, run \`${run} sda:site:check\` to check formatting, lint, and browser types. Run \`${run} sda:site:fix\` to apply automatic fixes. All three commands accept a \`--dir\` override. See the [Website guide](agent-guides/website.md) for site files and verification.
+
 ## Editor and documentation
 
 In VS Code, install the recommended Oxc extension for formatting and linting. The generated \`.vscode/settings.json\` enables formatting on save, Oxc lint fixes on explicit saves, and word wrapping. Setup preserves existing VS Code configuration files.

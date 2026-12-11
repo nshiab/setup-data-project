@@ -288,6 +288,100 @@ test("the published package exports the offline scaffold generator", () => {
 
 for (const runtime of ["node", "bun"] as const) {
   test.skipIf(runtime === "bun" && !hasBun).each([
+    ["src/site", false],
+    ["src/report site", true],
+  ] as const)("%s works with " + runtime + " standalone tooling for websites", (site, custom) => {
+    symlinkSync(installedModules, "node_modules", windows ? "junction" : "dir");
+    scaffoldProject(".", { runtime });
+    mkdirSync(join(site, "vendor"), { recursive: true });
+    const rawHtml = "<!doctype html><title>Figures</title><h1>Figures</h1>";
+    const rawCss = "h1{color:red}";
+    const rawScript =
+      'const d3=Reflect.get(globalThis,"d3");\n' +
+      'document.querySelector("h1").textContent=String(d3.sum(siteData.unknownField));';
+    const data = "const siteData={totals:[1,2]};siteData.totals.missing();";
+    const vendor =
+      'const Plot={plot:()=>document.createElementNS("http://www.w3.org/2000/svg","svg")};';
+    const untouched = {
+      [join(site, "data.js")]: data,
+      [join(site, "vendor/d3.min.js")]: "const d3={sum:()=>3};",
+      [join(site, "vendor/plot.umd.min.js")]: vendor,
+      [join(site, "vendor/theme.css")]: rawCss,
+      "src/test/chart.test.js": "this is not a valid JavaScript file",
+      "sda/main.ts": 'const invalid: number = "irrelevant site diagnostic";',
+    };
+    mkdirSync("src/test");
+    for (const [path, source] of Object.entries(untouched)) writeFileSync(path, source);
+    writeFileSync(join(site, "index.html"), rawHtml);
+    writeFileSync(join(site, "style.css"), rawCss);
+    writeFileSync(join(site, "app.js"), rawScript + "\ndebugger;");
+    mkdirSync(join(site, "assets"));
+    writeFileSync(join(site, "assets/data.js"), "console.log('Authored')");
+
+    const manager = runtime === "bun" ? "bun" : npm;
+    const shell = windows && runtime === "node";
+    const args = custom
+      ? [...(runtime === "node" ? ["--"] : []), "--dir", shell ? '"' + site + '"' : site]
+      : [];
+    const run = (action: "check" | "fix") => {
+      const result = spawnSync(manager, ["run", `sda:site:${action}`, ...args], {
+        encoding: "utf8",
+        env: standaloneEnv,
+        shell,
+        timeout: 10000,
+      });
+      expect(result.error).toBeUndefined();
+      return { status: result.status, output: result.stdout + result.stderr };
+    };
+
+    const browserConfig = "src/jsconfig.json";
+    expect(existsSync(browserConfig)).toBe(false);
+    const before = run("check");
+    expect(before.status, before.output).toBe(1);
+    expect(before.output).toContain("Format issues found");
+    expect(before.output).toContain("no-debugger");
+    expect(before.output).toContain("TS2531");
+    expect(before.output).toContain("Property 'unknownField' does not exist");
+    expect(before.output).not.toContain("Property 'missing' does not exist");
+    expect(readFileSync(join(site, "style.css"), "utf8")).toBe(rawCss);
+    expect(existsSync(join(site, "jsconfig.json"))).toBe(false);
+    let existingConfig = "";
+    if (!custom) {
+      const generatedConfig = readFileSync(browserConfig, "utf8");
+      expect(JSON.parse(generatedConfig)).toMatchObject({
+        compilerOptions: { allowJs: true, checkJs: true },
+        include: ["site"],
+      });
+      existingConfig = "// Project notes\n" + generatedConfig;
+      writeFileSync(browserConfig, existingConfig);
+    }
+
+    const fix = run("fix");
+    expect(fix.status, fix.output).toBe(1);
+    expect(fix.output).toContain("TS2531");
+    expect(readFileSync(join(site, "index.html"), "utf8")).not.toBe(rawHtml);
+    expect(readFileSync(join(site, "style.css"), "utf8")).not.toBe(rawCss);
+    expect(readFileSync(join(site, "assets/data.js"), "utf8")).toBe('console.log("Authored");\n');
+    for (const [path, source] of Object.entries(untouched))
+      expect(readFileSync(path, "utf8")).toBe(source);
+
+    writeFileSync(
+      join(site, "app.js"),
+      'const d3 = Reflect.get(globalThis, "d3");\n' +
+        'const plot = Reflect.get(globalThis, "Plot");\n' +
+        'const heading = document.querySelector("h1");\n' +
+        "if (heading) heading.textContent = String(d3.sum(siteData.totals));\n" +
+        "document.body.append(plot.plot());\n",
+    );
+    const passing = run("check");
+    expect(passing.status, passing.output).toBe(0);
+    if (custom) expect(existsSync(browserConfig)).toBe(false);
+    else expect(readFileSync(browserConfig, "utf8")).toBe(existingConfig);
+  });
+}
+
+for (const runtime of ["node", "bun"] as const) {
+  test.skipIf(runtime === "bun" && !hasBun).each([
     ["src/site", []],
     ["src/report site", ["--dir", "src/report site"]],
   ] as const)(

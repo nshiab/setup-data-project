@@ -7,6 +7,7 @@
   "bin": {
     "sda-preview": "./dist/preview.mjs",
     "sda-run": "./dist/sda.mjs",
+    "sda-site": "./dist/site.mjs",
     "setup-data-project": "./dist/main.mjs"
   },
   "files": [

@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Runtime } from "./getRuntime.ts";
+import { defaultSiteDirectory } from "./siteDirectory.ts";
 export function ensureTooling(runtime: Runtime, directory = "."): void {
   if (
     ![".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts", "oxlint.config.mts"].some((file) =>
@@ -10,7 +11,8 @@ export function ensureTooling(runtime: Runtime, directory = "."): void {
     writeFileSync(
       join(directory, ".oxlintrc.json"),
       `{
-  "options": { "typeAware": true, "typeCheck": true }
+  "options": { "typeAware": true, "typeCheck": true },
+  "overrides": [{ "files": ["${defaultSiteDirectory}/**/*"], "env": { "browser": true } }]
 }
 `,
     );

@@ -30,27 +30,33 @@ Write concise, accurate copy in plain language for a general audience, including
 
 ## Build and preview
 
-After the user approves the layout, use `src/site/` and create an initial `index.html` at its root. Keep required assets in the site folder and use relative URLs. Use HTML, CSS, and vanilla JavaScript with classic script tags unless the user specifies a different stack.
+After the user approves the layout, use `src/site/` and create an initial `index.html` at its root. Keep required assets in the site folder and use relative URLs. Use HTML, CSS, and vanilla JavaScript with classic script tags unless the user specifies a different stack. Put authored JavaScript in separate files so the site checks can lint and type-check it.
 
 In `package.json`, add a script that runs `npm run sda:preview`. Use `sda:dash` for a dashboard, `sda:interactive` for a standalone interactive visualization, or `sda:web` for other web pages. If the suggested alias already runs a different command, ask the user how to proceed before changing it.
 
 Before building out the page, run the preview alias. Open the preview and share its URL and the alias command with the user right away. Tell them the page refreshes as site files change so they can follow along. The preview serves and watches only the site folder. Keep it running while you work.
 
-When the site needs data, create a dedicated helper in `sda/helpers/` to write only the required data directly to `src/site/data.js`. Call the helper from `sda/main.ts` so each analysis run updates the site data. In `index.html`, load `data.js` with a relative script URL before the JavaScript that uses it. This lets recipients unzip the site and double-click `index.html` to open it without running a local server.
+When the site needs data, create a dedicated helper in `sda/helpers/` to write only the required data to a file named exactly `data.js` at the site root (by default, `src/site/data.js`). The site checks skip formatting and linting `data.js` and use its JavaScript to infer the data shape. Write the data as a top-level declaration such as `const siteData = { totals: [1, 2] };`. The site checks skip the site’s `vendor/` folder. Call the helper from `sda/main.ts` so each analysis run updates the site data. In `index.html`, load `data.js` with a relative script URL before the JavaScript that uses it. This lets recipients unzip the site and double-click `index.html` to open it without running a local server.
+
+Load copied libraries before the scripts that use them. In your JavaScript, read third-party browser globals with `Reflect.get(globalThis, "Plot")` or `Reflect.get(globalThis, "d3")`.
 
 Render web charts in JavaScript from the analysis results in `data.js`. Add web dependencies only when the user explicitly requests them. For charts, use the installed Observable Plot or its D3 dependency unless the user explicitly requests a different library.
 
-When using Plot or D3, copy the required browser bundles into the site folder. Use `dist/plot.umd.min.js` from `@observablehq/plot` for Plot and `dist/d3.min.js` from `d3` for D3. If D3 is nested, look in Plot's `node_modules/`. Use relative script URLs and load D3 before Plot when using Plot.
+When using Plot or D3, copy the required browser bundles into the site’s `vendor/` folder. Use `dist/plot.umd.min.js` from `@observablehq/plot` for Plot and `dist/d3.min.js` from `d3` for D3. If D3 is nested, look in Plot's `node_modules/`. Use relative script URLs and load D3 before Plot when using Plot.
 
 Make web charts responsive to the width of their container. With Observable Plot, render at the container’s measured width and replace the chart in place when that width changes. Make web data tables sortable by column. Activating a column header again reverses the sort order. Show which column is sorted and in which direction.
 
 ## Interactive maps
 
-Approval of an interactive map covers using MapLibre GL JS and OpenFreeMap as an exception to the web dependency, local asset, and classic script defaults. Briefly tell the user which map library and basemap the site will use and that they load over the internet.
+Approval of an interactive map covers using MapLibre GL JS and OpenFreeMap as an exception to the web dependency and local asset defaults. Briefly tell the user which map library and basemap the site will use and that they load over the internet.
 
-When adding MapLibre, run `npm view maplibre-gl@latest version` and substitute the returned version for `VERSION` in both UNPKG URLs. Load the stylesheet from `https://unpkg.com/maplibre-gl@VERSION/dist/maplibre-gl.css` and import `Map` from `https://unpkg.com/maplibre-gl@VERSION/dist/maplibre-gl.mjs` in an inline `<script type="module">`. MapLibre loads its worker automatically. Use `https://tiles.openfreemap.org/styles/liberty` as the basemap style and keep its built-in attribution visible. Load `data.js` before the map script and pass the project's geographic data directly as a GeoJSON source. Consult the [MapLibre GL JS API reference](https://maplibre.org/maplibre-gl-js/docs/API/) as needed.
+When adding MapLibre, run `npm view maplibre-gl@latest version` and substitute the returned version for `VERSION` in both UNPKG URLs. Load the stylesheet from `https://unpkg.com/maplibre-gl@VERSION/dist/maplibre-gl.css`. In an external classic script such as `map.js`, create a `URL` for `https://unpkg.com/maplibre-gl@VERSION/dist/maplibre-gl.mjs`. Within an async function, load `Map` with `await import(moduleUrl.href)`. MapLibre loads its worker automatically. Use `https://tiles.openfreemap.org/styles/liberty` as the basemap style and keep its built-in attribution visible. Load `data.js` before the map script and pass the project's geographic data directly as a GeoJSON source. Consult the [MapLibre GL JS API reference](https://maplibre.org/maplibre-gl-js/docs/API/) as needed.
 
 ## Verification
+
+Run `npm run sda:site:check` before handing off the site. Run `npm run sda:site:fix` to format files and apply automatic lint fixes, then resolve remaining diagnostics and rerun the check. If the preview uses a custom site directory, pass the same `--dir` to both site commands.
+
+For the default site in `src/site/`, the first check or fix creates `src/jsconfig.json` and later runs reuse it. The config lives outside the site folder. A different site directory uses a temporary browser config.
 
 Use the browser preview to check the finished website and its interactions. Leave download buttons unclicked during browser checks to avoid opening a save dialog. Check the download handler and the data it prepares directly.
 

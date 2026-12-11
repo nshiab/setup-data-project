@@ -5,8 +5,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { extname, isAbsolute, join, relative, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { parseArgs } from "node:util";
+import { defaultSiteDirectory } from "./helpers/siteDirectory.ts";
 
-const defaultSiteDirectory = "src/site";
 const reloadPath = "/__sda_preview_reload";
 const reloadScriptPath = `${reloadPath}.js`;
 const reloadScript = `new EventSource(location.origin + "${reloadPath}").onmessage = () => location.reload();`;

@@ -72,6 +72,8 @@ test("opening manifests is read-only and setup preserves scripts and versions", 
     "sda:fix",
     "sda:docs",
     "sda:preview",
+    "sda:site:check",
+    "sda:site:fix",
   ]);
   writeFileSync(
     "package.json",
