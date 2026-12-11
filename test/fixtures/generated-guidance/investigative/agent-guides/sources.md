@@ -12,7 +12,7 @@ Open source links the user shares and look for supporting documentation such as 
 
 Check each file against the source index at `sources/README.md`. If you find a match, confirm with the user that it’s the same copy and reuse its source ID. For a new file, reserve a unique ID in the index and create `sources/<source-id>/` for its notes.
 
-Save new files in `sda/data/<source-id>/`, preserving their bytes and filenames. Keep files already in the project at their current paths. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+Save new files in `sda/data/<source-id>/`, preserving their bytes and filenames. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
 Check the source notes, available documentation, and the user’s earlier messages for answers to these questions. Ask the user to fill any gaps.
 
