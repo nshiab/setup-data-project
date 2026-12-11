@@ -10,11 +10,9 @@ Start with material shared by the user.
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
 
-Check each file against the source index at `sources/README.md` using its path relative to `sda/data/`. A source ID is a stable, unique label such as `S001` that identifies the source in its notes and citations. If you find a match, confirm with the user that it’s the same copy and reuse its ID. If the same file moves, keep its ID and update its path wherever it’s recorded.
+Check each file against the source index at `sources/README.md`. It has one entry per processed file with its source ID and path relative to `sda/data/`. If the path matches an index entry or the intended save path already contains a different file, follow [Source replacement](source-replacement.md).
 
-If the intended save path already contains a different file, follow [Source replacement](source-replacement.md) before importing it.
-
-For each new file you import, reserve a unique ID in the index and create `sources/<source-id>/` for its `summary.md`. Save the file directly in `sda/data/`, preserving its bytes. If you rename it, record its original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+For each new file you import, reserve a unique ID such as `S001` in the index and create `sources/<source-id>/` for its `summary.md`. Save the file directly in `sda/data/` with its original filename, preserving its bytes. If the user chooses a different name, record the original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
 When sub-agents are available, assign one sub-agent per file with the relevant intake guide as context.
 

@@ -45,11 +45,9 @@ Start with material shared by the user.
 
 Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
 
-Check each file against the source index at \`sources/README.md\` using its path relative to \`sda/data/\`. A source ID is a stable, unique label such as \`S001\` that identifies the source in its notes and citations. If you find a match, confirm with the user that it’s the same copy and reuse its ID. If the same file moves, keep its ID and update its path wherever it’s recorded.
+Check each file against the source index at \`sources/README.md\`. It has one entry per processed file with its source ID and path relative to \`sda/data/\`. If the path matches an index entry or the intended save path already contains a different file, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}).
 
-If the intended save path already contains a different file, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}) before importing it.
-
-For each new file you import, reserve a unique ID in the index and create \`sources/<source-id>/\` for its \`summary.md\`. Save the file directly in \`sda/data/\`, preserving its bytes. If you rename it, record its original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+For each new file you import, reserve a unique ID such as \`S001\` in the index and create \`sources/<source-id>/\` for its \`summary.md\`. Save the file directly in \`sda/data/\` with its original filename, preserving its bytes. If the user chooses a different name, record the original filename in the source notes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
 
 When sub-agents are available, assign one sub-agent per file with the relevant intake guide as context.
 
@@ -127,7 +125,9 @@ Evidence intake is complete when the required originals are ready (or the user h
     name: SOURCE_REPLACEMENT_SECTION,
     content: `**Goal:** Resolve the file conflict with the user and keep the source records current.
 
-Show the user the conflicting path and ask whether to rename the incoming file, replace the existing file, or skip the import. Wait for their choice before changing either file. If the existing file was already overwritten, tell the user and ask for the earlier copy if they choose to keep it.
+For a match in the index, confirm with the user whether it’s the same copy. If it is, reuse its source ID, update its recorded paths if it moved, and skip the import.
+
+For a different file, show the user the conflicting path and ask whether to rename the incoming file, replace the existing file, or skip the import. Wait for their choice before changing either file. If the existing file was already overwritten, tell the user and ask for the earlier copy if they choose to keep it.
 
 - **Rename the incoming file.** Agree on an unused name and return to [Sources](${SOURCES_GUIDE_FILENAME}) to import it with a new source ID.
 - **Replace the existing file.** Save the replacement at the approved path. If the previous file was registered, remove its index entry, source notes, evidence records, and search data from the active investigation using its old ID. Use [Sources](${SOURCES_GUIDE_FILENAME}) to register and review the replacement with a new source ID. Recheck affected identity decisions, findings, analyses, and outputs. Record the changes in \`methodology/methodology.md\`.
