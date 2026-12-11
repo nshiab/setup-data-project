@@ -35,7 +35,7 @@ export function ensureInvestigativeGuides(directory: string) {
 
 ## Collect and review sources
 
-Start with material shared by the reporter and files in \`sda/data/\`. Setup creates a source index at \`sources/README.md\`. It lists each registered original’s source ID and review status, with links to the original file and its source notes. Check the index to see which files have already been registered or reviewed. Ask the reporter for missing material or context that affects the work.
+Start with material shared by the reporter and files in \`sda/data/\`. Ask the reporter for missing material or context that affects the work.
 
 - Read [Data intake](data-intake.md) when you need to save or inspect a dataset and verify what its records contain.
 - Read [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) when an original needs to be registered, reviewed, corrected, or replaced.
@@ -44,7 +44,7 @@ Use both guides when a dataset is also evidence. For example, register a CSV obt
 
 ## Record source context
 
-Update **Sources** in \`methodology/methodology.md\` with confirmed provenance and scope, local paths, supporting documentation, and any gaps the reporter agreed to work with. Link to \`sources/README.md\` for registered evidence.
+Update **Sources** in \`methodology/methodology.md\` with confirmed provenance and scope, local paths, supporting documentation, and any gaps the reporter agreed to work with.
 
 The Sources stage is complete when the available inputs have been reviewed for their intended use, the reporter has agreed to proceed with any remaining gaps, and the source context and gaps are recorded in \`methodology/methodology.md\`. For a new investigation, continue to [Questions](questions.md). For a focused question or standalone file task, continue to [Analysis](analysis.md).`,
     createContent: (section) => `# Sources\n\n${section}`,
@@ -57,8 +57,10 @@ The Sources stage is complete when the available inputs have been reviewed for t
 
 ## Register originals
 
-1. Check \`sources/README.md\` for existing registrations and take in unregistered originals added to \`sda/data/\` or attached in chat. If an older project has an \`originals/\` folder, check it for unregistered files too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
-2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to \`sources/README.md\` with its ID, a short description, links to the original and its source folder, and review status.
+Setup creates the source index at \`sources/README.md\`. It lists each registered original’s source ID and review status, with links to the original file and its source notes.
+
+1. Check the index for existing registrations and take in unregistered originals added to \`sda/data/\` or attached in chat. If an older project has an \`originals/\` folder, check it for unregistered files too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
+2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
 3. Spawn one sub-agent per original file, with the capabilities to inspect that file. Run reviews in parallel as slots become available. Give each sub-agent its assigned original, relevant reporter context, and the review instructions below. If delegation is unavailable, review the file directly when you have the required capabilities. The main agent checks each review for coverage and usable citations, then writes the database, source Markdown, and index. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
 4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
 
