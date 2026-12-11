@@ -57,7 +57,7 @@ export function scaffoldProject(
         index,
         `# Source index
 
-Record each dataset or other original here with its source ID, review status, and links to its file in \`sda/data/\` and its source notes.
+Record each dataset or other original here with a stable, unique source ID such as \`S001\`. Include its path relative to \`sda/data/\`, review status, and links to the original file and \`sources/<source-id>/summary.md\`.
 
 For datasets, follow the [Data intake guide](../${DATA_INTAKE_GUIDE_PATH}). For other originals, follow the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}).
 `,
