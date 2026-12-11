@@ -1,80 +1,150 @@
 import { join } from "node:path";
-import { AGENT_GUIDE_DIRECTORY, SDA_TIPS_FILENAME } from "./ensureAgentGuides.ts";
+import {
+  AGENT_GUIDE_DIRECTORY,
+  INVESTIGATIVE_SOURCE_CONTEXT_CHECK,
+  SDA_TIPS_FILENAME,
+} from "./ensureAgentGuides.ts";
 import { ensureManagedSection, readManagedSection } from "./ensureManagedSection.ts";
 
 const EVIDENCE_INTAKE_GUIDE_FILENAME = "evidence-intake.md";
 const INVESTIGATIVE_GUIDE_FILENAME = "investigative.md";
-export const EVIDENCE_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${EVIDENCE_INTAKE_GUIDE_FILENAME}`;
+const SOURCE_REPLACEMENT_GUIDE_FILENAME = "source-replacement.md";
+const SOURCES_GUIDE_FILENAME = "sources.md";
+const EVIDENCE_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${EVIDENCE_INTAKE_GUIDE_FILENAME}`;
 export const INVESTIGATIVE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${INVESTIGATIVE_GUIDE_FILENAME}`;
+export const SOURCES_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${SOURCES_GUIDE_FILENAME}`;
 
 const INTAKE_SECTION = "guide-evidence-intake";
 const GUIDE_SECTION = "guide-investigative";
+const SOURCE_REPLACEMENT_SECTION = "guide-source-replacement";
+const SOURCES_SECTION = "guide-sources";
 
 export function hasInvestigativeGuidance(directory: string): boolean {
   if (
+    readManagedSection(join(directory, SOURCES_GUIDE_PATH), SOURCES_SECTION) !== undefined ||
     readManagedSection(join(directory, INVESTIGATIVE_GUIDE_PATH), GUIDE_SECTION) !== undefined ||
     readManagedSection(join(directory, EVIDENCE_INTAKE_GUIDE_PATH), INTAKE_SECTION) !== undefined
   )
     return true;
   const instructions = readManagedSection(join(directory, "AGENTS.md"), "agents") ?? "";
-  return instructions.includes(`](${INVESTIGATIVE_GUIDE_PATH})`);
+  return (
+    instructions.includes(`](${SOURCES_GUIDE_PATH})`) ||
+    instructions.includes(`](${INVESTIGATIVE_GUIDE_PATH})`)
+  );
 }
 
 export function ensureInvestigativeGuides(directory: string) {
   ensureManagedSection({
+    path: join(directory, SOURCES_GUIDE_PATH),
+    name: SOURCES_SECTION,
+    content: `**Goal:** Prepare the sources, agree with the user on what each one contains and covers, and document what it can support.
+
+## Collect and review sources
+
+Start with material shared by the user.
+
+Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. If you or a sub-agent find material that could help, explain why to the user and ask for permission to add it to the project. Follow the same process described in this guide for any new material the user approves.
+
+Check each file against the source index at \`sources/README.md\`. It has one entry per processed file with its source ID and path relative to \`sda/data/\`. If the path matches an index entry or the intended save path already contains a different file, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}).
+
+For each new file you import, reserve a unique ID such as \`S001\` in the index and create \`sources/<source-id>/\` for its \`summary.md\`. Save the file directly in \`sda/data/\` with its original filename, preserving its bytes. For pasted data, choose a format that fits, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+
+When sub-agents are available, assign one sub-agent per file with the relevant intake guide as context.
+
+- [Data intake](data-intake.md) for datasets.
+- [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.
+
+Give each sub-agent the saved file path, source ID, and any context the user has already shared. Include any supporting documentation. Have the sub-agent open and process the file and return findings and follow-up questions.
+
+## Record source context
+
+After reviewing the intake findings, confirm the context found in each file with the user and ask for any missing answers. Share the dataset overviews and ask the user to confirm or correct what each dataset contains and covers. Record the answers and any gaps in \`sources/<source-id>/summary.md\`. Identify context supplied by the user.
+
+Keep one row per file in \`sources/README.md\` with its source ID and plain-text path relative to \`sda/data/\`. Add a source to \`methodology/methodology.md\` only when it’s selected to answer a question.
+
+The Sources stage is complete when the available inputs have been reviewed, the user has confirmed the dataset overviews or agreed to proceed with gaps, and the index and source notes are up to date. Continue to [Questions](questions.md).`,
+    createContent: (section) => `# Sources\n\n${section}`,
+  });
+
+  ensureManagedSection({
     path: join(directory, EVIDENCE_INTAKE_GUIDE_PATH),
     name: INTAKE_SECTION,
-    content: `Register, review, and save each new original before using it as evidence.
-
-## Register originals
-
-1. Check \`sources/README.md\` and \`originals/\` for unregistered files. Take in files dropped in \`originals/\` or attached in chat. Reuse the existing registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`originals/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](${INVESTIGATIVE_GUIDE_FILENAME}#source-replacement).
-2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to \`sources/README.md\` with its ID, a short description, links to the original and its source folder, and review status.
-3. Spawn one sub-agent per original file, with the capabilities to inspect that file. Run reviews in parallel as slots become available. Give each sub-agent its assigned original, relevant reporter context, and the review instructions below. If delegation is unavailable, review the file directly when you have the required capabilities. The main agent checks each review for coverage and usable citations, then writes the database, source Markdown, and index. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
-4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
+    content: `**Goal:** Describe what each original contains and save evidence with citations back to the source.
 
 ## Review and cite originals
 
+Open the file assigned in [Sources](${SOURCES_GUIDE_FILENAME}), using the source ID and context supplied with it.
+
+Use answers already recorded in \`sources/<source-id>/summary.md\`. ${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
+
 Return a description, a summary, citable passages, and located mentions of people, companies, places, and dates. Label uncertain readings and gaps. Preserve the original wording of quotations. Keep source text, reviewer summaries, and observations identifiable by their kind.
 
-- **PDF.** Read the text and inspect page images for scans, handwriting, layout, or visuals. Verify uncertain OCR against the page. Cite the one-based PDF page or page range. Add the printed page label when it helps the reporter find the passage.
-- **Photo.** Describe the visible evidence and transcribe relevant legible text. Cite a region the reporter can find, such as the lower-right corner containing a date stamp.
-- **CSV.** Review headers and representative records, and use [SDA tips](${SDA_TIPS_FILENAME}) for calculations. Preserve original record numbers (one-based data records excluding the header) and any identifying fields before filtering or sorting. Cite record numbers or unique original record keys.
-- **Audio and video.** Transcribe speech with start and end timestamps. Identify speakers where supported and label uncertain speakers. Timestamp relevant sounds and visual observations separately from speech. Record inaudible, obscured, or inaccessible intervals. Outline each minute of the recording in the timeline, including gaps, so the reporter can navigate to the precise time ranges.
+- **PDF.** Read the text and inspect page images for scans, handwriting, layout, or visuals. Verify uncertain OCR against the page. Cite the one-based PDF page or page range. Add the printed page label when it helps the user find the passage.
+- **Photo.** Describe the visible evidence and transcribe relevant legible text. Cite a region the user can find, such as the lower-right corner containing a date stamp.
+- **Audio and video.** Transcribe speech with start and end timestamps. Identify speakers where supported and label uncertain speakers. Timestamp relevant sounds and visual observations separately from speech. Record inaudible, obscured, or inaccessible intervals. Outline each minute of the recording in the timeline, including gaps, so the user can navigate to the precise time ranges.
 
 Split long text into passages at paragraphs, sentences, or speaker turns. Aim for a short paragraph per passage and keep enough surrounding text to preserve meaning. Retain the original page range or timestamps for every passage.
 
+If you’re a sub-agent, return the findings and any access gaps to the main agent. The main agent tells the user which files are still under review. If a file or part of it is inaccessible, identify what is missing and what capability is needed. The main agent asks whether to retry, get a usable copy or transcript, or proceed with the gap documented. Record the decision and the scope actually reviewed.
+
 ## Save the review
 
-On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+The main agent checks the reviews and confirms the source context in [Sources](${SOURCES_GUIDE_FILENAME}#record-source-context) before updating the database, source notes, and index. On first intake, create \`evidence.duckdb\` in the project root using the full SDA package and \`new SimpleDB({ file: "evidence.duckdb" })\`. Reopen the same file for later work. Treat the database as the authoritative record for active evidence. Keep these tables and add investigation-specific tables when needed.
+
+Record the original’s SHA-256 checksum with its source ID. If the checksum of a registered original changed, tell the main agent. The main agent follows [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}) before updating the evidence. For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 
 | Table | Records |
 | --- | --- |
 | \`sources\` | \`source_id\`, project-relative \`original_path\`, \`sha256\`, \`media_type\`, \`provenance\`, \`reporter_context\`, and \`review_status\`. |
 | \`evidence\` | \`evidence_id\`, \`source_id\`, \`kind\`, \`text\`, and original \`locator\`. Kinds include source text, summary, transcript, and timestamped observation. |
 | \`mentions\` | \`mention_id\`, \`evidence_id\`, precise \`locator\`, \`kind\`, \`wording\`, optional \`normalized_value\`, and \`date_role\` for dates. |
-| \`identity_decisions\` | \`mention_id_a\`, \`mention_id_b\`, \`decision\`, and the reporter's \`note\` if supplied. |
+| \`identity_decisions\` | \`mention_id_a\`, \`mention_id_b\`, \`decision\`, and the user's \`note\` if supplied. |
 
 Use \`source_id\`, \`evidence_id\`, and \`mention_id\` as the keys for their respective tables. Keep one identity decision per pair of mentions. Record what each date means, such as an event date, a document date, or a deadline. Preserve the precision supported by the original. Expose \`people\`, \`companies\`, and \`dates\` as named views of the corresponding mentions with their source IDs and original locators. Use these views to reuse reviewed evidence in timelines, charts, and analysis.
 
-Write \`sources/<source-id>/summary.md\` with the source description, context, summary, cited evidence, and review limits. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that file links work and source IDs, locators, and review status agree before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
+Add the source description, summary, cited evidence, and review limits to \`sources/<source-id>/summary.md\` alongside the recorded context. Add \`transcript.md\` and \`timeline.md\` there for recordings when applicable. Keep evidence IDs and locators visible beside passages so corrections can be matched to the database. Save each source’s database changes together, write its Markdown from the same review, then update the index. Check that the indexed path matches the saved file and that the source notes and database agree on source IDs, locators, and review status before marking a source ready. If a save is interrupted, reconcile the files and database by source ID before resuming. Track the index, source Markdown, methodology, and code in Git. Keep originals, the evidence database, caches, and credentials out of Git.
 
 Before staging evidence-related changes, verify each private path with \`git check-ignore -- <path>\`, including database spill files under \`evidence.duckdb.tmp/\`. Stage the intended files by name and flag any private path that Git does not report as ignored.
 
 ## Configure embeddings
 
-If no embedding model is configured at first intake, ask the reporter whether they want semantic search and record their choice in \`methodology/methodology.md\`. Continue with the other search methods while setup is pending. When enabled and configured, use \`aiEmbeddings()\` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.`,
+If no embedding model is configured at first intake, ask the user whether they want semantic search and record their choice in \`methodology/methodology.md\`. Continue with the other search methods while setup is pending. When enabled and configured, use \`aiEmbeddings()\` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.
+
+## Confirm corrections
+
+When you find manual evidence edits in source Markdown, use Git diffs and the database to identify the change. Show the user the before and after at the original locator, check them against the original when possible, and ask for confirmation before accepting the edit into active evidence. Apply the confirmed change to the database and Markdown, update affected mentions and search data, and rerun or flag affected findings and outputs. Update the affected sections of \`methodology/methodology.md\`.
+
+## Return to Sources
+
+Evidence intake is complete when the required originals are ready (or the user has agreed to proceed with gaps) and the index and source notes reflect the reviews and their limits. Return to [Sources](${SOURCES_GUIDE_FILENAME}) for the stage completion check.`,
     createContent: (section) => `# Evidence intake guide\n\n${section}`,
+  });
+
+  ensureManagedSection({
+    path: join(directory, AGENT_GUIDE_DIRECTORY, SOURCE_REPLACEMENT_GUIDE_FILENAME),
+    name: SOURCE_REPLACEMENT_SECTION,
+    content: `**Goal:** Resolve the file conflict with the user and keep the source records current.
+
+Show the user the conflicting path and ask which option they want. Wait for their choice before changing either file.
+
+- **Skip the import.** If the user confirms it’s the same copy, leave the files and source records as they are.
+- **Replace the old file.** First remove the old file and its related material throughout the project. Save the incoming file at the same path. After intake, revisit what you removed and restore the findings and other work the new file still supports.
+- **Keep both files.** Keep the old file and agree on an unused name for the incoming file. Save the incoming file under that name.
+
+For either option that imports the incoming file, process it using the intake steps in [Sources](${SOURCES_GUIDE_FILENAME}).
+
+The conflict is resolved when the user’s choice has been carried out and the index and any affected records reflect it.`,
+    createContent: (section) => `# Source replacement\n\n${section}`,
   });
 
   ensureManagedSection({
     path: join(directory, INVESTIGATIVE_GUIDE_PATH),
     name: GUIDE_SECTION,
-    content: `Use the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}) to register and review new originals. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it.
+    content: `**Goal:** Find reviewed evidence and verify claims against the originals.
 
 ## Search and confirm identities
 
-Use SDA and work on a scratch copy or write results to a separate table when a method modifies its input. Search active evidence and return passages with their source IDs and original locators.
+Read [SDA tips](${SDA_TIPS_FILENAME}) before querying the database with SDA. Work on a scratch copy or write results to a separate table when a method modifies its input. Search active evidence and return passages with their source IDs and original locators.
 
 - **Exact lookup.** Use equality filters (\`filter()\`) for a known ID or exact field value.
 - **Literal search.** Use \`searchText()\` for a known word or phrase in the saved text. On SDA versions without it, use a literal substring condition with \`filter()\`, such as \`filter("contains(lower(text), 'city council')")\`. Lowercase the search term for a case-insensitive match and double any single quotes in the SQL literal.
@@ -84,19 +154,17 @@ Use SDA and work on a scratch copy or write results to a separate table when a m
 
 When an ambiguous match affects the work, show the cited mentions side by side and ask whether they refer to the same person, company, place, or other entity. Record the decision as \`confirmed\`, \`different\`, or \`to check\` with the cited mention IDs. Use confirmed decisions in joins and keep unresolved matches as candidates.
 
+## Verify claims and citations
+
+Use the source index to find originals and the source ID to find their notes at \`sources/<source-id>/summary.md\`. Check consequential claims against the original and cite the source ID and usable location next to each claim. Use a link to the original where the interface supports it. For new material, return to [Sources](${SOURCES_GUIDE_FILENAME}). Return to [Analysis](analysis.md) to record findings and their limitations.
+
 ## Confirm corrections
 
-When you find manual evidence edits in source Markdown, use Git diffs and the database to identify the change. Show the reporter the before and after at the original locator, check them against the original when possible, and ask for confirmation before accepting the edit into active evidence. Apply the confirmed change to the database and Markdown, update affected mentions and search data, and rerun or flag affected findings and outputs.
+For manual edits, follow [Confirm corrections](${EVIDENCE_INTAKE_GUIDE_FILENAME}#confirm-corrections).
 
 ## Source replacement
 
-When changed bytes arrive for a registered source, ask whether to retain both versions or replace the old original. Give the new content a fresh ID and review it with the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}). If the reporter keeps both, retain separate originals and citations for each. If the old bytes were overwritten, tell the reporter and ask for the old copy if they want to retain it.
-
-If the reporter chooses replacement, remove the old file, source folder, index entry, evidence records, and derived search data from the active investigation using the old ID. Recheck identity decisions and active findings that use the old source. Remove decisions that depend on withdrawn mentions or confirm them again using active evidence. Revise or flag affected findings and rerun affected analyses and outputs. Preserve earlier Git milestones and chat replies. Use the active source registry to check whether a historical citation is still available before relying on it.
-
-## Analyze and present
-
-For tabular analysis, read [SDA tips](${SDA_TIPS_FILENAME}). Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs. Use the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for originals when those guides discuss source intake.`,
-    createContent: (section) => `# Investigative guide\n\n${section}`,
+If a registered original has changed, follow [Source replacement](${SOURCE_REPLACEMENT_GUIDE_FILENAME}).`,
+    createContent: (section) => `# Working with evidence\n\n${section}`,
   });
 }

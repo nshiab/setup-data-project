@@ -106,8 +106,8 @@ npx @nshiab/setup-data-project --investigative
 
 This selects full Simple Data Analysis without prompts and initializes a local
 Git repository if the folder has no Git metadata. Keep original evidence in
-`originals/` and record it in `sources/README.md`. Setup adds Git ignore rules
-for `originals/`, the persistent evidence store `evidence.duckdb` and its WAL
+`sda/data/` and record it in `sources/README.md`. Setup adds Git ignore rules
+for `sda/data/`, the persistent evidence store `evidence.duckdb` and its WAL
 file, the usual caches, `.env`, and variants such as `.env.local`. You can
 track `.env.example`, source notes, methodology, and analysis code in Git.
 Rerunning `--investigative` keeps your original evidence, source index, and
@@ -135,15 +135,17 @@ Existing source files, environment values, scripts, tooling configuration,
 and unmanaged documentation are preserved.
 Remove a generated section or its markers to stop updates to that file.
 
-The generated `AGENTS.md` gives the AI agent general rules and links to guides it
-reads as it works through Methodology, Data processing, and Presentation. Projects
-with SDA also link to the SDA tips guide. Investigative projects link to separate
-guides for evidence intake and for working with reviewed sources.
+The generated `AGENTS.md` links to four workflow stages. Standard projects use
+Data intake, Methodology, Data processing, and Presentation. Investigative
+projects use Sources, Questions, Analysis, and Presentation. Sources links to
+Data intake and Evidence intake. Questions guides qualitative and quantitative
+planning, and Analysis links to evidence search and reproducible calculations.
+Projects with SDA also link to the SDA tips guide.
 
 The agent asks questions and offers choices in chat, handles straightforward file
-processing directly, and records research methods and findings in
-`methodology/methodology.md` when you’re investigating a question. For websites,
-the agent shares a live preview early so you can follow along.
+processing directly, and records sources, decisions, and results in
+`methodology/methodology.md` as the project progresses. For websites, the agent
+shares a live preview early so you can follow along.
 
 Generated projects run TypeScript directly with Node or Bun. Oxfmt and Oxlint
 provide formatting, linting, and TypeScript checking through oxlint-tsgolint.
@@ -202,10 +204,12 @@ Use `--help` for usage.
 
 For development, use `npm ci` and `npm run all-tests`.
 
-The Node examples in [generated guidance](test/fixtures/generated-guidance) show
-the exact Markdown written for SDA and investigative projects. After changing
-the templates, run `npx vp test test/agentGuidanceSnapshots.test.ts --update` to
-refresh their Markdown for review.
+The Node examples mirror the generated `AGENTS.md` and `agent-guides/` layout for
+each project mode. [SDA fixtures](test/fixtures/generated-guidance/sda) ·
+[Investigative fixtures](test/fixtures/generated-guidance/investigative)
+
+After changing the templates, run `npx vp test test/agentGuidanceSnapshots.test.ts --update`
+to refresh the Markdown for review.
 
 Releases use `npm run patch`, `npm run minor`, or `npm run major` from main;
 GitHub Actions publishes to npm.

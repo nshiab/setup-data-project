@@ -30,6 +30,8 @@ Write concise, accurate copy in plain language for a general audience, including
 
 ## Build and preview
 
+Read [SDA tips](sda-tips.md) before writing or changing site code.
+
 After the user approves the layout, use `src/site/` and create an initial `index.html` at its root. Keep required assets in the site folder and use relative URLs. Use HTML, CSS, and vanilla JavaScript with classic script tags unless the user specifies a different stack. Put authored JavaScript in separate files so the site checks can lint and type-check it.
 
 In `package.json`, add a script that runs `npm run sda:preview`. Use `sda:dash` for a dashboard, `sda:interactive` for a standalone interactive visualization, or `sda:web` for other web pages. If the suggested alias already runs a different command, ask the user how to proceed before changing it.

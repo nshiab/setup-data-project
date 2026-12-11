@@ -10,14 +10,11 @@ Read README.md for project guidance and package.json for the installed libraries
 
 When sub-agents are available, use them to execute independent tasks in parallel. Give each sub-agent one focused assignment, the relevant guide and context, and a clear deliverable. Ask for concise results with supporting evidence and any unresolved questions. As the main agent, coordinate the work, check the returned results against the assignment and evidence, and integrate them before reporting to the user.
 
-Before writing or changing code, search the documentation of relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. Ask the user before adding a dependency. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library's repository.
+Ask the user before adding a dependency.
 
-Local library documentation:
+Create `methodology/methodology.md` if it’s missing. Use it to track the project’s sources, decisions, and results as described in the workflow guides below. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
 
-- `@nshiab/simple-data-analysis` — `docs/simple-data-analysis/llms.txt`
-- `@observablehq/plot` — `docs/observable-plot/llms.txt`
-
-When a methodology document exists, keep an “AI models used” list near the top. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
+Keep an “AI models used” list near the top of the methodology document. List each model once under each stage it contributed to, with a separate category for other work when needed. If one model did all the work, show its name and categories on one line.
 
 Use plain, accessible language in documents, terminal output, tables, charts, and websites. Keep quotes and labels from the data in their original language, offer to translate them when helpful, and translate only at the user’s request.
 
@@ -25,9 +22,9 @@ Use plain, accessible language in documents, terminal output, tables, charts, an
 
 When uncertainty could affect the work, check the available evidence. If uncertainty remains, say what you’re unsure about and ask the user how to proceed.
 
-When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another. During source intake, group the related questions in one reply.
+When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-When a question relates to a workflow stage, start it with the bold stage label on the same line. Use **Methodology:**, **Data processing:**, or **Presentation:**. For a Methodology intake checklist, put the `Methodology:` label on the introductory line, then list the source questions as plain bullets. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **Data intake:**, **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them `A`, `B`, `C`, `D`, and so on. Add `[Recommended]` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
 > **Data processing:** How should we count rows with no region in the regional totals?
 >
@@ -44,14 +41,13 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 ## Workflow
 
-Read the [Evidence intake guide](agent-guides/evidence-intake.md) before using original files shared in chat or dropped into `originals/`, including PDFs, images, recordings, and CSVs. Read the [Investigative guide](agent-guides/investigative.md) for evidence search, citations, corrections, and replacement.
+When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
-When starting a new investigation, acknowledge the user’s goal and briefly outline the three stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
+1. [Data intake](agent-guides/data-intake.md). Save source data and documentation in `sda/data/` and confirm what each dataset represents.
+2. [Methodology](agent-guides/methodology.md). Agree on research questions and plan how to answer them with the available sources.
+3. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
+4. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
 
-1. [Methodology](agent-guides/methodology.md). Gather source context, agree on research questions, and plan how to answer them.
-2. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
-3. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
-
-For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
+For standalone requests such as cleaning, formatting, or converting a file, use Data intake for any new inputs, then go directly to Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.
 
 <!-- setup-data-project:agents:end / End of generated section. -->

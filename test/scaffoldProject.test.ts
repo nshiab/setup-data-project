@@ -36,8 +36,9 @@ test("a host can scaffold an investigation at its destination with its own depen
     'import { SimpleDB } from "@nshiab/simple-data-analysis";',
   );
   expect(readFileSync(join(destination, "sources/README.md"), "utf8")).toContain("# Source index");
+  expect(existsSync(join(destination, "originals"))).toBe(false);
   for (const path of [
-    "originals",
+    "sda/data",
     ".git",
     "tsconfig.json",
     ".oxfmtrc.json",
@@ -105,19 +106,22 @@ test("a nested SDA project with a renamed starter reuses Git while a fresh inves
   expect(git(parent, "rev-parse", "HEAD")).toBe(history);
 });
 
-test.each(["AGENTS.md", "agent-guides/investigative.md", "agent-guides/evidence-intake.md"])(
-  "ordinary maintenance can restore %s from the remaining investigative guidance",
-  (path) => {
-    scaffoldProject(".", { investigative: true });
-    rmSync(path);
+test.each([
+  "AGENTS.md",
+  "agent-guides/sources.md",
+  "agent-guides/investigative.md",
+  "agent-guides/evidence-intake.md",
+])("ordinary maintenance can restore %s from the remaining investigative guidance", (path) => {
+  scaffoldProject(".", { investigative: true });
+  rmSync(path);
 
-    scaffoldProject(".");
+  scaffoldProject(".");
 
-    expect(existsSync("agent-guides/investigative.md")).toBe(true);
-    expect(existsSync("agent-guides/evidence-intake.md")).toBe(true);
-    expect(readFileSync("AGENTS.md", "utf8")).toContain("](agent-guides/investigative.md)");
-  },
-);
+  expect(existsSync("agent-guides/investigative.md")).toBe(true);
+  expect(existsSync("agent-guides/evidence-intake.md")).toBe(true);
+  expect(existsSync("agent-guides/sources.md")).toBe(true);
+  expect(readFileSync("AGENTS.md", "utf8")).toContain("](agent-guides/sources.md)");
+});
 
 test("an investigation with custom instructions still gets its guide", () => {
   writeFileSync("AGENTS.md", "# Reporter instructions\n\nUse the project glossary.\n");
@@ -129,7 +133,27 @@ test("an investigation with custom instructions still gets its guide", () => {
   );
   expect(existsSync("agent-guides/investigative.md")).toBe(true);
   expect(existsSync("agent-guides/data-processing.md")).toBe(true);
+  expect(existsSync("agent-guides/sources.md")).toBe(true);
 });
+
+test.each(["investigative.md", "sources.md"])(
+  "maintenance recognizes an investigation whose managed AGENTS.md links to %s",
+  (guide) => {
+    writeFileSync(
+      "AGENTS.md",
+      `# Project instructions\n\n<!-- setup-data-project:agents:start -->\n\nRead the [Investigation guide](agent-guides/${guide}).\n\n<!-- setup-data-project:agents:end -->\n\nKeep reporter notes.\n`,
+    );
+
+    scaffoldProject(".");
+
+    const instructions = readFileSync("AGENTS.md", "utf8");
+    expect(instructions).toContain("1. [Sources](agent-guides/sources.md)");
+    expect(instructions).toMatch(/\nKeep reporter notes\.\n$/);
+    expect(existsSync("agent-guides/evidence-intake.md")).toBe(true);
+    expect(existsSync("agent-guides/questions.md")).toBe(true);
+    expect(existsSync("agent-guides/analysis.md")).toBe(true);
+  },
+);
 
 test("rerunning investigative setup refreshes managed guidance and keeps reporter notes", () => {
   scaffoldProject(".", { investigative: true });

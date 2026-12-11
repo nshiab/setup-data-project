@@ -4,22 +4,11 @@
 
 **Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
 
-Check for `methodology/methodology.md` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
-
-Start by gathering the datasets and source context. Introduce the source questions in chat with a short sentence such as “Let me ask a few quick questions about the data.” Include only the questions the user hasn’t already answered.
-
-- How did you get this copy of the data?
-- Who collected or published it?
-- Can you share a link to the source?
-- Is there anything else I should know about how the data was collected or what it covers?
-
-Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in `sda/data/`.
-
-Then inspect the available datasets and documentation. Read [SDA tips](sda-tips.md) for guidance on using the library. Load tabular files ([loadData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadData.md)) or geospatial files ([loadGeoData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadGeoData.md)) and preview a few rows ([log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md)). Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of `methodology/methodology.md`, with source links and relevant details about how the data was obtained.
+Start with the source context recorded during intake in `methodology/methodology.md`. If you need new material, follow the intake guide linked in `AGENTS.md`.
 
 ## Data checks
 
-Review the columns relevant to the questions or indicators you’re considering.
+Review the columns relevant to the questions or indicators you’re considering. Read [SDA tips](sda-tips.md) before writing code for these checks.
 
 Start with [logDescription()](../docs/simple-data-analysis/docs/classes/SimpleTable/logDescription.md) for an overview of column types and row, missing-value, and distinct-value counts (`await table.logDescription()`).
 
@@ -51,6 +40,6 @@ Write `methodology/methodology.md` as a standalone report in concise, accurate, 
 
 When the user asks a question about the methodology, check `methodology/methodology.md`, the analysis code, relevant documentation, and any project outputs related to the question. Answer the question directly using what you verified in those sources. If the sources disagree, explain where they differ and what you can confirm. When making an agreed correction, update the affected code, methodology notes, and outputs together. Rerun the analysis if the correction affects the results.
 
-Methodology is complete when the sources and their context are documented, the user has agreed on the research questions and any indicators, and the user knows the planned methods and their limitations. Then open the [Data processing guide](data-processing.md).
+Methodology is complete when the user has agreed to the plan and the research questions, any indicators, methods, and limitations are recorded in `methodology/methodology.md`. Then open the [Data processing guide](data-processing.md).
 
 <!-- setup-data-project:guide-methodology:end / End of generated section. -->

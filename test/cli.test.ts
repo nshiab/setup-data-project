@@ -72,35 +72,41 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   expect(readFileSync(join(directory, "sda/main.ts"), "utf8")).toContain(
     'import { SimpleDB } from "@nshiab/simple-data-analysis";',
   );
-  expect(readFileSync(join(directory, "sources/README.md"), "utf8")).toContain("# Source index");
-  expect(existsSync(join(directory, "originals"))).toBe(true);
+  const sourceIndex = readFileSync(join(directory, "sources/README.md"), "utf8");
+  expect(sourceIndex).toBe("# Source index\n\n| Source ID | File path |\n| --- | --- |\n");
+  expect(existsSync(join(directory, "sda/data"))).toBe(true);
+  expect(existsSync(join(directory, "originals"))).toBe(false);
   expect(existsSync(join(directory, "evidence.duckdb"))).toBe(false);
   const instructions = readFileSync(join(directory, "AGENTS.md"), "utf8");
   expect(instructions).toContain("npm run sda:status");
-  expect(instructions).toContain("originals/");
-  expect(instructions).not.toContain("Keep source data in `sda/data/`");
+  expect(instructions).not.toContain("](agent-guides/data-intake.md)");
   for (const path of [
-    "agent-guides/investigative.md",
-    "agent-guides/evidence-intake.md",
-    "agent-guides/methodology.md",
-    "agent-guides/data-processing.md",
+    "agent-guides/sources.md",
+    "agent-guides/questions.md",
+    "agent-guides/analysis.md",
     "agent-guides/presentation.md",
   ]) {
     expect(instructions).toContain(`](${path})`);
     expect(existsSync(join(directory, path)), path).toBe(true);
   }
   expect(existsSync(join(directory, "agent-guides/sda-tips.md"))).toBe(true);
+  const sources = readFileSync(join(directory, "agent-guides/sources.md"), "utf8");
+  const analysis = readFileSync(join(directory, "agent-guides/analysis.md"), "utf8");
+  for (const path of ["data-intake.md", "evidence-intake.md", "source-replacement.md"]) {
+    expect(sources).toContain(`](${path})`);
+    expect(existsSync(join(directory, "agent-guides", path)), path).toBe(true);
+  }
+  for (const path of ["data-processing.md", "investigative.md"]) {
+    expect(analysis).toContain(`](${path})`);
+    expect(existsSync(join(directory, "agent-guides", path)), path).toBe(true);
+  }
   const guide = readFileSync(join(directory, "agent-guides/investigative.md"), "utf8");
   const intake = readFileSync(join(directory, "agent-guides/evidence-intake.md"), "utf8");
   expect(intake).toContain("`evidence.duckdb`");
-  expect(guide).toContain("](evidence-intake.md)");
-  expect(guide).toContain("## Source replacement");
+  expect(intake).toContain("](source-replacement.md)");
+  expect(intake).toContain("## Confirm corrections");
   expect(intake).toContain("git check-ignore -- <path>");
   expect(guide).toContain("contains(lower(text), 'city council')");
-  for (const path of ["methodology.md", "data-processing.md", "presentation.md"]) {
-    expect(guide).toContain(`](${path})`);
-    expect(existsSync(join(directory, "agent-guides", path)), path).toBe(true);
-  }
   expect(
     realpathSync(
       execFileSync("git", ["rev-parse", "--show-toplevel"], {
@@ -110,7 +116,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
     ),
   ).toBe(directory);
   const ignored = [
-    "originals/memo.pdf",
+    "sda/data/memo.pdf",
     "evidence.duckdb",
     "evidence.duckdb.wal",
     "evidence.duckdb.tmp/spill.tmp",
@@ -141,9 +147,14 @@ test("ordinary SDA maintenance keeps investigative guidance after an upgrade", a
   mkdirSync("investigation");
   const directory = join(process.cwd(), "investigation");
   setup(directory, "--sda");
-  const guide = "agent-guides/investigative.md";
+  const guide = "agent-guides/sources.md";
+  const dataIntake = "agent-guides/data-intake.md";
   expect(existsSync(join(directory, guide))).toBe(false);
   expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).not.toContain(`](${guide})`);
+  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${dataIntake})`);
+  const intakeNotes = "\n## Reporter notes\n";
+  const dataIntakePath = join(directory, dataIntake);
+  writeFileSync(dataIntakePath, readFileSync(dataIntakePath, "utf8") + intakeNotes);
 
   setup(directory, "--investigative");
   expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${guide})`);
@@ -159,7 +170,10 @@ test("ordinary SDA maintenance keeps investigative guidance after an upgrade", a
   );
   expect(setup(directory, "--sda")).toContain("You are all set");
   expect(readFileSync(packagePath, "utf8")).toContain('"@nshiab/simple-data-analysis": "6.0.0"');
-  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${guide})`);
+  const instructions = readFileSync(join(directory, "AGENTS.md"), "utf8");
+  expect(instructions).toContain(`](${guide})`);
+  expect(instructions).not.toContain(`](${dataIntake})`);
+  expect(readFileSync(dataIntakePath, "utf8")).toContain(intakeNotes);
 });
 test("rerunning investigative setup preserves the reporter's files and configuration", async () => {
   const setup = await setupCliFixture();
@@ -175,8 +189,8 @@ test("rerunning investigative setup preserves the reporter's files and configura
   manifest.scripts.reporter = "node sda/main.ts";
   const packageJson = JSON.stringify(manifest);
   const files = {
-    "originals/contract.pdf": "Original contract",
-    "sources/README.md": "# Custom source index",
+    "sda/data/contract.pdf": "Original contract",
+    "sources/README.md": "# Custom source index\n\n[Contract](../sda/data/contract.pdf)\n",
     "sources/S001/summary.md": "Reviewed contract",
     "evidence.duckdb": "Existing evidence store",
     "sda/main.ts": "// Reporter analysis",

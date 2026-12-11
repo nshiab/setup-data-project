@@ -2,17 +2,28 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { ensureManagedSection } from "./ensureManagedSection.ts";
 import type { Runtime } from "./getRuntime.ts";
+import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import { sdaDocumentation } from "./sdaDocumentation.ts";
 
 export const AGENT_GUIDE_DIRECTORY = "agent-guides";
+const DATA_INTAKE_GUIDE = "data-intake";
+export const DATA_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${DATA_INTAKE_GUIDE}.md`;
 const SDA_TIPS_GUIDE = "sda-tips";
 export const SDA_TIPS_FILENAME = `${SDA_TIPS_GUIDE}.md`;
 
+export const INVESTIGATIVE_SOURCE_CONTEXT_CHECK = `Check the assigned file for answers to the other questions below.
+
+- How did the user get this copy?
+- Who created, collected, or published it?
+- Is there a link to the original source?
+- How was it created, and what does it cover?
+
+If you’re a sub-agent, tell the main agent which answers you found in the file, where you found them, and which questions still need the user’s input.`;
+
 export function ensureAgentGuides(
   runtime: Runtime,
-  analysisPackage: string | undefined,
-  hasPlot: boolean,
-  directory = ".",
+  installedPackages: string[],
+  { directory = ".", investigative = false }: { directory?: string; investigative?: boolean } = {},
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const setup = `${runtime === "bun" ? "bunx --bun" : "npx"} @nshiab/setup-data-project`;
@@ -20,24 +31,62 @@ export function ensureAgentGuides(
     runtime === "bun"
       ? "bun info maplibre-gl@latest version"
       : "npm view maplibre-gl@latest version";
+  const libraries = getInstalledPackageConfigs(installedPackages);
+  const analysisPackage = libraries.find((pkg) => pkg.type === "sda")?.value;
+  const hasPlot = installedPackages.includes("@observablehq/plot");
   const sdaDocs = analysisPackage && sdaDocumentation(analysisPackage, "../");
+  const libraryLinks = libraries.map(({ value }) => {
+    const name =
+      value === "@observablehq/plot" ? "observable-plot" : value.slice("@nshiab/".length);
+    return `- [${value}](../docs/${name}/llms.txt)`;
+  });
+  const libraryGuidance = `## Library documentation
+
+Before writing or changing code, search the documentation for relevant installed libraries. Prefer their classes, functions, and methods when they fit the task. If you find a missing feature or a bug, tell the user and offer to open a GitHub issue in the library’s repository.${libraryLinks.length ? `\n\n${libraryLinks.join("\n")}` : ""}`;
+  const libraryGuideLink = sdaDocs
+    ? `[SDA tips](${SDA_TIPS_FILENAME})`
+    : "[Library documentation](data-processing.md#library-documentation)";
+  const profilingTips =
+    investigative && sdaDocs
+      ? `
+
+## Profile a dataset
+
+Use ${sdaDocs.method("loadData")} for tabular files and ${sdaDocs.method("loadGeoData")} for geospatial files. Preview a few rows with ${sdaDocs.method("log")}.
+
+Start with ${sdaDocs.method("logDescription")} (\`await table.logDescription()\`) for the table size, column types, and missing and distinct value counts. Use ${sdaDocs.method("summarize")} with \`await table.summarize({ columns: "all", outputTable: true }).log("all")\` to see each column’s available statistics and ranges while keeping the original table available.
+
+Check the data dictionary for units, allowed category codes and their meanings, and any codes for missing or suppressed values.
+
+- **Duplicates and keys.** Compare the original row count with the count after ${sdaDocs.method("removeDuplicates")} on a scratch table. If one or more columns should identify each record, group by those columns with \`summarize({ by: key })\` and check for groups with more than one row.
+- **Distributions.** Preview categorical values with a limited ${sdaDocs.method("logUniques")} call, such as \`await table.logUniques("columnA", 10)\`. Use \`summarize({ by: column })\` for category counts. For numeric columns, check percentiles with ${sdaDocs.method("getQuantile")} or use ${sdaDocs.method("bins")} and summarize the counts by interval.
+- **Coverage.** Check which time periods, places, and groups are represented. Look for gaps and check whether missing values are concentrated in particular periods or groups with \`summarize({ by: group, columns: column, stats: ["count", "countNull"] })\`.`
+      : "";
   const sdaTips = sdaDocs
-    ? `Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} returns the number of rows (\`await table.getRowCount()\`). Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`${sdaDocs.directory}\`.
+    ? `${libraryGuidance}
+
+## SDA methods
+
+Look up methods by what they do. For example, ${sdaDocs.method("getRowCount")} returns the number of rows (\`await table.getRowCount()\`). Check each method’s signature, options, and return type on its Markdown page in \`SimpleDB/\` or \`SimpleTable/\` under \`${sdaDocs.directory}\`.
 
 - **Preview rows in the terminal.** ${sdaDocs.method("log")} shows the first 10 rows by default (\`await table.log()\`). Pass a number to show fewer or more, as in \`await table.log(3)\`.
 - **Retrieve rows in JavaScript.** Set a limit for small reads with ${sdaDocs.method("getData")}, as in \`await table.getData({ limit: 3 })\`. An unbounded read can load the entire table into memory.
 - **Run a chain.** Transformation methods such as ${sdaDocs.method("filter")} queue work synchronously. Await an asynchronous method such as \`log()\` at the end to run the queued work. For example, \`await table.filter(condition).log(3)\` filters the table and displays up to three of the remaining rows.
-- **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.`
+- **Use custom SQL as a last resort.** To get rows back from ${sdaDocs.method("customQuery", "SimpleDB")}, use \`await sdb.customQuery(sql, { returnData: true })\`. Explain the gap in the library’s methods to the user and offer to open a GitHub issue in the library’s repository.${profilingTips}`
     : undefined;
   const analysisGuidance = sdaDocs
-    ? `Read [SDA tips](${SDA_TIPS_FILENAME}) before preparing or analyzing data. Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
+    ? `Read ${libraryGuideLink} before preparing or analyzing data. Prioritize the classes and methods in \`${analysisPackage}\`. Use the table’s ${sdaDocs.method("cache")} method inside helpers that load remote data or perform expensive computations so reruns can reuse the results. Pass any settings or helper functions from outside the callback that affect the result as \`cache()\` inputs.
 
 A \`cache()\` hit reuses the earlier result without rereading the source file or fetching the URL again. When the user asks for fresh data or supplies updated files, run \`${run} sda:clean\` before rerunning the analysis.
 
 For scripts using the default in-memory \`SimpleDB\`, let unexpected errors stop the run so the script can be rerun. Call ${sdaDocs.method("close", "SimpleDB")} at the end of the normal execution path (\`await sdb.close()\`). Calling it from \`catch\` or \`finally\` after a failure can remove cached results for steps the script never reached. Add error handling when the code or the user requires it.
 
 Use the database’s temporary directory (\`.tmp/\` by default for in-memory databases) only for scratch files. \`SimpleDB.close()\` deletes the entire directory, even with \`pruneCache: false\`.`
-    : `If the task needs data processing or transformation, suggest \`${setup} --sda\` to install Simple Data Analysis${hasPlot ? "" : " with Observable Plot"} and download versioned documentation.`;
+    : `${libraryGuidance}
+
+## Analysis
+
+If the task needs data processing or transformation, suggest \`${setup} --sda\` to install Simple Data Analysis${hasPlot ? "" : " with Observable Plot"} and download versioned documentation.`;
   const chartGuidance = hasPlot
     ? `For charts, use the installed Observable Plot or its D3 dependency unless the user explicitly requests a different library.
 
@@ -66,11 +115,54 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
-  const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
+  const profilingGuidance = sdaDocs
+    ? `Use ${libraryGuideLink} to explore the dataset and work through the questions and checks above. Use terminal commands for quick checks. For the full profile, write a short TypeScript script at \`sda/intake/<source-id>.ts\`.
 
-Check for \`methodology/methodology.md\` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
+From the project root, run \`${run} sda:test\`. If the checks pass, run \`${runtime === "bun" ? "bun run" : "node"} sda/intake/<source-id>.ts\` with the assigned source ID. Save scratch output in \`sda/output/\`.`
+    : `If you need code to explore the dataset, read ${libraryGuideLink}.`;
+  const inspectDataset = sdaDocs
+    ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).`
+    : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`;
+  const dataIntake = investigative
+    ? `**Goal:** Describe what the assigned dataset contains and save its initial profile in the source notes.
 
-Start by gathering the datasets and source context. Introduce the source questions in chat with a short sentence such as “Let me ask a few quick questions about the data.” Include only the questions the user hasn’t already answered.
+## Explore the dataset
+
+Review the supporting documentation alongside the data.
+
+If \`sources/<source-id>/summary.md\` exists, read it and use any answers already recorded there. Otherwise, create it. ${INVESTIGATIVE_SOURCE_CONTEXT_CHECK}
+
+When citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header.
+
+Record these details in the initial profile.
+
+- The number of rows and columns, what each row represents, and the time, place, or population covered where known.
+- Each column’s name, type, meaning, and units where applicable. Use the source documentation for definitions and flag any that are unclear.
+- Numeric and date ranges, representative values for categorical columns, and missing-value counts for each column. Note documented codes for missing or suppressed values.
+- Numeric distributions and category counts.
+- Counts of exact duplicate rows and repeated keys where each key should be unique.
+- Coverage gaps and concentrations of missing values.
+
+${profilingGuidance}
+
+Flag any fields you couldn’t inspect and any limits on what the profile covers.
+
+## Save source notes
+
+Write the profile directly in \`sources/<source-id>/summary.md\` using the assigned source ID. Keep the recorded source context and add the path to the saved file and any supporting documentation you used.
+
+If you’re a sub-agent, send the summary path to the main agent and flag any missing material, new source links, or follow-up questions. Data intake is complete when the profile and its gaps are recorded and the main agent has reviewed the summary.`
+    : `**Goal:** Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
+
+## Collect inputs
+
+Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
+
+Keep a **Sources** section near the top of \`methodology/methodology.md\`. As the user provides or confirms source details, record who collected or supplied each dataset, how it was obtained, what a record represents, and what the data covers. Include local paths, source links, supporting documentation, and any gaps that affect the work.
+
+For a standalone file task, resolve any uncertainty about the inputs that affects the request. Once the inputs are saved and the relevant source details are recorded in the methodology, continue to the [Data processing guide](data-processing.md).
+
+Ask the source questions that matter for the task and that the user hasn’t already answered.
 
 - How did you get this copy of the data?
 - Who collected or published it?
@@ -79,11 +171,20 @@ Start by gathering the datasets and source context. Introduce the source questio
 
 Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.
 
-Then inspect the available datasets and documentation.${sdaDocs ? ` Read [SDA tips](${SDA_TIPS_FILENAME}) for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ""} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
+## Confirm what the data contains
+
+Inspect the available datasets and documentation.${inspectDataset}
+
+Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
+
+Data intake is complete when the inputs are saved, the user has confirmed what each dataset represents or agreed to proceed with gaps, and the source details and any gaps are recorded in \`methodology/methodology.md\`. Then open the [Methodology guide](methodology.md).`;
+  const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
+
+Start with the source context recorded during intake in \`methodology/methodology.md\`. If you need new material, follow the intake guide linked in \`AGENTS.md\`.
 
 ## Data checks
 
-Review the columns relevant to the questions or indicators you’re considering.
+Review the columns relevant to the questions or indicators you’re considering. Read ${libraryGuideLink} before writing code for these checks.
 
 ${profileChecks}
 
@@ -105,14 +206,31 @@ Write \`methodology/methodology.md\` as a standalone report in concise, accurate
 
 When the user asks a question about the methodology, check \`methodology/methodology.md\`, the analysis code, relevant documentation, and any project outputs related to the question. Answer the question directly using what you verified in those sources. If the sources disagree, explain where they differ and what you can confirm. When making an agreed correction, update the affected code, methodology notes, and outputs together. Rerun the analysis if the correction affects the results.
 
-Methodology is complete when the sources and their context are documented, the user has agreed on the research questions and any indicators, and the user knows the planned methods and their limitations. Then open the [Data processing guide](data-processing.md).`;
-  const dataProcessing = `**Goal:** Prepare the data, run the analysis, and verify the results with the user.
+Methodology is complete when the user has agreed to the plan and the research questions, any indicators, methods, and limitations are recorded in \`methodology/methodology.md\`. Then open the [Data processing guide](data-processing.md).`;
+  const planGuideLink = investigative
+    ? "[Questions](questions.md)"
+    : "the [Methodology guide](methodology.md)";
+  const analysisStageLink = investigative
+    ? "[Analysis](analysis.md)"
+    : "[Data processing](data-processing.md)";
+  const calculationChecks = investigative
+    ? `
+
+## Check calculation inputs
+
+Use source data from \`sda/data/\`, reviewed tables from \`evidence.duckdb\`, or both. Treat the active evidence tables as read-only. Save transformed data in scratch tables outside the intake database or export it to \`sda/output/\`. Keep source IDs and original locators when a table or calculation needs to trace records back to their evidence.
+
+${profileChecks}
+
+## Verify calculations`
+    : "";
+  const dataProcessing = `**Goal:** ${investigative ? "Prepare inputs and run reproducible calculations to answer the agreed questions." : "Prepare the data, run the analysis, and verify the results with the user."}
 
 ${analysisGuidance}
 
 Use \`sda/main.ts\` for the project’s analysis. Keep one function per helper file in \`sda/helpers/\` and name the file after the function. For each research question, write a helper that returns the table or value used to answer it. Name the function for what it calculates. In \`sda/main.ts\`, put a comment with the question number and full wording directly above the helper call. Default to \`sda/output/\` for analysis exports.${sdaDocs ? ` Use ${sdaDocs.method("writeData")} for tabular exports and ${sdaDocs.method("writeGeoData")} for tables with geometry.` : ""} Use exploratory charts when they help you check the data, verify a calculation, or explain a finding to the user. Save drafts in \`sda/output/\`.
 
-Before calculating results, read the relevant “Method” and “Limitations” sections in \`methodology/methodology.md\` if they exist for the task. Check whether the current data meets the assumptions of the method you’ll use. Reuse earlier check results if the relevant data and assumptions are unchanged. If the current data differs from what the methodology describes, tell the user what you found and how it affects the analysis. Agree with them on how to resolve the discrepancy before calculating results.
+Before calculating results, read the relevant “Method” and “Limitations” sections in \`methodology/methodology.md\` if they exist for the task. Check whether the current data meets the assumptions of the method you’ll use. Reuse earlier check results if the relevant data and assumptions are unchanged. If the current data differs from what the methodology describes, tell the user what you found and how it affects the analysis. Agree with them on how to resolve the discrepancy before calculating results.${calculationChecks}
 
 When joining tables, check for unmatched records and unexpected increases in row counts.${sdaDocs ? ` Compare counts before and after the join (${sdaDocs.method("getRowCount")}). After a left join, count rows with a null in a field that is populated in every row of the right table (\`getRowCount({ conditions })\`).` : ""}
 
@@ -126,42 +244,61 @@ Run \`${run} sda\` before verifying the results. Run \`${run} sda:clean\` only w
 
 Before handing off analysis code changes, start with \`${run} sda:test\`. If formatting or lint checks fail, use \`${run} sda:fix\` for automatic fixes. Resolve any remaining failures and rerun \`${run} sda:test\` until it passes.
 
-For an investigation, share what you find along the way. If the analysis points to a more useful angle, a narrower question, or a gap that leaves the question unanswered, revisit the agreed plan with the user. If you find a data gap, follow the steps in the [Methodology guide](methodology.md) for addressing a limitation that affects what the data can answer or how to interpret the results. Explain proposed changes to research questions, indicators, or methods and get the user’s agreement before applying them. Record the agreed changes in \`methodology/methodology.md\`. If the findings change, share the revised answer and supporting evidence with the user and confirm the answer with them before finalizing it.
+For an investigation, share what you find along the way. If the analysis points to a more useful angle, a narrower question, or a gap that leaves the question unanswered, revisit the agreed plan with the user. If you find a data gap, follow the steps in ${planGuideLink} for addressing a limitation that affects what the data can answer or how to interpret the results. Explain proposed changes to research questions, indicators, or methods and get the user’s agreement before applying them. Record the agreed changes in \`methodology/methodology.md\`. If the findings change, share the revised answer and supporting evidence with the user and confirm the answer with them before finalizing it.
 
-Revise the affected sections of \`methodology/methodology.md\` in place. When the same agreed data preparation steps apply to more than one research question, document them in a **Data preparation** section before the first question. Record question-specific preparation under **Method**.
+Update the affected sections of \`methodology/methodology.md\` as you work. Record the preparation steps, what the data checks showed, and any limitations you found. A short note is enough for a standalone file task. When the same agreed data preparation steps apply to more than one research question, document them in a **Data preparation** section before the first question. Record question-specific preparation under **Method**.
 
-In \`methodology/methodology.md\`, add a **Findings** subsection under each research question. Answer the question directly and summarize the supporting evidence, including what any indicators show. Use concise, plain language and short paragraphs. If the data supports only a partial answer, say what it can and can’t establish. If there is more than one research question, add or update a **Summary of findings** section near the top of the file. Use a few short bullets in plain language, each stating one main finding. Include a key number or qualification when it matters.
+${
+  investigative
+    ? ""
+    : `In \`methodology/methodology.md\`, add a **Findings** subsection under each research question. Answer the question directly and summarize the supporting evidence, including what any indicators show. Use concise, plain language and short paragraphs. If the data supports only a partial answer, say what it can and can’t establish. If there is more than one research question, add or update a **Summary of findings** section near the top of the file. Use a few short bullets in plain language, each stating one main finding. Include a key number or qualification when it matters.
 
-Data processing is complete when the relevant checks pass, the analysis has run successfully, and you have verified that the results support the findings. For an investigation, also record the findings and their limitations in \`methodology/methodology.md\`. Make sure the user has reviewed the findings and knows about any limitations identified during processing. Open the [Presentation guide](presentation.md) once Methodology and Data processing are complete.`;
+`
+}Data processing is complete when the relevant checks pass, the analysis has run successfully, and the verified results and any material limitations are recorded in \`methodology/methodology.md\`. ${investigative ? `Return to ${analysisStageLink} to combine the calculations with any other evidence and finish verifying the answer.` : "Make sure the user has reviewed the findings and knows about any limitations identified during processing. Open the [Presentation guide](presentation.md) once Methodology and Data processing are complete."}`;
+  const presentationVerification = investigative
+    ? `Before handing off the output, check the findings, citations, labels, figures, and links against the verified analysis and supporting materials. If analysis code or tests changed, run \`${run} sda:test\`. If analysis code changed, rerun it with \`${run} sda\` and confirm the results still match. If the results differ, return to ${analysisStageLink} to find the cause.`
+    : `Before handing off any presentation output, run \`${run} sda:test\`. If you changed the analysis code, rerun it with \`${run} sda\` and confirm the results still match the verified findings. If the results differ, return to [Data processing](data-processing.md) to find the cause. Check that the findings, labels, figures, and links match the verified results and supporting materials.`;
   const presentation = `**Goal:** Deliver the findings for each research question in the format the user wants.
 
-If the format is still open, agree on it with the user before building. Present the output options without recommending one or adding a \`[Recommended]\` label. If a methodology document exists, record the current choice under **Output**. Place it directly before **Summary of findings** when there is a summary.
+If the format is still open, agree on it with the user before building. Present the output options without recommending one or adding a \`[Recommended]\` label. Record the agreed format in \`methodology/methodology.md\` under **Output**. Place it directly before **Summary of findings** when there is a summary.
 
 You can suggest these outputs to the user:
 
 - **Terminal output.** Answers and tables in the terminal, with optional static charts or maps.
 - **Markdown document.** Findings in \`methodology/methodology.md\` with supporting static charts or tables.
-- **Website.** A web page, dashboard, or interactive visualization. If the user chooses this format, open the [Website guide](website.md).
+- **Website.** A web page, dashboard, or interactive visualization.
 - **Other.** Another format that suits the user’s needs.
 
-Create charts when they help explain the data, a calculation, or a finding. Save static charts as \`.png\` files unless the user requests another format.
+Create charts when they help explain the data, a calculation, or a finding. Save static charts as \`.png\` files unless the user requests another format.${
+    investigative
+      ? `
 
-If work on the presentation calls for a change to a research question, indicator, or method, return to [Methodology](methodology.md). For a new or revised calculation under the agreed method, return to [Data processing](data-processing.md). Follow the relevant instructions before resuming Presentation.
+Carry citations from the verified findings into the deliverable. Put the source ID and original locator beside each claim that relies on reviewed evidence. Link to original files when the format and intended audience allow it.`
+      : ""
+  }
+
+If work on the presentation calls for a change to a research question, indicator, or method, return to ${investigative ? planGuideLink : "[Methodology](methodology.md)"}. ${investigative ? "For additional evidence search or revised calculations" : "For a new or revised calculation"} under the agreed method, return to ${analysisStageLink}. Follow the relevant instructions before resuming Presentation.
 
 ## Verification
 
-Before handing off any presentation output, run \`${run} sda:test\`. If you changed the analysis code, rerun it with \`${run} sda\` and confirm the results still match the verified findings. If the results differ, return to [Data processing](data-processing.md) to find the cause.
+${presentationVerification}
 
-Presentation is complete when the agreed output has been built and checked in its delivery format, any findings, labels, figures, and links match the verified results and supporting materials, and the user is satisfied with the output.
+Update **Output** in \`methodology/methodology.md\` with links, paths, or commands the user can use to access the verified deliverables.
+
+Presentation is complete when the agreed output has been built and checked in its delivery format, the user is satisfied with it, and the final deliverables are recorded under **Output** in \`methodology/methodology.md\`.
 
 ## Terminal output
 
-Have the analysis script print a block for each question. Start with a heading such as \`******** Question 1 ********\`, then print the full question and a short answer. Print the supporting numbers as a table when available.${sdaDocs ? ` Keep the default row limit for ${sdaDocs.method("log")} unless the user asks for more rows.` : ""} Have the script generate any supporting charts and maps in \`sda/output/\` and print their paths under the relevant answers.
+${investigative ? "Use this section when an analysis script supplies terminal output. " : ""}Have the analysis script print a block for each question. Start with a heading such as \`******** Question 1 ********\`, then print the full question and a short answer. Print the supporting numbers as a table when available.${sdaDocs ? ` Keep the default row limit for ${sdaDocs.method("log")} unless the user asks for more rows.` : ""} Have the script generate any supporting charts and maps in \`sda/output/\` and print their paths under the relevant answers.
 
 ## Markdown document
 
-Use \`methodology/methodology.md\` as the deliverable. Keep its existing content and add charts or tables to each question’s **Findings** subsection where helpful. Have the analysis script save any embedded figures to \`methodology/figures/\`. Start relative image paths with \`figures/\`, as in \`![Chart description](figures/chart.png)\`.`;
-  const website = `Base the website’s copy on the content of \`methodology/methodology.md\`. If the website needs an indicator, calculation, or finding the document doesn’t cover, discuss it with the user and follow the [Presentation guide](presentation.md) for revisiting Methodology or Data processing.
+Use \`methodology/methodology.md\` as the deliverable. Keep its existing content and add charts or tables to each question’s **Findings** subsection where helpful. ${investigative ? "Save" : "Have the analysis script save"} any embedded figures to \`methodology/figures/\`. Start relative image paths with \`figures/\`, as in \`![Chart description](figures/chart.png)\`.
+
+## Website
+
+If the user chooses this format, open the [Website guide](website.md).`;
+  const website = `Base the website’s copy on the content of \`methodology/methodology.md\`. If the website needs an indicator, calculation, or finding the document doesn’t cover, discuss it with the user and follow the [Presentation guide](presentation.md) for revisiting ${investigative ? "Questions or Analysis" : "Methodology or Data processing"}.
 
 ## Layout and approval
 
@@ -188,6 +325,8 @@ Give each data table its own collapsible panel. Use a descriptive table title as
 Write concise, accurate copy in plain language for a general audience, including chart labels and captions. Explain unfamiliar terms. Keep the website simple and include only the components needed to fulfill the user’s request.
 
 ## Build and preview
+
+Read ${libraryGuideLink} before writing or changing site code.
 
 After the user approves the layout, use \`src/site/\` and create an initial \`index.html\` at its root. Keep required assets in the site folder and use relative URLs. Use HTML, CSS, and vanilla JavaScript with classic script tags unless the user specifies a different stack. Put authored JavaScript in separate files so the site checks can lint and type-check it.
 
@@ -217,15 +356,16 @@ For the default site in \`src/site/\`, the first check or fix creates \`src/jsco
 
 Use the browser preview to check the finished website and its interactions. Leave download buttons unclicked during browser checks to avoid opening a save dialog. Check the download handler and the data it prepares directly.
 
-Before handing off the website, run the [Presentation checks](presentation.md#verification), which cover analysis code in \`sda/\`. When adding automated web tests at the user's request or to cover complex behavior, create \`src/test/\` and add a matching \`package.json\` script such as \`sda:dash:test\` that runs only the web tests using the project's test runner.`;
+Before handing off the website, run the [Presentation checks](presentation.md#verification)${investigative ? " for findings, citations, and any analysis code that changed" : ", which cover analysis code in `sda/`"}. When adding automated web tests at the user's request or to cover complex behavior, create \`src/test/\` and add a matching \`package.json\` script such as \`sda:dash:test\` that runs only the web tests using the project's test runner.`;
 
   const guideDirectory = join(directory, AGENT_GUIDE_DIRECTORY);
   mkdirSync(guideDirectory, { recursive: true });
   for (const { name, title, content } of [
+    { name: DATA_INTAKE_GUIDE, title: "Data intake guide", content: dataIntake },
     ...(sdaTips === undefined
       ? []
       : [{ name: SDA_TIPS_GUIDE, title: "SDA tips", content: sdaTips }]),
-    { name: "methodology", title: "Methodology", content: methodology },
+    ...(investigative ? [] : [{ name: "methodology", title: "Methodology", content: methodology }]),
     { name: "data-processing", title: "Data processing", content: dataProcessing },
     { name: "presentation", title: "Presentation", content: presentation },
     { name: "website", title: "Website", content: website },

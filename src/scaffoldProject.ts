@@ -5,10 +5,7 @@ import { createFolderStructure } from "./helpers/createFolderStructure.ts";
 import { ensureAgents } from "./helpers/ensureAgents.ts";
 import { ensureEnvFile } from "./helpers/ensureEnvFile.ts";
 import { ensureGitignore } from "./helpers/ensureGitignore.ts";
-import {
-  EVIDENCE_INTAKE_GUIDE_PATH,
-  hasInvestigativeGuidance,
-} from "./helpers/ensureInvestigativeGuide.ts";
+import { hasInvestigativeGuidance } from "./helpers/ensureInvestigativeGuide.ts";
 import { ensureReadme } from "./helpers/ensureReadme.ts";
 import { ensureTooling } from "./helpers/ensureTooling.ts";
 import { ensureVscode } from "./helpers/ensureVscode.ts";
@@ -48,7 +45,6 @@ export function scaffoldProject(
   ensureAgents(runtime, libraries, { directory, investigative });
 
   if (investigative) {
-    mkdirSync(join(directory, "originals"), { recursive: true });
     const sources = join(directory, "sources");
     mkdirSync(sources, { recursive: true });
     const index = join(sources, "README.md");
@@ -57,9 +53,8 @@ export function scaffoldProject(
         index,
         `# Source index
 
-Record each source ID, its original in \`originals/\`, its source notes, and its review status here.
-
-See the [Evidence intake guide](../${EVIDENCE_INTAKE_GUIDE_PATH}) to register and review new sources.
+| Source ID | File path |
+| --- | --- |
 `,
         { flag: "wx" },
       );
