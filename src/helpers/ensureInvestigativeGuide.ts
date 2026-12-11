@@ -42,6 +42,12 @@ Use one intake guide per file.
 - Read [Data intake](data-intake.md) for datasets.
 - Read [Evidence intake](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for all other files.
 
+## Assign reviews
+
+When sub-agents are available, assign one to each source, whether it’s a dataset or another original. Reuse any reviewer already assigned to that source. Run reviews in parallel as slots open. Give each reviewer the source, relevant reporter context, and the inspection instructions from the matching intake guide. Ask for findings, citations or record identifiers where applicable, and any review limits. If delegation is unavailable, review the source directly when you can inspect it.
+
+The main agent checks the reviews for coverage and usable citations, then writes the source notes, index, and any evidence database updates.
+
 ## Record source context
 
 Use the source index at \`sources/README.md\` and the linked source notes to keep track of available datasets and other originals. Add sources to \`methodology/methodology.md\` when they are selected to answer a question.
@@ -61,7 +67,7 @@ Setup creates the shared source index at \`sources/README.md\`. The index lists 
 
 1. Check the index for existing registrations of files assigned to Evidence intake. In older projects, check \`originals/\` for files awaiting Evidence intake too. Keep registered originals at their recorded paths and reuse their registration if the same source arrives again unchanged. Assign each new original a stable, unique ID and record its SHA-256 checksum. Move dropped files or copy chat attachments to \`sda/data/<source-id>/<filename>\`, preserving the bytes and filename. If the bytes of a registered original change, follow [Source replacement](#source-replacement). For manual edits to source notes, follow [Confirm corrections](#confirm-corrections).
 2. Record who created or supplied each file, how the reporter obtained it, source links, and any context the reporter provides. Ask about material gaps in one chat reply. Mark any unknown context or provenance and label reporter notes as such. Add the source to the index with its ID, a short description, links to the original and its source folder, and review status.
-3. Spawn one sub-agent per original file, with the capabilities to inspect that file. Run reviews in parallel as slots become available. Give each sub-agent its assigned original, relevant reporter context, and the review instructions below. If delegation is unavailable, review the file directly when you have the required capabilities. The main agent checks each review for coverage and usable citations, then writes the database, source Markdown, and index. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
+3. The main agent follows [Assign reviews](${SOURCES_GUIDE_FILENAME}#assign-reviews) for each original, using the review instructions below. Tell the reporter which files are still under review. Wait for active reviews to finish or for the reporter to set the affected files aside before giving substantive answers.
 4. If a review fails or part of a file is inaccessible, state which file and part failed and which capability is needed. Ask the reporter whether to retry, supply a usable copy or transcript, or continue with the gap documented. Record the decision and the scope actually reviewed.
 
 ## Review and cite originals

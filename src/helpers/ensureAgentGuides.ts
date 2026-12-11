@@ -121,7 +121,7 @@ Ask for any missing datasets the user mentioned or supporting documentation they
 
 ## Confirm what the data contains
 
-Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
+${investigative ? "The main agent follows [Assign reviews](sources.md#assign-reviews) for dataset inspection.\n\n" : ""}Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}${investigative ? "\n\nWhen citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header." : ""}
 
 Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
 

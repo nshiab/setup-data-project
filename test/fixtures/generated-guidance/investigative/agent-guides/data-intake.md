@@ -19,6 +19,8 @@ Ask for any missing datasets the user mentioned or supporting documentation they
 
 ## Confirm what the data contains
 
+The main agent follows [Assign reviews](sources.md#assign-reviews) for dataset inspection.
+
 Inspect the available datasets and documentation. Read [SDA tips](sda-tips.md) for guidance on using the library. Load tabular files ([loadData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadData.md)) or geospatial files ([loadGeoData()](../docs/simple-data-analysis/docs/classes/SimpleTable/loadGeoData.md)) and preview a few rows ([log()](../docs/simple-data-analysis/docs/classes/SimpleTable/log.md)).
 
 When citing individual records, preserve their unique source keys or original record numbers before filtering or sorting. Count records from 1, excluding the header.
