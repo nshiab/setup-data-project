@@ -8,21 +8,23 @@
 
 Start with material shared by the user.
 
-The main agent asks the user about each source before delegating intake. Skip questions the user has already answered.
+Save datasets in `sda/data/`. Copy dataset attachments there and choose a format that fits pasted data, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices.
+
+Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Route new material the user shares or a sub-agent finds through Sources.
+
+The main agent asks the user any remaining questions about each source.
 
 - How did you get this copy?
 - Who created, collected, or published it?
 - Can you share a link to the original source?
 - Is there anything else I should know about how it was created or what it covers?
 
+Check the source index at `sources/README.md` before delegating a dataset. Reuse its source ID if it already has an entry. Otherwise, reserve a unique ID in the index.
+
 Use one intake guide per file and, when sub-agents are available, assign one sub-agent to follow it.
 
 - [Data intake](data-intake.md) for datasets.
 - [Evidence intake](evidence-intake.md) for all other files.
-
-Save datasets in `sda/data/` before delegating. Copy attachments there and choose formats that fit pasted material, such as CSV for a table or JSON for nested records. Tell the user where the files were saved and explain any format choices. Reuse the dataset’s source ID if it already has an entry in `sources/README.md`. Otherwise, reserve a unique ID in the index before delegating.
-
-Open source links the user shares and look for supporting documentation such as a data dictionary, codebook, or methodology PDF. Ask for missing material or a usable copy when needed. Explain why any newly found material could help and ask the user’s permission before downloading it. Route new material the user shares or a sub-agent finds through Sources.
 
 Give each sub-agent the selected guide, saved file path, source ID, and the user’s answers. Include any supporting documentation. Sub-agents return findings and follow-up questions to the main agent.
 
