@@ -63,7 +63,11 @@ Before staging evidence-related changes, verify each private path with \`git che
 
 ## Configure embeddings
 
-If no embedding model is configured at first intake, ask the reporter whether they want semantic search and record their choice in \`methodology/methodology.md\`. Continue with the other search methods while setup is pending. When enabled and configured, use \`aiEmbeddings()\` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.`,
+If no embedding model is configured at first intake, ask the reporter whether they want semantic search and record their choice in \`methodology/methodology.md\`. Continue with the other search methods while setup is pending. When enabled and configured, use \`aiEmbeddings()\` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.
+
+## Continue to Methodology
+
+For a new investigation, open the [Methodology guide](methodology.md) when the required sources are ready or the reporter has agreed to proceed with documented gaps.`,
     createContent: (section) => `# Evidence intake guide\n\n${section}`,
   });
 
@@ -96,7 +100,7 @@ If the reporter chooses replacement, remove the old file, source folder, index e
 
 ## Analyze and present
 
-For tabular analysis, read [SDA tips](${SDA_TIPS_FILENAME}). Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs. Use the [Evidence intake guide](${EVIDENCE_INTAKE_GUIDE_FILENAME}) for originals when those guides discuss source intake.`,
+For tabular analysis, read [SDA tips](${SDA_TIPS_FILENAME}). Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs.`,
     createContent: (section) => `# Investigative guide\n\n${section}`,
   });
 }

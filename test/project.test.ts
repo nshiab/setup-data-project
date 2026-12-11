@@ -134,13 +134,15 @@ test.each(["simple-data-analysis", "simple-data-analysis-core"])(
     expect(localDocs).toContain("`await sdb.customQuery(sql, { returnData: true })`");
     expect(localDocs).toContain("`await table.filter(condition).log(3)`");
 
+    const intake = readFileSync("agent-guides/data-intake.md", "utf8");
     const methodology = readFileSync("agent-guides/methodology.md", "utf8");
     const processing = readFileSync("agent-guides/data-processing.md", "utf8");
     const presentation = readFileSync("agent-guides/presentation.md", "utf8");
     expect(methodology).toContain("[SDA tips](sda-tips.md)");
     expect(processing).toContain("[SDA tips](sda-tips.md)");
-    expect(methodology).toContain(`[loadData()](../${classes}/SimpleTable/loadData.md)`);
-    expect(methodology).toContain(`[loadGeoData()](../${classes}/SimpleTable/loadGeoData.md)`);
+    expect(intake).toContain("[SDA tips](sda-tips.md)");
+    expect(intake).toContain(`[loadData()](../${classes}/SimpleTable/loadData.md)`);
+    expect(intake).toContain(`[loadGeoData()](../${classes}/SimpleTable/loadGeoData.md)`);
     expect(methodology).toContain(
       `[logDescription()](../${classes}/SimpleTable/logDescription.md)`,
     );
@@ -179,7 +181,7 @@ test("projects with other documented libraries link to them from Data processing
   expect(processing).toContain("## Library documentation");
   expect(processing).toContain("[@nshiab/journalism-format](../docs/journalism-format/llms.txt)");
   expect(processing).toContain("[@observablehq/plot](../docs/observable-plot/llms.txt)");
-  for (const guide of ["methodology", "website"]) {
+  for (const guide of ["data-intake", "methodology", "website"]) {
     expect(readFileSync(`agent-guides/${guide}.md`, "utf8")).toContain(
       "[Library documentation](data-processing.md#library-documentation)",
     );
@@ -200,14 +202,18 @@ test("SDA and investigative projects share general rules and use their own workf
   expect(investigativeRules).toContain(
     "Use **Evidence intake:**, **Methodology:**, **Data processing:**, or **Presentation:**.",
   );
-  expect(investigativeRules.replace("**Evidence intake:**, ", "")).toBe(standardRules);
-  expect(standard).toContain("Keep source data in `sda/data/`");
+  expect(investigativeRules.replace("**Evidence intake:**", "**Data intake:**")).toBe(
+    standardRules,
+  );
+  expect(standard).toContain("1. [Data intake](agent-guides/data-intake.md)");
+  expect(existsSync("standard/agent-guides/data-intake.md")).toBe(true);
   expect(standard).not.toContain("](agent-guides/investigative.md)");
   expect(standard).not.toContain("](agent-guides/evidence-intake.md)");
   expect(existsSync("standard/agent-guides/evidence-intake.md")).toBe(false);
   expect(investigation).toContain("](agent-guides/investigative.md)");
   expect(investigation).toContain("1. [Evidence intake](agent-guides/evidence-intake.md)");
-  expect(investigation).not.toContain("Keep source data in `sda/data/`");
+  expect(investigation).not.toContain("](agent-guides/data-intake.md)");
+  expect(existsSync("investigation/agent-guides/data-intake.md")).toBe(false);
   expect(readFileSync("standard/agent-guides/sda-tips.md", "utf8")).toBe(
     readFileSync("investigation/agent-guides/sda-tips.md", "utf8"),
   );
@@ -225,6 +231,7 @@ test.each(["node", "bun"] as const)(
     const instructions = readFileSync("AGENTS.md", "utf8");
     expect(Buffer.byteLength(instructions)).toBeLessThan(20_000);
     expect(instructions).toContain(`${run} sda:status`);
+    expect(instructions).toContain("1. [Data intake](agent-guides/data-intake.md)");
     expect(instructions).toContain("[Methodology](agent-guides/methodology.md)");
     expect(instructions).toContain("[Data processing](agent-guides/data-processing.md)");
     expect(instructions).toContain("[Presentation](agent-guides/presentation.md)");
@@ -257,9 +264,11 @@ test.each(["node", "bun"] as const)(
 test("setup restores a missing guide when AGENTS.md is already up to date", () => {
   const libraries = ["@nshiab/simple-data-analysis"];
   ensureAgents("node", libraries);
+  unlinkSync("agent-guides/data-intake.md");
   unlinkSync("agent-guides/methodology.md");
   unlinkSync("agent-guides/sda-tips.md");
   ensureAgents("node", libraries);
+  expect(existsSync("agent-guides/data-intake.md")).toBe(true);
   expect(existsSync("agent-guides/methodology.md")).toBe(true);
   expect(existsSync("agent-guides/sda-tips.md")).toBe(true);
 });

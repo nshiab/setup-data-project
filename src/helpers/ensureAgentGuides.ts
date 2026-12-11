@@ -6,10 +6,16 @@ import { getInstalledPackageConfigs } from "./packageRegistry.ts";
 import { sdaDocumentation } from "./sdaDocumentation.ts";
 
 export const AGENT_GUIDE_DIRECTORY = "agent-guides";
+const DATA_INTAKE_GUIDE = "data-intake";
+export const DATA_INTAKE_GUIDE_PATH = `${AGENT_GUIDE_DIRECTORY}/${DATA_INTAKE_GUIDE}.md`;
 const SDA_TIPS_GUIDE = "sda-tips";
 export const SDA_TIPS_FILENAME = `${SDA_TIPS_GUIDE}.md`;
 
-export function ensureAgentGuides(runtime: Runtime, installedPackages: string[], directory = ".") {
+export function ensureAgentGuides(
+  runtime: Runtime,
+  installedPackages: string[],
+  { directory = ".", investigative = false }: { directory?: string; investigative?: boolean } = {},
+) {
   const run = runtime === "bun" ? "bun run" : "npm run";
   const setup = `${runtime === "bun" ? "bunx --bun" : "npx"} @nshiab/setup-data-project`;
   const maplibreVersionCommand =
@@ -84,11 +90,15 @@ Follow with ${sdaDocs.method("summarize")} to see the default statistics that ap
 - **Column checks.** Count missing values and check the observed range for date and numeric columns. ${valueChecks}.
 - **Distributions.** Review which categories appear and how common they are. For numeric columns, check percentiles or count rows by interval.
 - **Coverage.** ${coverageChecks}.`;
-  const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
+  const dataIntake = `Save the inputs and confirm with the user what each dataset contains, where it came from, and what it covers.
 
-Check for \`methodology/methodology.md\` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
+## Collect inputs
 
-Start by gathering the datasets and source context. Introduce the source questions in chat with a short sentence such as “Let me ask a few quick questions about the data.” Include only the questions the user hasn’t already answered.
+Keep source data and supporting documentation in \`sda/data/\`. Copy attachments and save pasted content there before using it. Choose a format that fits pasted material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain the format you chose for pasted content. If a file is inaccessible, ask the user to add it to the workspace.
+
+For a standalone file task, resolve any uncertainty about the inputs that affects the request, then continue to the [Data processing guide](data-processing.md).
+
+Ask the source questions that matter for the task and that the user hasn’t already answered.
 
 - How did you get this copy of the data?
 - Who collected or published it?
@@ -97,11 +107,22 @@ Start by gathering the datasets and source context. Introduce the source questio
 
 Ask for any missing datasets the user mentioned or supporting documentation they have, such as a data dictionary, codebook, or methodology PDF. Tell them they can paste the material, share links, or attach files in chat. Try to open any source link the user provides and follow relevant links on that page to gather context about the data. If you find relevant data or documentation, tell the user what you found and why it could help. Ask for the user’s permission before downloading and saving a copy in \`sda/data/\`.
 
-Then inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`} Use what you find and what the user shared to give them a brief, plain-language overview of each dataset in chat. Describe what a row or record represents, what information the dataset contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Invite the user to correct the summaries or add context, and confirm with them what each dataset represents before discussing research questions. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`, with source links and relevant details about how the data was obtained.
+## Confirm what the data contains
+
+Inspect the available datasets and documentation.${sdaDocs ? ` Read ${libraryGuideLink} for guidance on using the library. Load tabular files (${sdaDocs.method("loadData")}) or geospatial files (${sdaDocs.method("loadGeoData")}) and preview a few rows (${sdaDocs.method("log")}).` : ` If you need code to inspect the datasets, read ${libraryGuideLink}.`}
+
+Give the user a brief, plain-language overview of each dataset. Describe what a row or record represents, what information it contains, and its coverage where known. Flag uncertain details and any datasets you couldn’t inspect. Ask the user to confirm or correct the overview.
+
+Data intake is complete when the inputs are saved and the user has confirmed what each dataset represents or agreed to proceed with documented gaps. Carry the agreed source details into the [Methodology guide](methodology.md).`;
+  const methodology = `**Goal:** Agree with the user on focused research questions to guide the investigation and on how to answer each one.
+
+Check for \`methodology/methodology.md\` and create it if it’s missing. Use it to track the investigation and build on what the user has already shared. Tell the user if you create it, and link to it from README.md outside the setup-managed section if the link is missing.
+
+Start with the source context confirmed during intake. Record the agreed data sources and supporting documentation near the top of \`methodology/methodology.md\`. Include local paths, source links, and how the data was obtained where known. If you need new material, follow the intake guide linked in \`AGENTS.md\`.
 
 ## Data checks
 
-Review the columns relevant to the questions or indicators you’re considering.
+Review the columns relevant to the questions or indicators you’re considering. Read ${libraryGuideLink} before writing code for these checks.
 
 ${profileChecks}
 
@@ -242,6 +263,9 @@ Before handing off the website, run the [Presentation checks](presentation.md#ve
   const guideDirectory = join(directory, AGENT_GUIDE_DIRECTORY);
   mkdirSync(guideDirectory, { recursive: true });
   for (const { name, title, content } of [
+    ...(investigative
+      ? []
+      : [{ name: DATA_INTAKE_GUIDE, title: "Data intake guide", content: dataIntake }]),
     ...(sdaTips === undefined
       ? []
       : [{ name: SDA_TIPS_GUIDE, title: "SDA tips", content: sdaTips }]),

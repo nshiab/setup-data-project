@@ -28,6 +28,6 @@ If the reporter chooses replacement, remove the old file, source folder, index e
 
 ## Analyze and present
 
-For tabular analysis, read [SDA tips](sda-tips.md). Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs. Use the [Evidence intake guide](evidence-intake.md) for originals when those guides discuss source intake.
+For tabular analysis, read [SDA tips](sda-tips.md). Use [Methodology](methodology.md) for research questions and methods, [Data processing](data-processing.md) for reproducible calculations, and [Presentation](presentation.md) for verified outputs.
 
 <!-- setup-data-project:guide-investigative:end / End of generated section. -->

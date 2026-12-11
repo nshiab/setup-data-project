@@ -44,7 +44,7 @@ Read the [Investigative guide](agent-guides/investigative.md) to search reviewed
 When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
 1. [Evidence intake](agent-guides/evidence-intake.md). Register and review original files shared in chat or added to `sda/data/`. Save the reviewed evidence in the database and update the source index.
-2. [Methodology](agent-guides/methodology.md). Gather source context, agree on research questions, and plan how to answer them.
+2. [Methodology](agent-guides/methodology.md). Agree on research questions and plan how to answer them with the available sources.
 3. [Data processing](agent-guides/data-processing.md). Prepare data, run the analysis, and verify the findings.
 4. [Presentation](agent-guides/presentation.md). Agree on the output format, build it, and verify it against the findings.
 

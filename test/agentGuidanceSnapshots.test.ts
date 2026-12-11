@@ -20,17 +20,20 @@ test("generated guidance matches the Markdown examples in the repo", async () =>
     `${fixtures}/AGENTS.investigative.md`,
   );
 
-  const sharedGuides = readdirSync("sda/agent-guides").sort();
+  const sdaGuides = readdirSync("sda/agent-guides").sort();
   const investigativeGuides = readdirSync("investigative/agent-guides").sort();
+  expect(sdaGuides).toContain("data-intake.md");
+  const sharedGuides = sdaGuides.filter((name) => name !== "data-intake.md");
   expect(investigativeGuides).toEqual(
     [...sharedGuides, "evidence-intake.md", "investigative.md"].sort(),
   );
-  for (const name of investigativeGuides) {
+  const allGuides = [...new Set([...sdaGuides, ...investigativeGuides])].sort();
+  for (const name of allGuides) {
     const path = `agent-guides/${name}`;
-    const guide = read("investigative", path);
-    if (sharedGuides.includes(name)) expect(read("sda", path)).toBe(guide);
+    const guide = read(sdaGuides.includes(name) ? "sda" : "investigative", path);
+    if (sharedGuides.includes(name)) expect(read("investigative", path)).toBe(guide);
     await expect(guide).toMatchFileSnapshot(`${fixtures}/${path}`);
   }
   const guideFixtures = new URL(`./${fixtures}/agent-guides/`, import.meta.url);
-  expect(readdirSync(guideFixtures).sort()).toEqual(investigativeGuides);
+  expect(readdirSync(guideFixtures).sort()).toEqual(allGuides);
 });

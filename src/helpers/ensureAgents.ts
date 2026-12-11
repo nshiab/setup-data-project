@@ -1,5 +1,9 @@
 import { join } from "node:path";
-import { AGENT_GUIDE_DIRECTORY, ensureAgentGuides } from "./ensureAgentGuides.ts";
+import {
+  AGENT_GUIDE_DIRECTORY,
+  DATA_INTAKE_GUIDE_PATH,
+  ensureAgentGuides,
+} from "./ensureAgentGuides.ts";
 import {
   EVIDENCE_INTAKE_GUIDE_PATH,
   ensureInvestigativeGuides,
@@ -13,7 +17,8 @@ export function ensureAgents(
   { directory = ".", investigative = false }: { directory?: string; investigative?: boolean } = {},
 ) {
   const run = runtime === "bun" ? "bun run" : "npm run";
-  const prepareGuides = () => ensureAgentGuides(runtime, installedPackages, directory);
+  const prepareGuides = () =>
+    ensureAgentGuides(runtime, installedPackages, { directory, investigative });
   if (investigative) {
     prepareGuides();
     ensureInvestigativeGuides(directory);
@@ -29,16 +34,15 @@ export function ensureAgents(
 }
 
 function projectInstructions(run: string, investigative: boolean) {
-  const sourceGuidance = investigative
-    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) to search reviewed evidence and answer questions with citations.`
-    : `Keep source data in \`sda/data/\`. Before using data or supporting documentation shared in chat, copy attachments into that folder and save pasted content there. For pasted content, choose a format that fits the material, such as CSV for tables, JSON for nested records, or Markdown for a prose data dictionary. Tell the user where you saved each file and explain your choice of format for pasted content.`;
+  const intakeStage = investigative ? "Evidence intake" : "Data intake";
+  const evidenceGuidance = investigative
+    ? `Read the [Investigative guide](${INVESTIGATIVE_GUIDE_PATH}) to search reviewed evidence and answer questions with citations.\n\n`
+    : "";
   const stages = [
-    ...(investigative
-      ? [
-          `[Evidence intake](${EVIDENCE_INTAKE_GUIDE_PATH}). Register and review original files shared in chat or added to \`sda/data/\`. Save the reviewed evidence in the database and update the source index.`,
-        ]
-      : []),
-    `[Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Gather source context, agree on research questions, and plan how to answer them.`,
+    investigative
+      ? `[${intakeStage}](${EVIDENCE_INTAKE_GUIDE_PATH}). Register and review original files shared in chat or added to \`sda/data/\`. Save the reviewed evidence in the database and update the source index.`
+      : `[${intakeStage}](${DATA_INTAKE_GUIDE_PATH}). Save source data and documentation in \`sda/data/\` and confirm what each dataset represents.`,
+    `[Methodology](${AGENT_GUIDE_DIRECTORY}/methodology.md). Agree on research questions and plan how to answer them with the available sources.`,
     `[Data processing](${AGENT_GUIDE_DIRECTORY}/data-processing.md). Prepare data, run the analysis, and verify the findings.`,
     `[Presentation](${AGENT_GUIDE_DIRECTORY}/presentation.md). Agree on the output format, build it, and verify it against the findings.`,
   ];
@@ -62,7 +66,7 @@ When uncertainty could affect the work, check the available evidence. If uncerta
 
 When you need the user’s input, ask one focused question at a time in a normal assistant reply and wait for the answer before asking another.
 
-Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use ${investigative ? "**Evidence intake:**, " : ""}**Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
+Start each question or checklist about a workflow stage with the matching bold label on the same line as the opening text. Use **${intakeStage}:**, **Methodology:**, **Data processing:**, or **Presentation:**. Put any suggested answers directly below the question in the same reply, one per line with no blank lines between options. Label them \`A\`, \`B\`, \`C\`, \`D\`, and so on. Add \`[Recommended]\` after the recommended option’s letter. Separate each label from its answer with a space, a hyphen, and a space.
 
 > **Data processing:** How should we count rows with no region in the regional totals?
 >
@@ -79,11 +83,9 @@ When Git is available and you complete setup, a workflow stage, or another meani
 
 ## Workflow
 
-${sourceGuidance}
-
-When starting a new investigation, acknowledge the user’s goal and briefly outline the ${investigative ? "four" : "three"} stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
+${evidenceGuidance}When starting a new investigation, acknowledge the user’s goal and briefly outline the four stages. Follow them in order and read the corresponding guide when you start or revisit a stage.
 
 ${stages.map((stage, index) => `${index + 1}. ${stage}`).join("\n")}
 
-For standalone requests such as cleaning, formatting, or converting a file, start with Data processing and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`;
+For standalone requests such as cleaning, formatting, or converting a file, ${investigative ? "start with Data processing" : "use Data intake for any new inputs, then go directly to Data processing"} and deliver the requested output. Revisit the relevant guide when new evidence or the user’s needs change the plan, and update affected findings and outputs.`;
 }

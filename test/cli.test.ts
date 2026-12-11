@@ -81,7 +81,7 @@ test("investigative setup starts a full SDA project with local Git and ignored e
   const instructions = readFileSync(join(directory, "AGENTS.md"), "utf8");
   expect(instructions).toContain("npm run sda:status");
   expect(instructions).toContain("added to `sda/data/`");
-  expect(instructions).not.toContain("Keep source data in `sda/data/`");
+  expect(instructions).not.toContain("](agent-guides/data-intake.md)");
   for (const path of [
     "agent-guides/investigative.md",
     "agent-guides/evidence-intake.md",
@@ -146,8 +146,13 @@ test("ordinary SDA maintenance keeps investigative guidance after an upgrade", a
   const directory = join(process.cwd(), "investigation");
   setup(directory, "--sda");
   const guide = "agent-guides/investigative.md";
+  const dataIntake = "agent-guides/data-intake.md";
   expect(existsSync(join(directory, guide))).toBe(false);
   expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).not.toContain(`](${guide})`);
+  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${dataIntake})`);
+  const intakeNotes = "\n## Reporter notes\n";
+  const dataIntakePath = join(directory, dataIntake);
+  writeFileSync(dataIntakePath, readFileSync(dataIntakePath, "utf8") + intakeNotes);
 
   setup(directory, "--investigative");
   expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${guide})`);
@@ -163,7 +168,10 @@ test("ordinary SDA maintenance keeps investigative guidance after an upgrade", a
   );
   expect(setup(directory, "--sda")).toContain("You are all set");
   expect(readFileSync(packagePath, "utf8")).toContain('"@nshiab/simple-data-analysis": "6.0.0"');
-  expect(readFileSync(join(directory, "AGENTS.md"), "utf8")).toContain(`](${guide})`);
+  const instructions = readFileSync(join(directory, "AGENTS.md"), "utf8");
+  expect(instructions).toContain(`](${guide})`);
+  expect(instructions).not.toContain(`](${dataIntake})`);
+  expect(readFileSync(dataIntakePath, "utf8")).toContain(intakeNotes);
 });
 test("rerunning investigative setup preserves the reporter's files and configuration", async () => {
   const setup = await setupCliFixture();

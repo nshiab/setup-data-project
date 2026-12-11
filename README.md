@@ -135,10 +135,11 @@ Existing source files, environment values, scripts, tooling configuration,
 and unmanaged documentation are preserved.
 Remove a generated section or its markers to stop updates to that file.
 
-The generated `AGENTS.md` gives the AI agent general rules and links to guides it
-reads as it works through Methodology, Data processing, and Presentation. Projects
-with SDA also link to the SDA tips guide. Investigative projects start with
-Evidence intake and include guidance on searching and citing reviewed evidence.
+The generated `AGENTS.md` links to four workflow stages. Standard projects start
+with Data intake, and investigative projects start with Evidence intake. Both
+continue through Methodology, Data processing, and Presentation. Projects with
+SDA also link to the SDA tips guide. Investigative projects include guidance on
+searching and citing reviewed evidence.
 
 The agent asks questions and offers choices in chat, handles straightforward file
 processing directly, and records research methods and findings in

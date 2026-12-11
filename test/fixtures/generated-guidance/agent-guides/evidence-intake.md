@@ -43,4 +43,8 @@ Before staging evidence-related changes, verify each private path with `git chec
 
 If no embedding model is configured at first intake, ask the reporter whether they want semantic search and record their choice in `methodology/methodology.md`. Continue with the other search methods while setup is pending. When enabled and configured, use `aiEmbeddings()` during intake. If enabled later, backfill from the saved passages. Reuse embeddings when the passage and model are unchanged, and refresh them when the text or model changes.
 
+## Continue to Methodology
+
+For a new investigation, open the [Methodology guide](methodology.md) when the required sources are ready or the reporter has agreed to proceed with documented gaps.
+
 <!-- setup-data-project:guide-evidence-intake:end / End of generated section. -->
